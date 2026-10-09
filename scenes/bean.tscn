@@ -66,11 +66,12 @@ rings = 8
 radius = 0.03
 height = 0.2
 
-[sub_resource type="BoxMesh" id="BoxMesh_shoe"]
-size = Vector3(0.3, 0.16, 0.42)
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_shoe"]
+radius = 0.11
+height = 0.42
 
 [sub_resource type="BoxMesh" id="BoxMesh_sole"]
-size = Vector3(0.31, 0.04, 0.43)
+size = Vector3(0.24, 0.04, 0.4)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sole"]
 render_priority = 0
@@ -212,21 +213,21 @@ material_override = SubResource("ShaderMaterial_body")
 mesh = SubResource("SphereMesh_hand")
 
 [node name="FootL" type="MeshInstance3D" parent="Wobble"]
-transform = Transform3D(0.985, 0, -0.174, 0, 1, 0, 0.174, 0, 0.985, -0.2, 0.06, -0.24)
+transform = Transform3D(0.985, 0.174, 0, 0, 0, -1, -0.174, 0.985, 0, -0.19, 0.11, -0.26)
 material_override = SubResource("ShaderMaterial_shoe")
-mesh = SubResource("BoxMesh_shoe")
+mesh = SubResource("CapsuleMesh_shoe")
 
 [node name="Sole" type="MeshInstance3D" parent="Wobble/FootL"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.065, 0)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.09)
 material_override = SubResource("ShaderMaterial_sole")
 mesh = SubResource("BoxMesh_sole")
 
 [node name="FootR" type="MeshInstance3D" parent="Wobble"]
-transform = Transform3D(0.985, 0, 0.174, 0, 1, 0, -0.174, 0, 0.985, 0.2, 0.06, -0.24)
+transform = Transform3D(0.985, -0.174, 0, 0, 0, -1, 0.174, 0.985, 0, 0.19, 0.11, -0.26)
 material_override = SubResource("ShaderMaterial_shoe")
-mesh = SubResource("BoxMesh_shoe")
+mesh = SubResource("CapsuleMesh_shoe")
 
 [node name="Sole" type="MeshInstance3D" parent="Wobble/FootR"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.065, 0)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.09)
 material_override = SubResource("ShaderMaterial_sole")
 mesh = SubResource("BoxMesh_sole")

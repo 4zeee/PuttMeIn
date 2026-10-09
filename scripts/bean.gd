@@ -4,6 +4,7 @@ extends Node3D
 ## It's all animated here in code: waddling, wobbling, flailing.
 
 const STYLES := ["Classic", "Sleepy", "Grumpy", "Shocked", "Derpy", "Cool"]
+const LEG_ROOM := 0.1          # the body stands this far up, so the shoes show under it
 
 ## What it's doing: idle, walk, run, fall, hold, shove, hit, cheer.
 var mode := "idle"
@@ -174,7 +175,7 @@ func _animate() -> void:
 			body_y = absf(sin(_mode_t * 9.0)) * 0.35
 			hand_l = Vector3(-0.45, 1.75 + 0.1 * sin(_t * 18.0), 0)
 			hand_r = Vector3(0.45, 1.75 + 0.1 * cos(_t * 18.0), 0)
-	_body.position = Vector3(0, body_y, 0)
+	_body.position = Vector3(0, LEG_ROOM + body_y, 0)
 	_body.scale = Vector3(1.0 / sqrt(squash), squash, 1.0 / sqrt(squash))
 	_body.rotation.x = -lean
 	_body.rotation.z = roll
@@ -189,8 +190,8 @@ func _animate() -> void:
 	_hands[0].position = hand_l
 	_hands[1].position = hand_r
 	for k in 2:
-		var side := -0.2 if k == 0 else 0.2
-		_feet[k].position = Vector3(side, 0.06 + foot_lift[k], -0.24 + foot_step[k])
+		var side := -0.19 if k == 0 else 0.19
+		_feet[k].position = Vector3(side, 0.11 + foot_lift[k], -0.26 + foot_step[k])
 
 
 ## Curled up inside the ball. Positions are in the bean's own units; the ball

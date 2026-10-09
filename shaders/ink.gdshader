@@ -45,10 +45,8 @@ void fragment() {
 		max(1.0 - dot(n, normal_at(uv - vec2(0.0, px.y))), 1.0 - dot(n, normal_at(uv + vec2(0.0, px.y)))));
 	float normal_line = smoothstep(normal_edge, normal_edge + 0.2, turn);
 	float line = max(depth_line, normal_line) * (1.0 - smoothstep(fade_start, fade_end, d));
-	// grass marks itself with zero roughness: no lines on or around it
-	float rough = min(texture(normal_texture, uv).w, min(min(texture(normal_texture, uv - vec2(px.x, 0.0)).w, texture(normal_texture, uv + vec2(px.x, 0.0)).w),
-		min(texture(normal_texture, uv - vec2(0.0, px.y)).w, texture(normal_texture, uv + vec2(0.0, px.y)).w)));
-	line *= step(0.5, rough);
+	// grass and floor decals mark themselves with zero roughness: no lines on them
+	line *= step(0.5, texture(normal_texture, uv).w);
 	ALBEDO = ink.rgb;
 	ALPHA = line * ink.a;
 }

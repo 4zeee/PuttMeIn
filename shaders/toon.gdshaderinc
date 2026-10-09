@@ -13,8 +13,11 @@ uniform vec4 rim_color : source_color = vec4(1.0, 0.9, 0.75, 1.0);
 uniform float rim : hint_range(0.0, 1.0) = 0.35;
 uniform float grain : hint_range(0.0, 0.5) = 0.05;
 uniform float grain_scale = 2.5;
+// decals lying on a surface (turf offcuts) turn this off so their edges get no ink
+uniform bool outlined = true;
 
 varying vec3 world_pos;
+varying float upright;      // 1 for walls, 0 for floors and roofs
 
 float hash(vec3 p) {
 	p = fract(p * 0.3183099 + 0.1);
@@ -34,6 +37,7 @@ float noise(vec3 x) {
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	upright = 1.0 - smoothstep(0.45, 0.85, abs(normalize(MODEL_NORMAL_MATRIX * NORMAL).y));
 }
 
 void fragment() {
@@ -46,7 +50,7 @@ void fragment() {
 	float n = noise(world_pos * grain_scale) * 0.65 + noise(world_pos * grain_scale * 4.3) * 0.35;
 	c *= 1.0 + (n - 0.5) * 2.0 * grain;
 	ALBEDO = c;
-	ROUGHNESS = 1.0;
+	ROUGHNESS = outlined ? 1.0 : 0.0;
 	SPECULAR = 0.0;
 }
 
@@ -57,5 +61,5 @@ void light() {
 	vec3 shade = mix(shade_color.rgb * (1.0 - shade_strength), vec3(1.0), lit) + hi;
 	DIFFUSE_LIGHT += shade * LIGHT_COLOR / PI;
 	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	SPECULAR_LIGHT += rim_color.rgb * smoothstep(0.55, 0.62, edge) * lit * rim * LIGHT_COLOR / PI;
+	SPECULAR_LIGHT += rim_color.rgb * smoothstep(0.55, 0.62, edge) * lit * rim * upright * LIGHT_COLOR / PI;
 }

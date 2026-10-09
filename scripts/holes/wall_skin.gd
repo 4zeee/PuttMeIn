@@ -1,7 +1,7 @@
 extends Node3D
-## Dresses a wall in dad's scrap planks: odd lengths and heights, a bit
-## crooked, mismatched paint, tape over some of the joins, and every so often
-## something that isn't a plank at all. Seeded, so everyone sees the same fence.
+## Dresses a wall in dad's scrap planks: odd lengths and heights, a touch
+## off true, the odd one leaning, and every so often something that isn't a
+## plank at all. Seeded, so everyone sees the same fence.
 ##
 ## It's also what the ball actually bounces off: a row of plain boxes along
 ## the same line. Boxes give clean bounces; the curved wall mesh had creases
@@ -31,7 +31,6 @@ func _ready() -> void:
 	var planks: Array = []
 	for i in paints.size():
 		planks.append([])
-	var tape: Array[Transform3D] = []
 	var length := curve.get_baked_length()
 	for off in offsets:
 		var at := 0.0
@@ -50,15 +49,14 @@ func _ready() -> void:
 			if junk_every > 0 and n % junk_every == 0:
 				_junk(Transform3D(b, spot), h)
 			else:
-				var size := Vector3(thickness, h - base, long - 0.05)
+				var size := Vector3(thickness, h - base, long + 0.03)
+				# one plank in a stretch has come loose and leans
+				if n % 23 == 11:
+					b = b.rotated(b.z, deg_to_rad(6.0))
 				planks[_rng.randi() % paints.size()].append(Transform3D(b.scaled_local(size), spot + Vector3.UP * (base + size.y * 0.5)))
-			if _rng.randf() < 0.08:
-				var joint := _frame(at, off)
-				tape.append(Transform3D(joint.basis.scaled_local(Vector3(thickness + 0.1, 0.03, 0.42)), joint.origin + Vector3.UP * (h + 0.01)))
-			at += long + _rng.randf_range(0.02, 0.07)
+			at += long - 0.03
 	for i in paints.size():
 		_batch(planks[i], paints[i])
-	_batch(tape, Color("c9cdd2"))
 	if solid:
 		_colliders()
 
