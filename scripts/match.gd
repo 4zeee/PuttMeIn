@@ -34,7 +34,7 @@ const MATCH_OVER_PAUSE := 10.0
 
 const HINTS := {
 	"keyboard": {
-		"striker": "Mouse / A-D aim   W/S loft   Q/E stick   hold LEFT CLICK or SPACE, let go to swing",
+		"striker": "Mouse / A-D aim   SCROLL angle   Q/E stick   hold LEFT CLICK or SPACE, let go to swing",
 		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
 		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE in the air to grab   WASD steer   R ping   CTRL+WASD crawl   1/2/3 abilities",
 	},
@@ -44,19 +44,19 @@ const HINTS := {
 		"ball": ", and . pose   hold ARROWS as you're hit for spin   ENTER in the air to grab   ARROWS steer   ' ping   8/9/0 abilities",
 	},
 	"pad": {
-		"striker": "Left stick aim and loft   LB/RB stick   hold A, let go to swing",
+		"striker": "Left stick aim   D-pad up/down angle   LB/RB stick   hold A, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
 		"ball": "LB/RB pose   hold the stick as you're hit for spin   A in the air to grab   stick steer   Y ping   d-pad abilities",
 	},
 	"playstation": {
-		"striker": "Left stick aim and loft   L1/R1 stick   hold CROSS, let go to swing",
+		"striker": "Left stick aim   D-pad up/down angle   L1/R1 stick   hold CROSS, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   SQUARE shove the striker",
 		"ball": "L1/R1 pose   hold the stick as you're hit for spin   CROSS in the air to grab   stick steer   TRIANGLE ping   d-pad abilities",
 	},
 }
 const TIPS := {
 	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nHold a direction as the club hits you to curve the shot, or put top or backspin on it. WASD steers in the air, hold SPACE to grab things, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
-	"striker": "YOUR SHOT.\nAim with the mouse, W/S lifts the shot or keeps it on the ground; Q/E picks a stick. Hold click to draw the club back, let go to swing. The gold dots show where it'll land.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
+	"striker": "YOUR SHOT.\nAim with the mouse, scroll to lift the shot or keep it on the ground; Q/E picks a stick. Hold click to draw the club back, let go to swing. The gold dots show where it'll land.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
 	"golfer": "WAITING YOUR TURN.\nWalk up behind whoever's swinging and press F to shove them mid-swing.\nPoints are money: spend them in the shop between holes.",
 }
 
@@ -146,6 +146,7 @@ var _ping: Node3D
 var _local_aim := 0.0
 var _local_stick := 0
 var _local_loft := 1.0
+var _loft_shown_until := -1.0   # the path shows for a moment after changing the angle
 var _last_power := -1.0
 var _stagger_local_until := 0.0
 var _impact_local := -1.0
@@ -1257,8 +1258,15 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 		_aim_hold = _aim_hold + delta if absf(move.x) > 0.1 else 0.0
 		var speed := lerpf(Tuning.AIM_SPEED_SLOW, Tuning.AIM_SPEED_DEG, clampf(_aim_hold / Tuning.AIM_RAMP_TIME, 0.0, 1.0))
 		_local_aim -= move.x * deg_to_rad(speed) * delta
-		# up and down lift the shot off the ground or keep it rolling
-		_local_loft = clampf(_local_loft - move.y * Tuning.LOFT_RATE * delta - look.y * Tuning.MOUSE_LOFT_PER_PX, 0.0, 1.0)
+		# the scroll wheel (or W/S) lifts the shot off the ground or keeps it rolling
+		var lift := -move.y * Tuning.LOFT_RATE * delta
+		if local_input and Input.is_action_just_pressed(controls + "loft_up"):
+			lift += Tuning.LOFT_STEP
+		if local_input and Input.is_action_just_pressed(controls + "loft_down"):
+			lift -= Tuning.LOFT_STEP
+		if not is_zero_approx(lift):
+			_local_loft = clampf(_local_loft + lift, 0.0, 1.0)
+			_loft_shown_until = _t + 1.2
 	# hold to draw the club back, let go to swing
 	if local_input and _t >= _stagger_local_until:
 		if _meter_stage == 0 and _primary_just():
@@ -1414,20 +1422,77 @@ func _update_preview() -> void:
 		charging = _meter_stage > 0
 		lft = _local_loft
 		pwr = _local_power
-	# only while the club is going back, so it isn't in the way while aiming
-	if not charging or pwr < Tuning.WHIFF_POWER:
+	# only while the club is going back (or just after the angle changed), so
+	# it isn't in the way while aiming
+	var peek := me == striker and _t < _loft_shown_until
+	if peek and not charging:
+		pwr = 0.6
+	if not (charging or peek) or pwr < Tuning.WHIFF_POWER:
 		preview.hide_path()
 		return
 	var bp := ball.global_position
 	var zone := course.zone_at(bp)
 	var v := Rules.launch_velocity(stk, pwr, "good", yaw, 0.0, zone == "green", lft)
 	var pose: Dictionary = Tuning.POSES[ball.pose]
-	if v.y < 0.5:
-		# putting: straight line along the ground
-		var damp: float = float(Tuning.ZONE_DAMP.get(zone, 2.0)) * float(pose["roll_mult"]) * ball.damp_scale
-		preview.show_path(PackedVector3Array([bp, Rules.predict_roll(bp, v, damp)]), 1.0 if charging else 0.0)
-	else:
-		preview.show_path(Rules.predict_arc(bp, v, float(pose["air_damp"]), course.ground_y, 8.0, ball.gravity_scale, wind), 1.0 if charging else 0.0)
+	var damp: float = float(Tuning.ZONE_DAMP.get(zone, 2.0)) * float(pose["roll_mult"]) * ball.damp_scale
+	preview.show_path(_simulate_shot(bp, v, damp, float(pose["air_damp"]), v.y >= 0.5), 1.0 if charging else 0.0)
+
+
+## Runs the shot through the actual course: rolls along the ground, banks off
+## walls the way the ball does, and for a lofted shot stops where it lands.
+func _simulate_shot(start: Vector3, v0: Vector3, ground_damp: float, air_damp: float, lofted: bool) -> PackedVector3Array:
+	var space := ball.get_world_3d().direct_space_state
+	var shape := SphereShape3D.new()
+	shape.radius = Tuning.BALL_RADIUS * 0.96
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = ball.collision_mask
+	q.exclude = [ball.get_rid()]
+	var gravity := Vector3.DOWN * 9.8 * ball.gravity_scale
+	var dt := 1.0 / 30.0
+	var p := start
+	var v := v0
+	var grounded := not lofted
+	var pts := PackedVector3Array([p])
+	for step in 300:
+		v += (gravity + (Vector3.ZERO if grounded else wind)) * dt
+		v *= exp(-(ground_damp if grounded else air_damp) * dt)
+		grounded = false
+		var left := dt
+		for bounce in 3:
+			var motion := v * left
+			q.transform = Transform3D(Basis.IDENTITY, p)
+			q.motion = motion
+			var frac := space.cast_motion(q)
+			if frac[1] >= 1.0:
+				p += motion
+				break
+			p += motion * frac[0]
+			left *= 1.0 - frac[0]
+			q.transform = Transform3D(Basis.IDENTITY, p + motion * (frac[1] - frac[0]))
+			q.motion = Vector3.ZERO
+			var hit := space.get_rest_info(q)
+			if hit.is_empty():
+				break
+			var n: Vector3 = hit.normal
+			var into := v.dot(n)
+			if n.y >= Tuning.WALL_NORMAL_Y:
+				if lofted and into < -1.0:
+					pts.append(p)
+					return pts
+				grounded = true
+				if into < 0.0:
+					v -= n * into
+			elif into < 0.0:
+				v -= n * into * (1.0 + Tuning.WALL_BOUNCE)
+		if step % 2 == 0:
+			pts.append(p)
+		if grounded and v.length() < Tuning.REST_SPEED:
+			break
+		if p.y < course.fall_y:
+			break
+	pts.append(p)
+	return pts
 
 
 func _update_camera(delta: float) -> void:
@@ -1628,7 +1693,7 @@ func _update_hud(delta: float) -> void:
 		var n_owned: int = inventory.get(me, {}).get("sticks", [0]).size()
 		var flat := course.zone_at(ball.global_position) == "green"
 		line1.text = "Stick: %s%s  (%s)   %s" % ["< " if n_owned > 1 else "", st["name"] + (" >" if n_owned > 1 else ""), st["blurb"],
-			"putting" if flat or _local_loft < 0.02 else "loft %d deg" % roundi(float(st["angle"]) * _local_loft)]
+			"ANGLE: flat putt" if flat or _local_loft < 0.02 else "ANGLE: %d deg up" % roundi(float(st["angle"]) * _local_loft)]
 		bar1.visible = false
 		line2.text = ""
 		bar2.visible = false

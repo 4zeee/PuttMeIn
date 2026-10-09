@@ -219,6 +219,15 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		_has_pending = false
 		return
 	var v := state.linear_velocity
+	# the engine mostly just stops a ball that hits a wall, so bounce it off
+	# using the speed it had coming in
+	for i in state.get_contact_count():
+		var n := state.get_contact_local_normal(i)
+		var into := _last_velocity.dot(n)
+		if absf(n.y) < Tuning.WALL_NORMAL_Y and into < -0.5:
+			v = _last_velocity - n * into * (1.0 + Tuning.WALL_BOUNCE)
+			state.linear_velocity = v
+			break
 	var dv := (v - _last_velocity).length()
 	_last_velocity = v
 	if dv > Tuning.HARD_HIT_DV and _hard_cooldown <= 0.0:

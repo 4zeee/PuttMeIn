@@ -6,7 +6,8 @@ extends RefCounted
 ## players 3 and 4 the other gamepads.
 
 const ACTIONS := ["move_left", "move_right", "move_up", "move_down", "look_left", "look_right", "look_up", "look_down",
-	"primary", "shove", "sprint", "crawl", "prev", "next", "ability_1", "ability_2", "ability_3", "ping", "release_mouse"]
+	"primary", "shove", "sprint", "crawl", "prev", "next", "ability_1", "ability_2", "ability_3", "ping", "release_mouse",
+	"loft_up", "loft_down"]
 
 const P1_KEYS := {
 	"move_left": [KEY_A], "move_right": [KEY_D], "move_up": [KEY_W], "move_down": [KEY_S],
@@ -18,12 +19,13 @@ const P2_KEYS := {
 	"move_left": [KEY_LEFT], "move_right": [KEY_RIGHT], "move_up": [KEY_UP], "move_down": [KEY_DOWN],
 	"primary": [KEY_ENTER, KEY_KP_ENTER], "shove": [KEY_SHIFT], "sprint": [KEY_SLASH], "crawl": [KEY_CTRL],
 	"prev": [KEY_COMMA], "next": [KEY_PERIOD], "ability_1": [KEY_8], "ability_2": [KEY_9], "ability_3": [KEY_0],
-	"ping": [KEY_APOSTROPHE], "release_mouse": [KEY_BACKSPACE],
+	"ping": [KEY_APOSTROPHE], "release_mouse": [KEY_BACKSPACE], "loft_up": [KEY_PAGEUP], "loft_down": [KEY_PAGEDOWN],
 }
 const PAD_BUTTONS := {
 	"primary": JOY_BUTTON_A, "shove": JOY_BUTTON_X, "crawl": JOY_BUTTON_B, "sprint": JOY_BUTTON_LEFT_STICK,
 	"prev": JOY_BUTTON_LEFT_SHOULDER, "next": JOY_BUTTON_RIGHT_SHOULDER, "release_mouse": JOY_BUTTON_START, "ping": JOY_BUTTON_Y,
 	"ability_1": JOY_BUTTON_DPAD_LEFT, "ability_2": JOY_BUTTON_DPAD_UP, "ability_3": JOY_BUTTON_DPAD_RIGHT,
+	"loft_up": JOY_BUTTON_DPAD_UP, "loft_down": JOY_BUTTON_DPAD_DOWN,
 }
 const PAD_AXES := {
 	"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
@@ -55,6 +57,8 @@ static func install(players: int) -> void:
 	_mouse(prefix(0) + "primary", MOUSE_BUTTON_LEFT)
 	_mouse(prefix(0) + "shove", MOUSE_BUTTON_RIGHT)
 	_mouse(prefix(0) + "ping", MOUSE_BUTTON_MIDDLE)
+	_mouse(prefix(0) + "loft_up", MOUSE_BUTTON_WHEEL_UP)
+	_mouse(prefix(0) + "loft_down", MOUSE_BUTTON_WHEEL_DOWN)
 
 
 static func _key(action: String, keycode: Key, side: KeyLocation) -> void:

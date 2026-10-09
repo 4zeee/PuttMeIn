@@ -22,7 +22,10 @@ const STICKS := [
 const CANNON_RECOIL := 12.0
 const PUTT_SPEED_MULT := 0.4      # on the green a stick hits flat and softer
 const LOFT_RATE := 0.9            # how fast W/S raise and lower the shot (full range per second)
-const MOUSE_LOFT_PER_PX := 0.002
+const LOFT_STEP := 0.1            # one notch of the scroll wheel
+# Walls give a proper mini golf rebound. Anything steeper than this counts as a wall.
+const WALL_BOUNCE := 0.75
+const WALL_NORMAL_Y := 0.5
 const CUE_PUTT_MULT := 0.8        # the cue is already flat so it keeps more
 
 # Ball abilities, bought in the shop. ABILITY_USES uses of each per round as the ball.
