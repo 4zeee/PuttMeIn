@@ -304,8 +304,6 @@ func _host_tick(delta: float) -> void:
 			var in_air := not ball.grabbing and not ball.freeze and ball.get_contact_count() == 0
 			if wind != Vector3.ZERO and in_air:
 				ball.apply_central_force(wind * ball.mass)
-			if not ball.grabbing and not ball.freeze:
-				ball.apply_central_force(course.push(ball.global_position) * ball.mass)
 			if not _landed and in_air:
 				ball.apply_central_force(_curve * ball.mass)
 				# properly off the ground, not just a frame without contact at the tee
@@ -1036,8 +1034,7 @@ func _snapshot() -> Array:
 	var q := ball.global_transform.basis.get_rotation_quaternion()
 	return [ball.global_position, ball.linear_velocity if not ball.freeze else Vector3.ZERO, q,
 		ball.pose, ball.at_rest, ball.grabbing, ball.squash, ball.sinking, aim_yaw,
-		phase, striker, strokes, power, turn_left, dignity, ball.air_stamina, ball.zone, last_brace_tier, _t, stick,
-		course.junk_state()]
+		phase, striker, strokes, power, turn_left, dignity, ball.air_stamina, ball.zone, last_brace_tier, _t, stick]
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
@@ -1065,7 +1062,6 @@ func _snap(d: Array) -> void:
 	ball_zone = d[16]
 	last_brace_tier = d[17]
 	stick = d[19]
-	course.apply_junk(d[20])
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
@@ -1335,7 +1331,6 @@ func _load_hole(idx: int) -> void:
 	# place on their first frame they carry anyone standing nearby with them.
 	course.update_props(host_time())
 	world.add_child(course)
-	course.set_junk_simulated(is_host)
 	world.move_child(course, 0)
 
 
