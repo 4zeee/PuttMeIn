@@ -19,6 +19,7 @@ var _closing := false
 
 func start(count: int) -> void:
 	LocalControls.install(count)
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	if count == 2:
 		screen_size = Vector2i(960, 1080)
 	var host_peer := ENetMultiplayerPeer.new()
@@ -73,12 +74,33 @@ func start(count: int) -> void:
 		m.controls = LocalControls.prefix(i)
 		m.use_mouse = i == 0
 		m.plays_music = i == 0
-		m.hint_scheme = ["keyboard", "arrows", "pad", "pad"][i]
+		m.hint_scheme = _hint_scheme(i)
 		m.setup(players, seed_value, i == 0, seed_value % Match.HOLES.size())
 		m.pause_requested.connect(_on_pause_requested)
 		_slots[i]["branch"].add_child(m)
 		_slots[i]["match"] = m
 	_slots[0]["match"].finished.connect(close)
+
+
+## Player 2 shows gamepad hints if a pad is plugged in, and PlayStation
+## button names if it's a Sony pad.
+func _hint_scheme(player: int) -> String:
+	if player == 0:
+		return "keyboard"
+	var device := player - 1
+	if not Input.get_connected_joypads().has(device):
+		return "arrows" if player == 1 else "pad"
+	var pad_name := Input.get_joy_name(device).to_lower()
+	for sony in ["dualsense", "dualshock", "ps5", "ps4", "playstation", "sony"]:
+		if pad_name.contains(sony):
+			return "playstation"
+	return "pad"
+
+
+func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
+	for i in _slots.size():
+		if _slots[i]["match"] != null:
+			_slots[i]["match"].hint_scheme = _hint_scheme(i)
 
 
 ## Input doesn't reach the screens by itself because they're drawn as

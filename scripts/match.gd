@@ -47,6 +47,11 @@ const HINTS := {
 		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
 		"ball": "LB/RB pose   A brace (hold the stick for spin), hold to grab   stick steer   Y ping   d-pad abilities",
 	},
+	"playstation": {
+		"striker": "Left stick aim   L1/R1 stick   CROSS to start, CROSS for power, CROSS in the green",
+		"golfer": "Left stick walk   right stick look   L3 sprint   SQUARE shove the striker",
+		"ball": "L1/R1 pose   CROSS brace (hold the stick for spin), hold to grab   stick steer   TRIANGLE ping   d-pad abilities",
+	},
 }
 const TIPS := {
 	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nTap SPACE the moment the club hits you to brace. Hold a direction as you do to curve it, or put top or backspin on it. WASD steers in the air, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
