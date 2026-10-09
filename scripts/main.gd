@@ -207,7 +207,7 @@ func start_match() -> void:
 	if not multiplayer.is_server() or players.size() < 2 or match_node != null:
 		return
 	var seed_value := randi()
-	_start_match.rpc(seed_value, players, seed_value % Match.HOLES.size(), Settings.brace)
+	_start_match.rpc(seed_value, players, 0, Settings.brace)
 
 
 @rpc("authority", "call_local", "reliable")
