@@ -159,6 +159,7 @@ var _msg_timer := 0.0
 var _banner_timer := 0.0
 var _tip_timer := 0.0
 var _swing_anim := 0.0
+var _top_deg := 0.0            # how far back the club went, for the downswing
 var _time_offset := 0.0        # clients: host clock minus ours
 var _has_time := false
 
@@ -237,7 +238,7 @@ func _spawn_golfers() -> void:
 		g.hat = int(players[p].get("hat", 0))
 		g.is_local = p == me
 		world.add_child(g)
-		g.teleport(Rules.ring_spot(course.tee + Vector3(0, 0.1, 8), k, ids.size(), 4.0))
+		g.teleport(Rules.ring_spot(course.tee + Vector3(0, 0.1, 9), k, ids.size(), 5.0))
 		avatars[p] = g
 
 
@@ -856,7 +857,7 @@ func _round_started(i: int, bp: int, order: Array, total: int, hole: int, mod: i
 	ball.damp_scale = Tuning.ICE_DAMP_SCALE if mod == Tuning.MOD_ICE else 1.0
 	_set_night(mod == Tuning.MOD_NIGHT)
 	music.pitch_scale = 0.85 if mod == Tuning.MOD_NIGHT else (0.9 if mod == Tuning.MOD_LOW_GRAVITY else 1.0)
-	ball.wear(int(players.get(bp, {}).get("hat", 0)))
+	ball.set_look(int(players.get(bp, {}).get("character", 0)), int(players.get(bp, {}).get("hat", 0)))
 	round_idx = i
 	rounds_total = total
 	phase = Phase.AIM
@@ -880,7 +881,7 @@ func _round_started(i: int, bp: int, order: Array, total: int, hole: int, mod: i
 		g.process_mode = Node.PROCESS_MODE_INHERIT if p != bp else Node.PROCESS_MODE_DISABLED
 		var k := order.find(p)
 		if k >= 0 and p == me:
-			g.teleport(_spot_near(course.tee + Vector3(0, 0, 8), k, order.size(), 4.0))
+			g.teleport(_spot_near(course.tee + Vector3(0, 0, 9), k, order.size(), 5.0))
 	# only the ball gets to see the flag marker
 	camera.set_cull_mask_value(Hole.MARKER_LAYER, me == bp)
 	_cam_yaw = yaw
@@ -1086,6 +1087,7 @@ func _physics_process(delta: float) -> void:
 
 func local_swing(yaw: float, pwr: float, accuracy: float = 0.0) -> void:
 	_last_power = pwr
+	_top_deg = lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, maxf(pwr, 0.25))
 	if _local_stick == Tuning.STICK_CANNON and avatars.has(me):
 		avatars[me].knock(Vector3(sin(yaw), 0, cos(yaw)) * Tuning.CANNON_RECOIL)
 	_meter_stage = 0
@@ -1252,8 +1254,8 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 		_needle -= Tuning.RETURN_RATE * delta
 		if _needle <= -Tuning.OVERRUN:
 			local_swing(_local_aim, _local_power, -1.0)
-	var behind := ball.global_position - Vector3(-sin(_local_aim), 0, -cos(_local_aim)) * Golfer.STAND_BACK
-	mine.take_stance(ball.global_position, _local_aim, course.ground_y(behind))
+	var spot := Golfer.stance_spot(ball.global_position, _local_aim)
+	mine.take_stance(ball.global_position, _local_aim, course.ground_y(spot))
 	mine.set_swing(lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, _local_power) if _meter_stage > 0 else Golfer.ADDRESS_DEG)
 	_striker_update.rpc_id(1, _local_aim, _local_power, _meter_stage > 0, _local_stick)
 
@@ -1262,13 +1264,17 @@ func _tick_as_golfer(delta: float, move: Vector2, look: Vector2, mine: Golfer) -
 	_cam_yaw -= look.x * 0.004
 	_cam_pitch = clampf(_cam_pitch - look.y * 0.003, -1.2, 0.5)
 	mine.cam_yaw = _cam_yaw
-	# the striker's own follow-through after letting go
+	# The striker's downswing is timed to meet the ball at the moment of
+	# impact, speeding up on the way down, then follows through.
 	if me == striker and phase in [Phase.DOWNSWING, Phase.IMPACT, Phase.FLIGHT, Phase.HOLED]:
 		_swing_anim += delta
-		var target := Golfer.ADDRESS_DEG if phase != Phase.FLIGHT else Golfer.FINISH_DEG
-		mine.set_swing(move_toward(mine.swing_deg(), target, 900.0 * delta))
+		if phase == Phase.FLIGHT or phase == Phase.HOLED:
+			mine.set_swing(move_toward(mine.swing_deg(), Golfer.FINISH_DEG, 1100.0 * delta))
+		elif _impact_local >= 0.0:
+			var k := clampf(1.0 - (_impact_local - _t) / Tuning.DOWNSWING_TIME, 0.0, 1.0)
+			mine.set_swing(lerpf(_top_deg, Golfer.ADDRESS_DEG, k * k))
 		mine.move_input = Vector2.ZERO
-		if phase == Phase.FLIGHT and _swing_anim > 0.6:
+		if phase == Phase.FLIGHT and _swing_anim > 0.9:
 			mine.locked = false
 	else:
 		mine.set_swing(Golfer.ADDRESS_DEG)
@@ -1354,7 +1360,7 @@ func _process(delta: float) -> void:
 	# hear things from where you are (your golfer or the ball), not the camera
 	var ear := ball.global_position
 	if me != ball_peer and avatars.has(me):
-		ear = avatars[me].global_position + Vector3.UP * 1.6
+		ear = avatars[me].global_position + Vector3.UP * 2.6
 	listener.global_transform = Transform3D(camera.global_transform.basis, ear)
 
 
@@ -1443,15 +1449,25 @@ func _update_camera(delta: float) -> void:
 			look.y = course.ground_y(look)
 			_ping_point = look
 	elif me == striker and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
-		# low over the shoulder, so the striker can't see much
+		# behind the ball and low, with the golfer side-on on the left. Low
+		# enough that the striker can't see much down the hole.
 		var right := Vector3(cos(yaw), 0, -sin(yaw))
-		target = bp - fwd * 7.0 + right * 2.2 + Vector3.UP * 2.4
+		target = bp - fwd * 9.0 - right * 1.0 + Vector3.UP * 3.2
 		look = bp + fwd * 30.0 + Vector3.UP * 1.0
-		k = 1.0
+		k = 1.0 if phase in [Phase.AIM, Phase.CHARGE] else 1.0 - exp(-4.0 * delta)
+	elif phase == Phase.FLIGHT and not ball.at_rest:
+		# everyone watches the shot fly
+		var v := ball.snapshot_velocity() if not is_host else ball.linear_velocity
+		var flat := Vector3(v.x, 0, v.z)
+		if flat.length() > 1.0:
+			_chase_dir = flat.normalized()
+		target = bp - _chase_dir * 10.0 + Vector3.UP * 4.5
+		look = bp
+		k = 1.0 - exp(-5.0 * delta)
 	elif avatars.has(me):
-		var ap: Vector3 = avatars[me].global_position + Vector3.UP * 1.6
+		var ap: Vector3 = avatars[me].global_position + Vector3.UP * 2.6
 		var dir := Vector3(0, 0, 1).rotated(Vector3.RIGHT, _cam_pitch).rotated(Vector3.UP, _cam_yaw)
-		target = ap + dir * 5.5
+		target = ap + dir * 8.0
 		look = ap + Vector3.UP * 0.3
 		k = 1.0 - exp(-14.0 * delta)
 	else:

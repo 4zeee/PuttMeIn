@@ -138,13 +138,13 @@ const POINTS_BALL := 30
 const TURN_TIME := 20.0
 const ROUND_END_PAUSE := 4.0
 const REGROUP_DISTANCE := 25.0    # golfers further away than this get moved up
-const REGROUP_RADIUS := 7.0
+const REGROUP_RADIUS := 8.0
 
 # Golfers on foot, and shoving.
 const WALK_SPEED := 6.0
 const SPRINT_SPEED := 10.0
 const GRAVITY := 20.0
-const SHOVE_RANGE := 2.6
+const SHOVE_RANGE := 3.6
 const SHOVE_COOLDOWN := 4.0
 const SHOVE_KNOCKBACK := 7.0
 const SHOVE_MISHIT_JITTER := 35.0  # degrees, shoved mid-swing

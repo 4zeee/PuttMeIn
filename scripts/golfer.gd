@@ -3,11 +3,15 @@ extends CharacterBody3D
 ## A golfer on foot. Your own golfer is moved by your input on your machine;
 ## everyone else's follows the positions they send (apply_state).
 
-const MODEL_HEIGHT := 1.8
-const ADDRESS_DEG := 58.0
-const TOP_DEG := -150.0
-const FINISH_DEG := 190.0
-const STAND_BACK := 1.3
+const ArmSwing := preload("res://scripts/arm_swing.gd")
+
+const MODEL_HEIGHT := 3.0
+# Swing angles, round the tilted swing plane. 0 is the club resting on the
+# ball, positive is the backswing over the right shoulder.
+const ADDRESS_DEG := 0.0
+const TOP_DEG := 150.0
+const FINISH_DEG := -160.0
+const STANCE := 2.35           # how far to the side of the ball the golfer stands
 const LOOPING := ["idle", "walk", "sprint", "holding-both", "fall"]
 
 var player_name := ""
@@ -22,6 +26,7 @@ var cam_yaw := 0.0                  # movement is relative to the camera
 
 var _model: Node3D
 var _anim: AnimationPlayer
+var _arms: ArmSwing
 var _knock := Vector3.ZERO
 var _shove_anim := 0.0
 var _swing_deg := ADDRESS_DEG
@@ -32,8 +37,8 @@ var _last_pos := Vector3.ZERO
 var _speed := 0.0
 var _fall_speed := 0.0
 
-@onready var _pivot: Node3D = $Pivot
-@onready var _club: Node3D = $Pivot/Club
+@onready var _swing: Node3D = $Pivot/Swing
+@onready var _club: Node3D = $Pivot/Swing/Club
 @onready var _label: Label3D = $NameLabel
 @onready var _glow: OmniLight3D = $Glow
 
@@ -55,6 +60,9 @@ func set_character(i: int) -> void:
 	_model.scale = Vector3.ONE * (MODEL_HEIGHT / Art.bounds(_model).size.y)
 	$Model.add_child(_model)
 	_anim = Art.anim_player(_model)
+	_arms = ArmSwing.new()
+	_arms.swing = _swing
+	_model.find_children("*", "Skeleton3D", true, false)[0].add_child(_arms)
 	for a in LOOPING:
 		if _anim.has_animation(a):
 			_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
@@ -114,12 +122,14 @@ func _process(delta: float) -> void:
 	if not is_local and _has_state:
 		global_position = global_position.lerp(_target_pos, 1.0 - exp(-15.0 * delta))
 		rotation.y = lerp_angle(rotation.y, _target_yaw, 1.0 - exp(-15.0 * delta))
+	var deg := _swing_deg
 	if _shove_anim > 0.0:
-		var k := 1.0 - _shove_anim / 0.35
-		_pivot.rotation.x = deg_to_rad(lerpf(TOP_DEG, FINISH_DEG, k))
-	else:
-		_pivot.rotation.x = deg_to_rad(_swing_deg)
+		deg = lerpf(TOP_DEG, FINISH_DEG, 1.0 - _shove_anim / 0.35)
+	_swing.rotation.z = deg_to_rad(deg)
 	_animate(delta)
+	# the shoulders turn with the club, and the arms only follow it while it's in use
+	_arms.turn = deg_to_rad(deg) * 0.35
+	_arms.active = _club.visible
 
 
 ## Speed comes from how far it moved, so it works for remote golfers too.
@@ -170,15 +180,21 @@ func knock(impulse: Vector3) -> void:
 	velocity.y = maxf(velocity.y, 4.0)
 
 
-## Stand behind the ball facing the shot.
+## Stand side-on to the ball with the left shoulder towards the target, like
+## a right-handed golfer.
+static func stance_spot(ball_pos: Vector3, yaw: float) -> Vector3:
+	var right := Vector3(cos(yaw), 0, -sin(yaw))
+	return ball_pos - right * STANCE
+
+
 func take_stance(ball_pos: Vector3, yaw: float, ground_y: float) -> void:
 	locked = true
-	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
-	global_position = Vector3(ball_pos.x, ground_y, ball_pos.z) - fwd * STAND_BACK
-	rotation = Vector3(0, yaw, 0)
+	var spot := stance_spot(ball_pos, yaw)
+	global_position = Vector3(spot.x, ground_y, spot.z)
+	rotation = Vector3(0, yaw - PI / 2.0, 0)
 	velocity = Vector3.ZERO
 	_target_pos = global_position
-	_target_yaw = yaw
+	_target_yaw = rotation.y
 
 
 func teleport(pos: Vector3) -> void:
