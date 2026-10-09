@@ -43,6 +43,10 @@ var _snap_vel := Vector3.ZERO
 var _snap_quat := Quaternion.IDENTITY
 var _snap_age := 0.0
 var _has_snap := false
+var _snaps: Array = []           # [arrival time, position, rotation], oldest first
+var _clock := 0.0
+var _tick_prev := Vector3.ZERO   # the last two physics positions, to draw it in between
+var _tick_now := Vector3.ZERO
 var _target := {}              # the current pose: model transform and bone rotations
 var _model: Bean
 var _hat := 0
@@ -113,6 +117,8 @@ func request_velocity(v: Vector3) -> void:
 
 
 func teleport_rest(pos: Vector3) -> void:
+	_tick_prev = pos
+	_tick_now = pos
 	freeze = true
 	at_rest = true
 	grabbing = false
@@ -238,6 +244,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 func _physics_process(delta: float) -> void:
 	if not simulate:
 		return
+	_tick_prev = _tick_now
+	_tick_now = global_position
 	_hard_cooldown = maxf(0.0, _hard_cooldown - delta)
 	if freeze:
 		if _pin_frames > 0:
@@ -275,6 +283,9 @@ func apply_snapshot(pos: Vector3, vel: Vector3, rot: Quaternion, pose_i: int, re
 	_snap_vel = vel
 	_snap_quat = rot
 	_snap_age = 0.0
+	_snaps.append([_clock, pos, rot])
+	if _snaps.size() > 8:
+		_snaps.pop_front()
 	if pose_i != pose:
 		set_pose(pose_i)
 	at_rest = rest
@@ -294,20 +305,39 @@ func snapshot_velocity() -> Vector3:
 	return _snap_vel
 
 
+## Plays the host's ball back a moment late, between two real snapshots.
+## Guessing ahead instead sends it through walls whenever it bounces.
 func _follow_snapshot(delta: float) -> void:
 	if not _has_snap:
 		return
 	_snap_age += delta
-	var target := _snap_pos + _snap_vel * minf(_snap_age, 0.2)
-	if global_position.distance_to(target) > 12.0:
-		global_position = target
-	else:
-		global_position = global_position.lerp(target, 1.0 - exp(-20.0 * delta))
-	var q := global_transform.basis.get_rotation_quaternion().slerp(_snap_quat, 1.0 - exp(-20.0 * delta))
-	global_transform = Transform3D(Basis(q), global_position)
+	var when := _clock - Tuning.SNAPSHOT_DELAY
+	var pos: Vector3 = _snaps[-1][1]
+	var rot: Quaternion = _snaps[-1][2]
+	for i in range(_snaps.size() - 1, 0, -1):
+		var a: Array = _snaps[i - 1]
+		var b: Array = _snaps[i]
+		if a[0] <= when:
+			var k := clampf((when - a[0]) / maxf(b[0] - a[0], 0.001), 0.0, 1.0)
+			pos = (a[1] as Vector3).lerp(b[1], k)
+			rot = (a[2] as Quaternion).slerp(b[2], k)
+			break
+	if _snaps.size() > 1 and when < _snaps[0][0]:
+		pos = _snaps[0][1]
+		rot = _snaps[0][2]
+	global_transform = Transform3D(Basis(rot), pos)
+
+
+## Where to draw the ball (and point the camera). On the host that's between
+## the last two physics steps, so it moves smoothly at any frame rate.
+func visual_position() -> Vector3:
+	if not simulate or freeze:
+		return global_position
+	return _tick_prev.lerp(_tick_now, Engine.get_physics_interpolation_fraction())
 
 
 func _process(delta: float) -> void:
+	_clock += delta
 	if not simulate:
 		_follow_snapshot(delta)
 	if sinking:
@@ -317,7 +347,8 @@ func _process(delta: float) -> void:
 		# sit upright facing the shot, whatever the sphere is doing
 		b = global_transform.basis.orthonormalized().inverse() * Basis(Vector3.UP, face_yaw)
 	var s := Vector3(1.0 + squash * 0.4, 1.0 - squash * 0.5, 1.0 + squash * 0.4) * (1.0 - _sink * 0.8)
-	_body.transform = Transform3D(b * Basis.from_scale(s), b * Vector3(0, -_sink * 1.2, 0))
+	var smooth := global_transform.basis.inverse() * (visual_position() - global_position)
+	_body.transform = Transform3D(b * Basis.from_scale(s), b * Vector3(0, -_sink * 1.2, 0) + smooth)
 	if _model == null:
 		return
 	var k := 1.0 - exp(-14.0 * delta)

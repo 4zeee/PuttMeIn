@@ -146,6 +146,7 @@ var _ping: Node3D
 var _local_aim := 0.0
 var _local_stick := 0
 var _local_loft := 1.0
+var _cam_probe: PhysicsShapeQueryParameters3D
 var _loft_shown_until := -1.0   # the path shows for a moment after changing the angle
 var _last_power := -1.0
 var _stagger_local_until := 0.0
@@ -1496,7 +1497,7 @@ func _simulate_shot(start: Vector3, v0: Vector3, ground_damp: float, air_damp: f
 
 
 func _update_camera(delta: float) -> void:
-	var bp := ball.global_position
+	var bp := ball.visual_position()
 	var yaw := _local_aim if me == striker and phase in [Phase.AIM, Phase.CHARGE] else aim_yaw
 	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
 	aim_arrow.visible = phase in [Phase.AIM, Phase.CHARGE]
@@ -1509,6 +1510,7 @@ func _update_camera(delta: float) -> void:
 	aim_arrow.rotation = Vector3(lift, yaw, 0)
 	var target: Vector3
 	var look: Vector3
+	var pivot := bp + Vector3.UP * 1.5     # what the camera mustn't lose sight of
 	var k := 1.0 - exp(-6.0 * delta)
 	if phase in [Phase.ROUND_OVER, Phase.MATCH_OVER, Phase.HOLED]:
 		target = bp + Vector3(5, 4, 5)
@@ -1549,6 +1551,7 @@ func _update_camera(delta: float) -> void:
 		k = 1.0 - exp(-5.0 * delta)
 	elif avatars.has(me):
 		var ap: Vector3 = avatars[me].global_position + Vector3.UP * 3.0
+		pivot = ap
 		var dir := Vector3(0, 0, 1).rotated(Vector3.RIGHT, _cam_pitch).rotated(Vector3.UP, _cam_yaw)
 		target = ap + dir * 9.0
 		look = ap + Vector3.UP * 0.3
@@ -1557,10 +1560,27 @@ func _update_camera(delta: float) -> void:
 		target = bp + Vector3(6, 5, 6)
 		look = bp
 	target.y = maxf(target.y, course.ground_y(target) + 1.0)
+	target = _camera_clear(pivot, target)
 	camera.global_position = camera.global_position.lerp(target, k)
 	var d := look - camera.global_position
 	if d.length() > 0.05:
 		camera.look_at(look, Vector3.UP if absf(d.normalized().y) < 0.99 else Vector3.FORWARD)
+
+## Pulls the camera in front of any wall or bank between it and what it's
+## watching, so it never ends up inside the scenery.
+func _camera_clear(from: Vector3, to: Vector3) -> Vector3:
+	var space := ball.get_world_3d().direct_space_state
+	if _cam_probe == null:
+		_cam_probe = PhysicsShapeQueryParameters3D.new()
+		var s := SphereShape3D.new()
+		s.radius = 0.35
+		_cam_probe.shape = s
+		_cam_probe.collision_mask = 1
+	_cam_probe.transform = Transform3D(Basis.IDENTITY, from)
+	_cam_probe.motion = to - from
+	_cam_probe.exclude = [ball.get_rid()]
+	var frac := space.cast_motion(_cam_probe)
+	return from + (to - from) * frac[0]
 
 #endregion
 

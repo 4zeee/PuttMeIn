@@ -156,3 +156,4 @@ const SHOVE_STAGGER := 1.5         # seconds before the striker can swing again
 const DEFAULT_PORT := 7777
 const MAX_PLAYERS := 8
 const SNAPSHOT_HZ := 30.0
+const SNAPSHOT_DELAY := 0.08     # clients show the ball this far behind, so they only ever interpolate
