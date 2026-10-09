@@ -67,7 +67,7 @@ const POSES := [
 ]
 
 # Ground drag per zone while the ball is touching something.
-const ZONE_DAMP := {"tee": 1.8, "fairway": 1.8, "green": 0.9, "rough": 3.0, "sand": 7.0, "ob": 2.0,
+const ZONE_DAMP := {"tee": 0.6, "fairway": 0.6, "green": 0.45, "rough": 3.0, "sand": 7.0, "ob": 2.0,
 	"jam": 12.0, "butter": 0.15, "spoon": 0.1}
 
 # Swing: hold to draw the club back (the power goes up and stops at full),
@@ -140,7 +140,7 @@ const REGROUP_RADIUS := 8.0
 const WALK_SPEED := 6.0
 const SPRINT_SPEED := 10.0
 const GRAVITY := 20.0
-const SHOVE_RANGE := 2.8
+const SHOVE_RANGE := 4.0
 const SHOVE_COOLDOWN := 4.0
 const SHOVE_KNOCKBACK := 7.0
 const SHOVE_MISHIT_JITTER := 35.0  # degrees, shoved mid-swing

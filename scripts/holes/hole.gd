@@ -94,6 +94,24 @@ func bounce(_p: Vector3, v: Vector3) -> Vector3:
 	return v
 
 
+## A push on the ball wherever it is, in the air or rolling (fans, blowers).
+func push(_p: Vector3) -> Vector3:
+	return Vector3.ZERO
+
+
+## Loose props (cones, boxes) are simulated on the host and copied to everyone.
+func set_junk_simulated(_on: bool) -> void:
+	pass
+
+
+func junk_state() -> Array:
+	return []
+
+
+func apply_junk(_state: Array) -> void:
+	pass
+
+
 ## Moving props are driven by the host's clock so everyone sees the same thing.
 func update_props(_host_time: float) -> void:
 	pass

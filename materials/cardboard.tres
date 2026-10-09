@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bgb4kt6cjik7c"]
+
+[ext_resource type="Texture2D" uid="uid://bqxyvq15l7fkk" path="res://assets/textures/cardboard/color.jpg" id="1_s0ych"]
+[ext_resource type="Texture2D" uid="uid://cj4hjicrar3e6" path="res://assets/textures/cardboard/normal.jpg" id="2_lermv"]
+[ext_resource type="Texture2D" uid="uid://dkv6t2jvycxs7" path="res://assets/textures/cardboard/roughness.jpg" id="3_jv7vy"]
+
+[resource]
+albedo_texture = ExtResource("1_s0ych")
+roughness_texture = ExtResource("3_jv7vy")
+normal_enabled = true
+normal_texture = ExtResource("2_lermv")
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+uv1_triplanar = true

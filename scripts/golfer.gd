@@ -3,10 +3,10 @@ extends CharacterBody3D
 ## A golfer on foot. Your own golfer is moved by your input on your machine;
 ## everyone else's follows the positions they send (apply_state).
 
-const SHOULDER := 1.0          # where the swing pivots
-const ARM := 0.45              # how far out the hands hold the club
+const SHOULDER := 1.8          # where the swing pivots
+const ARM := 0.8               # how far out the hands hold the club
 const BALL_HEIGHT := 0.5       # where the club meets the ball
-const STANCE := 1.05           # how far to the side of the ball the golfer stands
+const STANCE := 1.9            # how far to the side of the ball the golfer stands
 const CLUB_LENGTH := 1.0505    # the club model, top to bottom
 const CLUB_TOP := 0.2818
 const HAT_SCALE := 1.35        # the hats are made for a smaller head

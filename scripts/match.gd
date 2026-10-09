@@ -14,6 +14,7 @@ signal pause_requested
 enum Phase { WAITING, AIM, CHARGE, DOWNSWING, IMPACT, FLIGHT, HOLED, ROUND_OVER, MATCH_OVER, SHOP }
 
 const HOLES := [
+	preload("res://scenes/holes/backyard.tscn"),
 	preload("res://scenes/holes/breakfast_of_giants.tscn"),
 	preload("res://scenes/holes/level_crossing.tscn"),
 ]
@@ -239,7 +240,7 @@ func _spawn_golfers() -> void:
 		g.hat = int(players[p].get("hat", 0))
 		g.is_local = p == me
 		world.add_child(g)
-		g.teleport(Rules.ring_spot(course.tee + Vector3(0, 0.1, 7), k, ids.size(), 4.0))
+		g.teleport(Rules.ring_spot(course.tee + Vector3(0, 0.1, 5), k, ids.size(), 3.5))
 		avatars[p] = g
 
 
@@ -303,6 +304,8 @@ func _host_tick(delta: float) -> void:
 			var in_air := not ball.grabbing and not ball.freeze and ball.get_contact_count() == 0
 			if wind != Vector3.ZERO and in_air:
 				ball.apply_central_force(wind * ball.mass)
+			if not ball.grabbing and not ball.freeze:
+				ball.apply_central_force(course.push(ball.global_position) * ball.mass)
 			if not _landed and in_air:
 				ball.apply_central_force(_curve * ball.mass)
 				# properly off the ground, not just a frame without contact at the tee
@@ -1033,7 +1036,8 @@ func _snapshot() -> Array:
 	var q := ball.global_transform.basis.get_rotation_quaternion()
 	return [ball.global_position, ball.linear_velocity if not ball.freeze else Vector3.ZERO, q,
 		ball.pose, ball.at_rest, ball.grabbing, ball.squash, ball.sinking, aim_yaw,
-		phase, striker, strokes, power, turn_left, dignity, ball.air_stamina, ball.zone, last_brace_tier, _t, stick]
+		phase, striker, strokes, power, turn_left, dignity, ball.air_stamina, ball.zone, last_brace_tier, _t, stick,
+		course.junk_state()]
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
@@ -1061,6 +1065,7 @@ func _snap(d: Array) -> void:
 	ball_zone = d[16]
 	last_brace_tier = d[17]
 	stick = d[19]
+	course.apply_junk(d[20])
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
@@ -1330,6 +1335,7 @@ func _load_hole(idx: int) -> void:
 	# place on their first frame they carry anyone standing nearby with them.
 	course.update_props(host_time())
 	world.add_child(course)
+	course.set_junk_simulated(is_host)
 	world.move_child(course, 0)
 
 
@@ -1365,7 +1371,7 @@ func _process(delta: float) -> void:
 	# hear things from where you are (your golfer or the ball), not the camera
 	var ear := ball.global_position
 	if me != ball_peer and avatars.has(me):
-		ear = avatars[me].global_position + Vector3.UP * 1.8
+		ear = avatars[me].global_position + Vector3.UP * 3.0
 	listener.global_transform = Transform3D(camera.global_transform.basis, ear)
 
 
@@ -1456,7 +1462,7 @@ func _update_camera(delta: float) -> void:
 		# behind the ball and low, with the golfer side-on on the left. Low
 		# enough that the striker can't see much down the hole.
 		var right := Vector3(cos(yaw), 0, -sin(yaw))
-		target = bp - fwd * 6.5 - right * 0.6 + Vector3.UP * 2.3
+		target = bp - fwd * 8.0 - right * 1.0 + Vector3.UP * 3.2
 		look = bp + fwd * 30.0 + Vector3.UP * 1.0
 		k = 1.0 if phase in [Phase.AIM, Phase.CHARGE] else 1.0 - exp(-4.0 * delta)
 	elif phase == Phase.FLIGHT and not ball.at_rest:
@@ -1469,9 +1475,9 @@ func _update_camera(delta: float) -> void:
 		look = bp
 		k = 1.0 - exp(-5.0 * delta)
 	elif avatars.has(me):
-		var ap: Vector3 = avatars[me].global_position + Vector3.UP * 1.8
+		var ap: Vector3 = avatars[me].global_position + Vector3.UP * 3.0
 		var dir := Vector3(0, 0, 1).rotated(Vector3.RIGHT, _cam_pitch).rotated(Vector3.UP, _cam_yaw)
-		target = ap + dir * 6.0
+		target = ap + dir * 9.0
 		look = ap + Vector3.UP * 0.3
 		k = 1.0 - exp(-14.0 * delta)
 	else:

@@ -5,18 +5,19 @@
 [ext_resource type="PackedScene" uid="uid://cqtol55xdvp7p" path="res://assets/minigolf-kit/club-red.glb" id="3_7kjpo"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pumlc"]
-radius = 0.45
-height = 1.7
+radius = 0.75
+height = 3.0
 
 [node name="Golfer" type="CharacterBody3D" unique_id=1302093324]
 collision_layer = 4
 script = ExtResource("1_cxr87")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1553890497]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 shape = SubResource("CapsuleShape3D_pumlc")
 
 [node name="Bean" parent="." unique_id=22559121 instance=ExtResource("2_bean1")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
 
 [node name="Pivot" type="Node3D" parent="." unique_id=709341178]
 transform = Transform3D(1, 0, 0, 0, 0.43, -0.9, 0, 0.9, 0.43, 0, 1, 0)
@@ -30,14 +31,14 @@ transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, -0.65, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
 
 [node name="NameLabel" type="Label3D" parent="." unique_id=1593308789]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
 pixel_size = 0.006
 billboard = 1
 font_size = 48
 outline_size = 12
 
 [node name="Glow" type="OmniLight3D" parent="." unique_id=1229454825]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
 visible = false
 light_energy = 1.2
-omni_range = 6.0
+omni_range = 8.0

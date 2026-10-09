@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ct3ibxfoybbul"]
+
+[ext_resource type="Texture2D" uid="uid://bvp4n338nsqv6" path="res://assets/textures/grass/color.jpg" id="1_qhud2"]
+[ext_resource type="Texture2D" uid="uid://rrd7mw0hex0p" path="res://assets/textures/grass/normal.jpg" id="2_vv1f7"]
+[ext_resource type="Texture2D" uid="uid://b1c3chaqfohmp" path="res://assets/textures/grass/roughness.jpg" id="3_wbqv8"]
+
+[resource]
+albedo_color = Color(0.55, 1, 0.45, 1)
+albedo_texture = ExtResource("1_qhud2")
+roughness_texture = ExtResource("3_wbqv8")
+normal_enabled = true
+normal_texture = ExtResource("2_vv1f7")
+uv1_scale = Vector3(0.35, 0.35, 0.35)
+uv1_triplanar = true
