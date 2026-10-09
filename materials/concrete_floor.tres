@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bwbiusbdwtkea"]
+
+[ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="1_t7a1w"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_t7a1w")
+shader_parameter/base_color = Color(0.6039216, 0.6039216, 0.5803922, 1)
+shader_parameter/grain = 0.04
+shader_parameter/grain_scale = 0.4

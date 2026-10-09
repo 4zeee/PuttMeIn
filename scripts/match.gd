@@ -15,8 +15,8 @@ enum Phase { WAITING, AIM, CHARGE, DOWNSWING, IMPACT, FLIGHT, HOLED, ROUND_OVER,
 
 const HOLES := [
 	preload("res://scenes/holes/backyard.tscn"),
-	preload("res://scenes/holes/breakfast_of_giants.tscn"),
-	preload("res://scenes/holes/level_crossing.tscn"),
+	preload("res://scenes/holes/garage.tscn"),
+	preload("res://scenes/holes/roof.tscn"),
 ]
 const GolferScene := preload("res://scenes/golfer.tscn")
 const PingScene := preload("res://scenes/ping_marker.tscn")
@@ -149,6 +149,7 @@ var _local_loft := 1.0
 var _cam_probe: PhysicsShapeQueryParameters3D
 var _stance_probe: PhysicsShapeQueryParameters3D
 var _striker_lefty := false
+var _below_for := 0.0
 var _loft_shown_until := -1.0   # the path shows for a moment after changing the angle
 var _last_power := -1.0
 var _stagger_local_until := 0.0
@@ -246,7 +247,8 @@ func _spawn_golfers() -> void:
 		g.hat = int(players[p].get("hat", 0))
 		g.is_local = p == me
 		world.add_child(g)
-		g.teleport(Rules.ring_spot(course.tee + Vector3(0, 0.1, 5), k, ids.size(), 3.5))
+		# behind the ball, inside the tee pad
+		g.teleport(Rules.ring_spot(course.tee + Vector3(0, 0.1, 3.4), k, ids.size(), 1.9))
 		avatars[p] = g
 
 
@@ -1206,6 +1208,14 @@ func _local_tick(delta: float) -> void:
 	# fell off the world, put them back near the ball
 	if mine != null and me != ball_peer and mine.global_position.y < course.fall_y - 8.0:
 		mine.teleport(_spot_near(ball.global_position, 0, 1, 4.0))
+	# or off the roof, nowhere near the ball and no way back up
+	elif mine != null and me != ball_peer and me != striker and mine.global_position.y < ball.global_position.y - 5.0:
+		_below_for += delta
+		if _below_for > 2.0:
+			_below_for = 0.0
+			mine.teleport(_spot_near(ball.global_position, 0, 1, 4.0))
+	else:
+		_below_for = 0.0
 	if me == ball_peer:
 		_tick_as_ball(move, look)
 	elif mine != null:

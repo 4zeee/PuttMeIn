@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://djy7m2awgy8"]
+
+[ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="1_mupco"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_mupco")
+shader_parameter/base_color = Color(0.84705883, 0.8235294, 0.76862746, 1)
+shader_parameter/grain = 0.02
+shader_parameter/grain_scale = 0.5

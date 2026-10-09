@@ -32,8 +32,6 @@ static func bounds(root: Node3D) -> AABB:
 static func fit(scene: PackedScene, size: Vector3, uniform: bool = true, yaw: float = 0.0) -> Node3D:
 	var model: Node3D = scene.instantiate()
 	model.rotation.y = yaw
-	if scene.resource_path.contains("nature-kit"):
-		fix_nature_colours(model)
 	var holder := Node3D.new()
 	holder.name = scene.resource_path.get_file().get_basename()
 	holder.add_child(model)
@@ -66,25 +64,6 @@ static func tint(root: Node, tint_color: Color) -> void:
 			m.albedo_color = src.albedo_color * tint_color
 			mi.set_surface_override_material(i, m)
 
-
-## The nature kit's leaves are teal and metallic, which looks cyan next to
-## the grass. Make leaves green and bark brown.
-static func fix_nature_colours(root: Node) -> void:
-	for n in root.find_children("*", "MeshInstance3D", true, false):
-		var mi := n as MeshInstance3D
-		for i in mi.mesh.get_surface_count():
-			var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
-			if src == null:
-				continue
-			var m := src.duplicate() as StandardMaterial3D
-			m.metallic = 0.0
-			m.roughness = 0.9
-			var nm := src.resource_name.to_lower()
-			if nm.contains("leaf") or nm.contains("grass"):
-				m.albedo_color = Color(0.2, 0.5, 0.18) if not nm.contains("dark") else Color(0.14, 0.4, 0.15)
-			elif nm.contains("wood") or nm.contains("bark"):
-				m.albedo_color = Color(0.42, 0.27, 0.15)
-			mi.set_surface_override_material(i, m)
 
 
 ## Swaps the standard materials on imported models for the game's toon look,
