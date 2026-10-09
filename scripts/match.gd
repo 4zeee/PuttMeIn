@@ -30,9 +30,23 @@ const LATENCY_GRACE := 0.2     # how long the host waits past the brace window f
 const READY_TIMEOUT := 8.0
 const MATCH_OVER_PAUSE := 10.0
 
-const HINT_STRIKER := "Mouse / A-D aim   Q/E stick   hold LEFT CLICK (or SPACE), release to swing"
-const HINT_GOLFER := "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker"
-const HINT_BALL := "Q/E or wheel pose   CLICK/SPACE brace at impact, hold to grab   WASD steer   CTRL+WASD crawl   1/2/3 abilities"
+const HINTS := {
+	"keyboard": {
+		"striker": "Mouse / A-D aim   Q/E stick   hold LEFT CLICK (or SPACE), release to swing",
+		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
+		"ball": "Q/E or wheel pose   CLICK/SPACE brace at impact, hold to grab   WASD steer   CTRL+WASD crawl   1/2/3 abilities",
+	},
+	"arrows": {
+		"striker": "LEFT/RIGHT aim   , and . stick   hold ENTER, release to swing",
+		"golfer": "ARROWS walk   / sprint   right SHIFT shove the striker",
+		"ball": ", and . pose   ENTER brace at impact, hold to grab   ARROWS steer   right CTRL+ARROWS crawl   8/9/0 abilities",
+	},
+	"pad": {
+		"striker": "Left stick aim   LB/RB stick   hold A, release to swing",
+		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
+		"ball": "LB/RB pose   A brace at impact, hold to grab   left stick steer   B+stick crawl   d-pad abilities",
+	},
+}
 const TIPS := {
 	"ball": "YOU ARE THE BALL.\nQ/E picks a pose. Tap SPACE the moment the club hits you to brace (or don't, if you'd like them to miss). Hold SPACE in the air to grab things. WASD steers.\nYou score when you go in, so YOU decide whose shot that is.",
 	"striker": "YOUR SHOT.\nAim with the mouse; Q/E picks a stick. Hold click to charge, let go to swing. The gold dots show where it'll land.\nYou can't see the flag, but the ball can. Listen to it (or don't).",
@@ -43,6 +57,11 @@ const TIPS := {
 var is_host := false
 var players := {}              # peer -> {"name", "color", "character", "hat"}
 var local_input := true
+# split screen: each local player has their own input actions ("p2_primary")
+var controls := ""
+var use_mouse := true
+var plays_music := true        # only one screen plays the music and the flat sounds
+var hint_scheme := "keyboard"   # which key hints to show (see HINTS)
 var hole_start := 0
 var me := 0
 
@@ -182,8 +201,12 @@ func _ready() -> void:
 		_ball_order = Rules.ball_order(players.keys(), _seed)
 		rounds_total = _ball_order.size()
 	_match_ready.rpc_id(1)
+	if not plays_music:
+		music.stop()
+		$ViewportContainer/SubViewport.audio_listener_enable_3d = false
 	# grab the mouse now so the first click isn't used up capturing it
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if use_mouse:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _spawn_golfers() -> void:
@@ -588,7 +611,7 @@ func _sound(sound: String, where: Vector3 = Vector3.ZERO, spatial: bool = false,
 func _sfx_rpc(sound: String, where: Vector3, spatial: bool, pitch: float) -> void:
 	if spatial:
 		Sfx.play_at(sound, where, world, pitch)
-	else:
+	elif plays_music:
 		Sfx.play(sound, pitch)
 
 
@@ -776,7 +799,7 @@ func _round_started(i: int, bp: int, order: Array, total: int, hole: int, mod: i
 	last_brace_tier = ""
 	overlay.visible = false
 	shop.visible = false
-	if local_input:
+	if local_input and use_mouse:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if not is_host:
 		ball.reset_visual()
@@ -818,7 +841,7 @@ func _shop_opened(seconds: float) -> void:
 	ready_button.disabled = false
 	ready_button.text = "Ready"
 	_refresh_shop()
-	if local_input:
+	if local_input and use_mouse:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -1040,7 +1063,8 @@ func local_shove() -> void:
 ## After the pause menu closes, ignore the click until it's let go.
 func swallow_click() -> void:
 	_swallow_primary = true
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if use_mouse:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _local_tick(delta: float) -> void:
@@ -1048,12 +1072,15 @@ func _local_tick(delta: float) -> void:
 	var move := Vector2.ZERO
 	var look := Vector2.ZERO
 	if local_input:
-		if _swallow_primary and not Input.is_action_pressed("primary"):
+		if _swallow_primary and not Input.is_action_pressed(controls + "primary"):
 			_swallow_primary = false
-		move = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		# lets gamepad players ready up in the shop
+		if not use_mouse and phase == Phase.SHOP and _primary_just() and not ready_button.disabled:
+			local_ready()
+		move = Input.get_vector(controls + "move_left", controls + "move_right", controls + "move_up", controls + "move_down")
 		look = _mouse_delta
 		_mouse_delta = Vector2.ZERO
-		look += Input.get_vector("look_left", "look_right", "look_up", "look_down") * 600.0 * delta
+		look += Input.get_vector(controls + "look_left", controls + "look_right", controls + "look_up", controls + "look_down") * 600.0 * delta
 		look *= Settings.sensitivity
 	# fell off the world, put them back near the ball
 	if mine != null and me != ball_peer and mine.global_position.y < course.fall_y - 8.0:
@@ -1076,9 +1103,9 @@ func _tick_as_ball(move: Vector2, look: Vector2) -> void:
 	_cam_pitch = clampf(_cam_pitch - look.y * 0.003, -1.3, 0.3)
 	if not local_input:
 		return
-	if Input.is_action_just_pressed("prev"):
+	if Input.is_action_just_pressed(controls + "prev"):
 		local_pose(ball.pose - 1)
-	if Input.is_action_just_pressed("next"):
+	if Input.is_action_just_pressed(controls + "next"):
 		local_pose(ball.pose + 1)
 	# pressing while they're still aiming doesn't count
 	if _primary_just() and phase in [Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
@@ -1088,19 +1115,19 @@ func _tick_as_ball(move: Vector2, look: Vector2) -> void:
 	var fwd := Vector3(-basis.z.x, 0, -basis.z.z).normalized()
 	var right := Vector3(basis.x.x, 0, basis.x.z).normalized()
 	var dir := right * move.x + fwd * -move.y
-	var crawling := Input.is_action_pressed("crawl") and phase == Phase.AIM
+	var crawling := Input.is_action_pressed(controls + "crawl") and phase == Phase.AIM
 	if dir.length_squared() > 0.01 and (phase == Phase.FLIGHT or crawling):
 		_ball_move.rpc_id(1, dir, crawling)
 	for k in Tuning.ABILITIES.size():
-		if Input.is_action_just_pressed("ability_%d" % (k + 1)):
+		if Input.is_action_just_pressed(controls + "ability_%d" % (k + 1)):
 			local_ability(k)
 
 
 func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) -> void:
 	if not _local_charging and local_input:
-		if Input.is_action_just_pressed("prev"):
+		if Input.is_action_just_pressed(controls + "prev"):
 			_cycle_stick(-1)
-		if Input.is_action_just_pressed("next"):
+		if Input.is_action_just_pressed(controls + "next"):
 			_cycle_stick(1)
 	if not _local_charging:
 		_local_aim -= look.x * deg_to_rad(Tuning.MOUSE_AIM_DEG_PER_PX)
@@ -1142,21 +1169,23 @@ func _tick_as_golfer(delta: float, move: Vector2, look: Vector2, mine: Golfer) -
 		mine.set_swing(Golfer.ADDRESS_DEG)
 		mine.locked = false
 		mine.move_input = move
-		mine.sprinting = local_input and Input.is_action_pressed("sprint")
-		if local_input and Input.is_action_just_pressed("shove"):
+		mine.sprinting = local_input and Input.is_action_pressed(controls + "sprint")
+		if local_input and Input.is_action_just_pressed(controls + "shove"):
 			local_shove()
 
 
 func _primary_just() -> bool:
-	return not _swallow_primary and Input.is_action_just_pressed("primary")
+	return not _swallow_primary and Input.is_action_just_pressed(controls + "primary")
 
 
 func _primary_held() -> bool:
-	return not _swallow_primary and Input.is_action_pressed("primary")
+	return not _swallow_primary and Input.is_action_pressed(controls + "primary")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not local_input or phase == Phase.SHOP:
+		return
+	if event is InputEventMouse and not use_mouse:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_mouse_delta += event.relative
@@ -1168,7 +1197,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			local_pose(ball.pose - 1)
 		elif me == ball_peer and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			local_pose(ball.pose + 1)
-	elif event.is_action_pressed("release_mouse"):
+	elif event.is_action_pressed(controls + "release_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		pause_requested.emit()
 
@@ -1356,7 +1385,8 @@ func _on_ready_button_pressed() -> void:
 
 
 func _maybe_tip(role: String) -> void:
-	if not local_input or not Settings.show_tips or Settings.tips_seen.has(role):
+	# the tips talk about the mouse and keyboard, so other split screen players skip them
+	if not local_input or hint_scheme != "keyboard" or not Settings.show_tips or Settings.tips_seen.has(role):
 		return
 	Settings.tips_seen[role] = true
 	tip.get_node("Text").text = TIPS[role]
@@ -1437,7 +1467,7 @@ func _update_hud(delta: float) -> void:
 		bar2.visible = true
 		line3.text = "Dignity %d     Flag %d m     Lie: %s     Sink it for a friend: you get %d too" % [
 			dignity, roundi(to_flag), ball.zone if is_host else ball_zone, Tuning.POINTS_BALL]
-		hint.text = HINT_BALL
+		hint.text = HINTS[hint_scheme]["ball"]
 		var ab := PackedStringArray()
 		for k in Tuning.ABILITIES.size():
 			if ability_uses.has(k):
@@ -1453,7 +1483,7 @@ func _update_hud(delta: float) -> void:
 		line2.text = ""
 		bar2.visible = false
 		line3.text = ""
-		hint.text = HINT_STRIKER
+		hint.text = HINTS[hint_scheme]["striker"]
 		extra.text = "Your points: %d" % int(scores.get(me, 0))
 	else:
 		role_label.text = "GOLFER"
@@ -1463,7 +1493,7 @@ func _update_hud(delta: float) -> void:
 		line2.text = "Shove ready" if _t >= _shove_ready_at else "Shove recharging..."
 		bar2.visible = false
 		line3.text = "Get close to the striker and shove them to ruin their swing."
-		hint.text = HINT_GOLFER
+		hint.text = HINTS[hint_scheme]["golfer"]
 		if phase in [Phase.AIM, Phase.CHARGE]:
 			extra.text = "Your points: %d   (%s has the %s)" % [int(scores.get(me, 0)), _name(striker), Tuning.STICKS[stick]["name"]]
 		else:

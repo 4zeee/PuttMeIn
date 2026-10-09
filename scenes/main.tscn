@@ -129,6 +129,37 @@ text = "Friends can also accept your Steam invite, or 'Join game' from your Stea
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="LocalRow" type="HBoxContainer" parent="Menu" unique_id=1307659421]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PlayerCount" type="OptionButton" parent="Menu/LocalRow" unique_id=471853906]
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+selected = 0
+item_count = 3
+popup/item_0/text = "2 players"
+popup/item_0/id = 2
+popup/item_1/text = "3 players"
+popup/item_1/id = 3
+popup/item_2/text = "4 players"
+popup/item_2/id = 4
+
+[node name="LocalButton" type="Button" parent="Menu/LocalRow" unique_id=1998503417]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Split screen on this PC"
+
+[node name="LocalHelp" type="Label" parent="Menu" unique_id=846201377]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "P1: WASD + mouse, SPACE / click, F shove, Q/E, ESC pause
+P2: arrows, ENTER, right SHIFT shove, comma / period, BACKSPACE pause (or gamepad 1)
+P3 and P4: gamepads 2 and 3"
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="SettingsButton" type="Button" parent="Menu" unique_id=1720880208]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -448,3 +479,4 @@ autowrap_mode = 3
 [connection signal="pressed" from="PausePanel/VBox/ResumeButton" to="." method="close_pause"]
 [connection signal="pressed" from="PausePanel/VBox/SettingsButton" to="." method="open_settings"]
 [connection signal="pressed" from="PausePanel/VBox/LeaveButton" to="." method="_on_leave_match_pressed"]
+[connection signal="pressed" from="Menu/LocalRow/LocalButton" to="." method="_on_local_pressed"]

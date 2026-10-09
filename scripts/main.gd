@@ -5,6 +5,7 @@ extends Control
 
 const MatchScene := preload("res://scenes/match.tscn")
 const GolferScene := preload("res://scenes/golfer.tscn")
+const LocalGameScene := preload("res://scenes/local_game.tscn")
 
 var players := {}       # peer -> {"name", "color", "character", "hat"}
 var match_node: Match
@@ -311,6 +312,16 @@ func _on_steam_host_pressed() -> void:
 func _on_steam_join_pressed() -> void:
 	_take_name()
 	steam.join_lobby(int($Menu/SteamRow/LobbyIdEdit.text.strip_edges()))
+
+
+func _on_local_pressed() -> void:
+	_take_name()
+	var game := LocalGameScene.instantiate()
+	add_child(game)
+	move_child(game, settings_panel.get_index())
+	menu.visible = false
+	game.closed.connect(func(): menu.visible = true)
+	game.start($Menu/LocalRow/PlayerCount.get_selected_id())
 
 
 func _on_invite_pressed() -> void:

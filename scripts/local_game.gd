@@ -1,0 +1,143 @@
+extends Control
+## Split screen on one PC. Each player is their own peer (with their own
+## SceneMultiplayer) and they all talk to player 1 over localhost, so the
+## match code is exactly the same as online.
+
+signal closed
+
+const MatchScene := preload("res://scenes/match.tscn")
+
+# two players get a tall half of the screen each, three or four get a quarter
+var screen_size := Vector2i(1280, 720)
+
+var _slots := []        # [{"branch", "viewport", "view", "match"}]
+var _closing := false
+
+@onready var screens: GridContainer = $Screens
+@onready var pause_panel: Control = $PausePanel
+
+
+func start(count: int) -> void:
+	LocalControls.install(count)
+	if count == 2:
+		screen_size = Vector2i(960, 1080)
+	var host_peer := ENetMultiplayerPeer.new()
+	var port := 0
+	for attempt in 20:
+		port = randi_range(20000, 50000)
+		if host_peer.create_server(port, count) == OK:
+			break
+	for i in count:
+		var vp := SubViewport.new()
+		vp.size = screen_size
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		add_child(vp)
+		var view := TextureRect.new()
+		view.texture = vp.get_texture()
+		view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		view.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		screens.add_child(view)
+		var branch := Node.new()
+		branch.name = "Player%d" % (i + 1)
+		vp.add_child(branch)
+		get_tree().set_multiplayer(SceneMultiplayer.new(), branch.get_path())
+		if i == 0:
+			branch.multiplayer.multiplayer_peer = host_peer
+		else:
+			var client := ENetMultiplayerPeer.new()
+			client.create_client("127.0.0.1", port)
+			branch.multiplayer.multiplayer_peer = client
+		_slots.append({"branch": branch, "viewport": vp, "view": view, "match": null})
+	if count == 3:
+		var spare := ColorRect.new()
+		spare.color = Color(0.16, 0.36, 0.2)
+		screens.add_child(spare)
+
+	# wait for everyone to connect to player 1
+	var host_mp: MultiplayerAPI = _slots[0]["branch"].multiplayer
+	while host_mp.get_peers().size() < count - 1:
+		await get_tree().process_frame
+
+	var players := {}
+	for i in count:
+		var id: int = _slots[i]["branch"].multiplayer.get_unique_id()
+		players[id] = {"name": "Player %d" % (i + 1), "color": i,
+			"character": posmod(Settings.character + i * 3, Art.CHARACTERS.size()),
+			"hat": Settings.hat if i == 0 else randi() % Hats.NAMES.size()}
+	var seed_value := randi()
+	for i in count:
+		var m: Match = MatchScene.instantiate()
+		m.name = "Match"
+		m.controls = LocalControls.prefix(i)
+		m.use_mouse = i == 0
+		m.plays_music = i == 0
+		m.hint_scheme = ["keyboard", "arrows", "pad", "pad"][i]
+		m.setup(players, seed_value, i == 0, seed_value % Match.HOLES.size())
+		m.pause_requested.connect(_on_pause_requested)
+		_slots[i]["branch"].add_child(m)
+		_slots[i]["match"] = m
+	_slots[0]["match"].finished.connect(close)
+
+
+## Input doesn't reach the screens by itself because they're drawn as
+## textures, so pass it on. Clicks go to whichever screen is under the mouse.
+func _input(event: InputEvent) -> void:
+	if pause_panel.visible:
+		return
+	if event is InputEventMouseButton:
+		for s in _slots:
+			var view: TextureRect = s["view"]
+			var rect := _picture_rect(view)
+			if rect.has_point(event.position):
+				var e: InputEventMouseButton = event.duplicate()
+				e.position = (event.position - rect.position) / rect.size * Vector2(screen_size)
+				s["viewport"].push_input(e, true)
+				get_viewport().set_input_as_handled()
+				return
+	elif not (event is InputEventMouseMotion and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED):
+		for s in _slots:
+			s["viewport"].push_input(event, true)
+
+
+# where the picture actually sits inside its (letterboxed) TextureRect
+func _picture_rect(view: TextureRect) -> Rect2:
+	var k := minf(view.size.x / screen_size.x, view.size.y / screen_size.y)
+	var size := Vector2(screen_size) * k
+	return Rect2(view.global_position + (view.size - size) / 2.0, size)
+
+
+func _on_pause_requested() -> void:
+	for s in _slots:
+		if s["match"] != null:
+			s["match"].local_input = false
+	pause_panel.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _on_resume_pressed() -> void:
+	pause_panel.visible = false
+	for s in _slots:
+		if s["match"] != null:
+			s["match"].local_input = true
+			s["match"].swallow_click()
+
+
+func close() -> void:
+	if _closing:
+		return
+	_closing = true
+	pause_panel.visible = false
+	for s in _slots:
+		if s["match"] != null:
+			s["match"].process_mode = Node.PROCESS_MODE_DISABLED
+	# let the last messages arrive before the connections go
+	await get_tree().create_timer(0.3).timeout
+	for s in _slots:
+		var mp: MultiplayerAPI = s["branch"].multiplayer
+		if mp.multiplayer_peer != null:
+			mp.multiplayer_peer.close()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	closed.emit()
+	queue_free()
