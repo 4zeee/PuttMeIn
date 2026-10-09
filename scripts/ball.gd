@@ -51,6 +51,7 @@ var _hat := 0
 
 
 func _ready() -> void:
+	add_to_group("balls")
 	# if it falls asleep while frozen it ignores the next launch
 	can_sleep = false
 	set_look(0, 0)

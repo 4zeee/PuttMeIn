@@ -34,29 +34,29 @@ const MATCH_OVER_PAUSE := 10.0
 
 const HINTS := {
 	"keyboard": {
-		"striker": "Mouse / A-D aim   Q/E stick   hold LEFT CLICK or SPACE, let go to swing",
+		"striker": "Mouse / A-D aim   W/S loft   Q/E stick   hold LEFT CLICK or SPACE, let go to swing",
 		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
 		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE in the air to grab   WASD steer   R ping   CTRL+WASD crawl   1/2/3 abilities",
 	},
 	"arrows": {
-		"striker": "LEFT/RIGHT aim   , and . stick   hold ENTER, let go to swing",
+		"striker": "LEFT/RIGHT aim   UP/DOWN loft   , and . stick   hold ENTER, let go to swing",
 		"golfer": "ARROWS walk   / sprint   right SHIFT shove the striker",
 		"ball": ", and . pose   hold ARROWS as you're hit for spin   ENTER in the air to grab   ARROWS steer   ' ping   8/9/0 abilities",
 	},
 	"pad": {
-		"striker": "Left stick aim   LB/RB stick   hold A, let go to swing",
+		"striker": "Left stick aim and loft   LB/RB stick   hold A, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
 		"ball": "LB/RB pose   hold the stick as you're hit for spin   A in the air to grab   stick steer   Y ping   d-pad abilities",
 	},
 	"playstation": {
-		"striker": "Left stick aim   L1/R1 stick   hold CROSS, let go to swing",
+		"striker": "Left stick aim and loft   L1/R1 stick   hold CROSS, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   SQUARE shove the striker",
 		"ball": "L1/R1 pose   hold the stick as you're hit for spin   CROSS in the air to grab   stick steer   TRIANGLE ping   d-pad abilities",
 	},
 }
 const TIPS := {
 	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nHold a direction as the club hits you to curve the shot, or put top or backspin on it. WASD steers in the air, hold SPACE to grab things, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
-	"striker": "YOUR SHOT.\nAim with the mouse; Q/E picks a stick. Hold click to draw the club back, let go to swing. The gold dots show where it'll land.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
+	"striker": "YOUR SHOT.\nAim with the mouse, W/S lifts the shot or keeps it on the ground; Q/E picks a stick. Hold click to draw the club back, let go to swing. The gold dots show where it'll land.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
 	"golfer": "WAITING YOUR TURN.\nWalk up behind whoever's swinging and press F to shove them mid-swing.\nPoints are money: spend them in the shop between holes.",
 }
 
@@ -84,6 +84,7 @@ var strokes := 0
 var dignity := Tuning.DIGNITY_START
 var aim_yaw := 0.0
 var power := 0.0
+var loft := 1.0
 var turn_left := 0.0
 var scores := {}
 var ball_zone := "tee"
@@ -144,6 +145,7 @@ var _ping_point := Vector3.ZERO
 var _ping: Node3D
 var _local_aim := 0.0
 var _local_stick := 0
+var _local_loft := 1.0
 var _last_power := -1.0
 var _stagger_local_until := 0.0
 var _impact_local := -1.0
@@ -408,18 +410,19 @@ func _start_turn() -> void:
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered")
-func _striker_update(yaw: float, pwr: float, charging: bool, stk: int) -> void:
+func _striker_update(yaw: float, pwr: float, charging: bool, stk: int, lft: float) -> void:
 	if not is_host or _sender() != striker or phase not in [Phase.AIM, Phase.CHARGE]:
 		return
 	stick = Rules.usable_stick(inventory.get(striker, {}).get("sticks", []), stk)
 	aim_yaw = yaw
 	power = clampf(pwr, 0.0, 1.0)
+	loft = clampf(lft, 0.0, 1.0)
 	_charging = charging
 	phase = Phase.CHARGE if charging else Phase.AIM
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _swing(yaw: float, pwr: float, stk: int, accuracy: float) -> void:
+func _swing(yaw: float, pwr: float, stk: int, accuracy: float, lft: float = 1.0) -> void:
 	if not is_host or _sender() != striker or phase not in [Phase.AIM, Phase.CHARGE]:
 		return
 	if _t < _stagger_until:
@@ -427,6 +430,7 @@ func _swing(yaw: float, pwr: float, stk: int, accuracy: float) -> void:
 	stick = Rules.usable_stick(inventory.get(striker, {}).get("sticks", []), stk)
 	aim_yaw = yaw
 	power = clampf(pwr, 0.0, 1.0)
+	loft = clampf(lft, 0.0, 1.0)
 	_accuracy = clampf(accuracy, -1.0, 1.0)
 	_begin_downswing()
 
@@ -461,7 +465,7 @@ func _launch(tier: String) -> void:
 			jitter *= _rng.randf_range(0.5, 1.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
 		else:
 			jitter *= _rng.randf_range(-1.0, 1.0)
-		ball.launch(Rules.launch_velocity(stick, power, tier, aim_yaw, jitter, on_green),
+		ball.launch(Rules.launch_velocity(stick, power, tier, aim_yaw, jitter, on_green, loft),
 			_random_axis() * float(Tuning.BRACE_SPIN[tier]))
 		_sound("thwack", ball.global_position, true, 0.8 + 0.5 * power + (0.3 if stick == Tuning.STICK_CANNON else 0.0))
 		_spin *= float(Tuning.SPIN_POWER[tier])
@@ -936,6 +940,8 @@ func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary
 	phase = Phase.AIM
 	_meter_stage = 0
 	_local_power = 0.0
+	_local_loft = 0.0 if course.putting else 1.0
+	loft = _local_loft
 	_braced_local = false
 	_impact_local = -1.0
 	_swing_anim = 0.0
@@ -1112,7 +1118,7 @@ func local_swing(yaw: float, pwr: float, accuracy: float = 0.0) -> void:
 		avatars[me].knock(Vector3(sin(yaw), 0, cos(yaw)) * Tuning.CANNON_RECOIL)
 	_meter_stage = 0
 	_swing_anim = 0.001
-	_swing.rpc_id(1, yaw, pwr, _local_stick, accuracy)
+	_swing.rpc_id(1, yaw, pwr, _local_stick, accuracy, _local_loft)
 
 
 
@@ -1251,6 +1257,8 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 		_aim_hold = _aim_hold + delta if absf(move.x) > 0.1 else 0.0
 		var speed := lerpf(Tuning.AIM_SPEED_SLOW, Tuning.AIM_SPEED_DEG, clampf(_aim_hold / Tuning.AIM_RAMP_TIME, 0.0, 1.0))
 		_local_aim -= move.x * deg_to_rad(speed) * delta
+		# up and down lift the shot off the ground or keep it rolling
+		_local_loft = clampf(_local_loft - move.y * Tuning.LOFT_RATE * delta - look.y * Tuning.MOUSE_LOFT_PER_PX, 0.0, 1.0)
 	# hold to draw the club back, let go to swing
 	if local_input and _t >= _stagger_local_until:
 		if _meter_stage == 0 and _primary_just():
@@ -1263,7 +1271,7 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 	var spot := Golfer.stance_spot(ball.global_position, _local_aim)
 	mine.take_stance(ball.global_position, _local_aim, course.ground_y(spot))
 	mine.set_swing(lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, _local_power) if _meter_stage > 0 else Golfer.ADDRESS_DEG)
-	_striker_update.rpc_id(1, _local_aim, _local_power, _meter_stage > 0, _local_stick)
+	_striker_update.rpc_id(1, _local_aim, _local_power, _meter_stage > 0, _local_stick, _local_loft)
 
 
 func _tick_as_golfer(delta: float, move: Vector2, look: Vector2, mine: Golfer) -> void:
@@ -1395,24 +1403,24 @@ func _update_preview() -> void:
 	if not (phase in [Phase.AIM, Phase.CHARGE] and (me == striker or me == ball_peer) and ball.at_rest):
 		preview.hide_path()
 		return
-	# faint full power path while aiming, the real one while charging
 	var yaw := aim_yaw
 	var stk := stick
 	var charging := phase == Phase.CHARGE
 	var pwr := power
+	var lft := loft
 	if me == striker:
 		yaw = _local_aim
 		stk = _local_stick
 		charging = _meter_stage > 0
+		lft = _local_loft
 		pwr = _local_power
-	if not charging:
-		pwr = 1.0
-	if pwr < Tuning.WHIFF_POWER:
+	# only while the club is going back, so it isn't in the way while aiming
+	if not charging or pwr < Tuning.WHIFF_POWER:
 		preview.hide_path()
 		return
 	var bp := ball.global_position
 	var zone := course.zone_at(bp)
-	var v := Rules.launch_velocity(stk, pwr, "good", yaw, 0.0, zone == "green")
+	var v := Rules.launch_velocity(stk, pwr, "good", yaw, 0.0, zone == "green", lft)
 	var pose: Dictionary = Tuning.POSES[ball.pose]
 	if v.y < 0.5:
 		# putting: straight line along the ground
@@ -1427,8 +1435,13 @@ func _update_camera(delta: float) -> void:
 	var yaw := _local_aim if me == striker and phase in [Phase.AIM, Phase.CHARGE] else aim_yaw
 	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
 	aim_arrow.visible = phase in [Phase.AIM, Phase.CHARGE]
-	aim_arrow.global_position = Vector3(bp.x, bp.y - Tuning.BALL_RADIUS + 0.06, bp.z) + fwd * 3.6
-	aim_arrow.rotation = Vector3(0, yaw, 0)
+	# it tips up to show the loft
+	var lift := 0.0
+	if course.zone_at(bp) != "green":
+		var stk := _local_stick if me == striker else stick
+		lift = deg_to_rad(float(Tuning.STICKS[stk]["angle"])) * (_local_loft if me == striker else loft)
+	aim_arrow.global_position = Vector3(bp.x, bp.y - Tuning.BALL_RADIUS + 0.06, bp.z) + (fwd * cos(lift) + Vector3.UP * sin(lift)) * 3.6
+	aim_arrow.rotation = Vector3(lift, yaw, 0)
 	var target: Vector3
 	var look: Vector3
 	var k := 1.0 - exp(-6.0 * delta)
@@ -1613,8 +1626,9 @@ func _update_hud(delta: float) -> void:
 		role_label.text = "YOUR SHOT" + ("   (STAGGERED!)" if _t < _stagger_local_until else "")
 		var st: Dictionary = Tuning.STICKS[_local_stick]
 		var n_owned: int = inventory.get(me, {}).get("sticks", [0]).size()
-		line1.text = "Stick: %s%s  (%s)%s" % ["< " if n_owned > 1 else "", st["name"] + (" >" if n_owned > 1 else ""), st["blurb"],
-			"   putting" if course.zone_at(ball.global_position) == "green" else ""]
+		var flat := course.zone_at(ball.global_position) == "green"
+		line1.text = "Stick: %s%s  (%s)   %s" % ["< " if n_owned > 1 else "", st["name"] + (" >" if n_owned > 1 else ""), st["blurb"],
+			"putting" if flat or _local_loft < 0.02 else "loft %d deg" % roundi(float(st["angle"]) * _local_loft)]
 		bar1.visible = false
 		line2.text = ""
 		bar2.visible = false

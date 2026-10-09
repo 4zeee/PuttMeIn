@@ -14,14 +14,17 @@ static func brace_tier(offset: float, pressed: bool) -> String:
 	return "bad"
 
 
-## On the green every stick hits flat along the ground.
-static func launch_velocity(stick_idx: int, pwr: float, tier: String, yaw: float, jitter_deg: float, on_green: bool) -> Vector3:
+## loft goes from 0 (a flat putt) to 1 (the stick's full angle). A flat shot
+## is softer too. On the green every stick hits flat along the ground.
+static func launch_velocity(stick_idx: int, pwr: float, tier: String, yaw: float, jitter_deg: float, on_green: bool,
+		loft: float = 1.0) -> Vector3:
 	var s: Dictionary = Tuning.STICKS[clampi(stick_idx, 0, Tuning.STICKS.size() - 1)]
 	var speed: float = float(s["speed"]) * pwr * float(Tuning.BRACE_MULT[tier])
-	var ang := deg_to_rad(float(s["angle"]))
 	if on_green:
-		speed *= Tuning.CUE_PUTT_MULT if stick_idx == Tuning.STICK_CUE else Tuning.PUTT_SPEED_MULT
-		ang = 0.0
+		loft = 0.0
+	loft = clampf(loft, 0.0, 1.0)
+	var ang := deg_to_rad(float(s["angle"])) * loft
+	speed *= lerpf(Tuning.CUE_PUTT_MULT if stick_idx == Tuning.STICK_CUE else Tuning.PUTT_SPEED_MULT, 1.0, loft)
 	var y := yaw + deg_to_rad(jitter_deg)
 	var flat := Vector3(-sin(y), 0.0, -cos(y))
 	return flat * cos(ang) * speed + Vector3.UP * sin(ang) * speed

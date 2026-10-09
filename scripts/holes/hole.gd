@@ -24,6 +24,8 @@ const MARKER_LAYER := 2       # only the ball's camera renders this layer
 @export var fall_y := -3.0                     # below this the ball is lost
 @export var water_word := "SPLASH!"
 @export var kick_word := "WHACK!"              # when a prop hits a resting ball
+## Mini golf: every shot starts as a flat putt and you raise it if you want.
+@export var putting := false
 
 var _grab_points: Array = []
 
