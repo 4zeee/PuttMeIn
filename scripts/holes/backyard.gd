@@ -9,6 +9,7 @@ extends Hole
 
 const LAWN_Y := -0.8
 const LANE_CLEAR := 6.0       # keep the scenery this far from the lane
+const BUILDINGS: Array[Rect2] = [Rect2(-32, 20, 54, 16), Rect2(5, -27, 16, 18)]   # house, shed
 
 
 func _ground_hit(p: Vector3) -> Dictionary:
@@ -43,6 +44,9 @@ func keep_clear(p: Vector3) -> bool:
 	var near: Vector3 = $Route.curve.get_closest_point(Vector3(p.x, 1.0, p.z))
 	if Vector2(p.x - near.x, p.z - near.z).length() < LANE_CLEAR:
 		return true
+	for r in BUILDINGS:
+		if r.has_point(Vector2(p.x, p.z)):
+			return true
 	if Vector2(p.x - green.x, p.z - green.y).length() < green.z + 3.0:
 		return true
 	return tee_box.grow(8.0).has_point(Vector2(p.x, p.z))

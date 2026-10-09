@@ -190,7 +190,7 @@ func _animate() -> void:
 	_hands[1].position = hand_r
 	for k in 2:
 		var side := -0.2 if k == 0 else 0.2
-		_feet[k].position = Vector3(side, 0.04 + foot_lift[k], -0.22 + foot_step[k])
+		_feet[k].position = Vector3(side, 0.06 + foot_lift[k], -0.24 + foot_step[k])
 
 
 ## Curled up inside the ball. Positions are in the bean's own units; the ball
