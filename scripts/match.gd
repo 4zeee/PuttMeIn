@@ -35,26 +35,26 @@ const HINTS := {
 	"keyboard": {
 		"striker": "Mouse / A-D aim   Q/E stick   hold LEFT CLICK or SPACE, let go to swing",
 		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
-		"ball": "Q/E pose   SPACE brace (hold WASD for spin), hold to grab   WASD steer   R ping   CTRL+WASD crawl   1/2/3 abilities",
+		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE in the air to grab   WASD steer   R ping   CTRL+WASD crawl   1/2/3 abilities",
 	},
 	"arrows": {
 		"striker": "LEFT/RIGHT aim   , and . stick   hold ENTER, let go to swing",
 		"golfer": "ARROWS walk   / sprint   right SHIFT shove the striker",
-		"ball": ", and . pose   ENTER brace (hold ARROWS for spin), hold to grab   ARROWS steer   ' ping   8/9/0 abilities",
+		"ball": ", and . pose   hold ARROWS as you're hit for spin   ENTER in the air to grab   ARROWS steer   ' ping   8/9/0 abilities",
 	},
 	"pad": {
 		"striker": "Left stick aim   LB/RB stick   hold A, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
-		"ball": "LB/RB pose   A brace (hold the stick for spin), hold to grab   stick steer   Y ping   d-pad abilities",
+		"ball": "LB/RB pose   hold the stick as you're hit for spin   A in the air to grab   stick steer   Y ping   d-pad abilities",
 	},
 	"playstation": {
 		"striker": "Left stick aim   L1/R1 stick   hold CROSS, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   SQUARE shove the striker",
-		"ball": "L1/R1 pose   CROSS brace (hold the stick for spin), hold to grab   stick steer   TRIANGLE ping   d-pad abilities",
+		"ball": "L1/R1 pose   hold the stick as you're hit for spin   CROSS in the air to grab   stick steer   TRIANGLE ping   d-pad abilities",
 	},
 }
 const TIPS := {
-	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nTap SPACE the moment the club hits you to brace for extra power (mistime it on purpose to wobble a rival's shot). Hold a direction as you do to curve it, or put top or backspin on it. WASD steers in the air, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
+	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nHold a direction as the club hits you to curve the shot, or put top or backspin on it. WASD steers in the air, hold SPACE to grab things, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
 	"striker": "YOUR SHOT.\nAim with the mouse; Q/E picks a stick. Hold click to draw the club back, let go to swing. The gold dots show where it'll land.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
 	"golfer": "WAITING YOUR TURN.\nWalk up behind whoever's swinging and press F to shove them mid-swing.\nPoints are money: spend them in the shop between holes.",
 }
@@ -63,6 +63,7 @@ const TIPS := {
 var is_host := false
 var players := {}              # peer -> {"name", "color", "character", "hat"}
 var local_input := true
+var brace_on := false          # the ball can time a brace for power
 # split screen: each local player has their own input actions ("p2_primary")
 var controls := ""
 var use_mouse := true
@@ -194,7 +195,8 @@ var _has_time := false
 @onready var ready_button: Button = $HUD/Shop/VBox/ReadyButton
 
 
-func setup(player_list: Dictionary, seed_value: int, host: bool, first_hole: int) -> void:
+func setup(player_list: Dictionary, seed_value: int, host: bool, first_hole: int, brace: bool = false) -> void:
+	brace_on = brace
 	players = player_list.duplicate(true)
 	_seed = seed_value
 	is_host = host
@@ -291,7 +293,9 @@ func _host_tick(delta: float) -> void:
 				phase = Phase.IMPACT
 		Phase.IMPACT:
 			ball.squash = clampf((_t - _impact_at) / Tuning.BRACE_GOOD, 0.0, 1.0)
-			if _brace_pressed or _t >= _impact_at + Tuning.BRACE_GOOD + LATENCY_GRACE:
+			if not brace_on:
+				_launch("good")
+			elif _brace_pressed or _t >= _impact_at + Tuning.BRACE_GOOD + LATENCY_GRACE:
 				_launch(Rules.brace_tier(_brace_offset, _brace_pressed))
 		Phase.FLIGHT:
 			if _steer_t >= 0.0 and _t - _steer_t < 0.25:
@@ -691,7 +695,7 @@ func _ball_pose(i: int) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func _ball_brace(offset: float, spin: Vector2) -> void:
-	if not is_host or _sender() != ball_peer or _brace_pressed:
+	if not is_host or _sender() != ball_peer or _brace_pressed or not brace_on:
 		return
 	if phase == Phase.CHARGE:
 		# still charging, so way too early
@@ -700,6 +704,13 @@ func _ball_brace(offset: float, spin: Vector2) -> void:
 	elif phase == Phase.DOWNSWING or phase == Phase.IMPACT:
 		_brace_pressed = true
 		_brace_offset = offset
+		_spin = spin.limit_length(1.0)
+
+
+## Without the brace, the direction the ball is holding as it's hit is the spin.
+@rpc("any_peer", "call_local", "reliable")
+func _ball_spin(spin: Vector2) -> void:
+	if is_host and _sender() == ball_peer and phase in [Phase.DOWNSWING, Phase.IMPACT]:
 		_spin = spin.limit_length(1.0)
 
 
@@ -1206,8 +1217,12 @@ func _tick_as_ball(move: Vector2, look: Vector2) -> void:
 		local_pose(ball.pose + 1)
 	# pressing while they're still aiming doesn't count. Whatever direction is
 	# held at the time puts spin on the shot.
-	if _primary_just() and phase in [Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
+	if brace_on and _primary_just() and phase in [Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
 		local_brace(Vector2(move.x, -move.y))
+	# a little before impact, so it gets to the host in time
+	if not brace_on and not _braced_local and _impact_local >= 0.0 and _t >= _impact_local - 0.12:
+		_braced_local = true
+		_ball_spin.rpc_id(1, Vector2(move.x, -move.y))
 	if Input.is_action_just_pressed(controls + "ping"):
 		local_ping()
 	local_grab(_primary_held() and phase == Phase.FLIGHT)
@@ -1566,9 +1581,13 @@ func _update_hud(delta: float) -> void:
 		var p: Dictionary = Tuning.POSES[ball.pose]
 		role_label.text = "YOU ARE THE BALL"
 		line1.text = "Pose:  < %s >  (%s)" % [p["name"], p["blurb"]]
-		var brace_text := "Brace: wait for the swing..."
+		var brace_text := "Brace: wait for the swing..." if brace_on else "Hold a direction as you're hit to put spin on it"
 		var fill := 0.0
-		if phase == Phase.CHARGE:
+		if not brace_on:
+			if phase in [Phase.DOWNSWING, Phase.IMPACT] and _impact_local >= 0.0:
+				fill = clampf(1.0 - (_impact_local - _t) / Tuning.DOWNSWING_TIME, 0.0, 1.0)
+				brace_text = "Incoming! Hold a direction for spin"
+		elif phase == Phase.CHARGE:
 			brace_text = "Brace: get ready..." if not _braced_local else "Brace: TOO EARLY"
 		elif phase in [Phase.DOWNSWING, Phase.IMPACT] and _impact_local >= 0.0:
 			fill = clampf(1.0 - (_impact_local - _t) / Tuning.DOWNSWING_TIME, 0.0, 1.0)
