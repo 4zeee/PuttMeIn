@@ -61,9 +61,9 @@ const POSE_TUCK := 0
 const POSE_STARFISH := 1
 const POSE_PLANK := 2
 const POSES := [
-	{"name": "Tuck", "blurb": "rolls far, bounces", "air_damp": 0.02, "roll_mult": 0.6, "bounce": 0.35, "steer": 4.0},
-	{"name": "Starfish", "blurb": "floats, steers, stops dead", "air_damp": 0.55, "roll_mult": 2.2, "bounce": 0.08, "steer": 10.0},
-	{"name": "Plank", "blurb": "skips on water", "air_damp": 0.12, "roll_mult": 1.4, "bounce": 0.22, "steer": 5.0},
+	{"name": "Tuck", "blurb": "rolls far, bounces", "air_damp": 0.02, "roll_mult": 0.6, "bounce": 0.35, "steer": 10.0},
+	{"name": "Starfish", "blurb": "floats, steers, stops dead", "air_damp": 0.55, "roll_mult": 2.2, "bounce": 0.08, "steer": 22.0},
+	{"name": "Plank", "blurb": "skips on water", "air_damp": 0.12, "roll_mult": 1.4, "bounce": 0.22, "steer": 12.0},
 ]
 
 # Ground drag per zone while the ball is touching something.
@@ -86,7 +86,7 @@ const BRACE_YAW_JITTER := {"perfect": 0.0, "good": 3.0, "bad": 14.0}   # degrees
 const BRACE_SPIN := {"perfect": 2.0, "good": 6.0, "bad": 25.0}         # rad/s
 
 # Flight and landing.
-const AIR_STAMINA := 1.6          # seconds of steering per shot
+const AIR_STAMINA := 2.4          # seconds of steering per shot
 const GRAB_MAX_TIME := 3.0
 const REST_SPEED := 0.35
 const REST_TIME := 0.6
