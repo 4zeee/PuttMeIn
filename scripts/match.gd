@@ -237,7 +237,7 @@ func _spawn_golfers() -> void:
 		g.hat = int(players[p].get("hat", 0))
 		g.is_local = p == me
 		world.add_child(g)
-		g.teleport(Rules.ring_spot(course.tee + Vector3(0, 0.1, 9), k, ids.size(), 5.0))
+		g.teleport(Rules.ring_spot(course.tee + Vector3(0, 0.1, 7), k, ids.size(), 4.0))
 		avatars[p] = g
 
 
@@ -628,6 +628,8 @@ func _end_round(holed: bool) -> void:
 	else:
 		text = "Nobody sank %s. No points." % _name(ball_peer)
 	_round_over.rpc(round_idx, text, scores)
+	if holed:
+		_celebrate.rpc(_shot_by)
 	phase = Phase.ROUND_OVER
 	_phase_t = _t
 
@@ -880,7 +882,7 @@ func _round_started(i: int, bp: int, order: Array, total: int, hole: int, mod: i
 		g.process_mode = Node.PROCESS_MODE_INHERIT if p != bp else Node.PROCESS_MODE_DISABLED
 		var k := order.find(p)
 		if k >= 0 and p == me:
-			g.teleport(_spot_near(course.tee + Vector3(0, 0, 9), k, order.size(), 5.0))
+			g.teleport(_spot_near(course.tee + Vector3(0, 0, 7), k, order.size(), 4.0))
 	# only the ball gets to see the flag marker
 	camera.set_cull_mask_value(Hole.MARKER_LAYER, me == bp)
 	_cam_yaw = yaw
@@ -978,6 +980,12 @@ func _round_over(i: int, text: String, new_scores: Dictionary) -> void:
 	scores = new_scores
 	overlay_text.text = "ROUND %d OVER\n\n%s\n\n%s" % [i + 1, text, _score_lines()]
 	overlay.visible = true
+
+
+@rpc("authority", "call_local", "reliable")
+func _celebrate(peer: int) -> void:
+	if avatars.has(peer):
+		avatars[peer].react("Cheer", 3.0)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1341,7 +1349,7 @@ func _process(delta: float) -> void:
 	# hear things from where you are (your golfer or the ball), not the camera
 	var ear := ball.global_position
 	if me != ball_peer and avatars.has(me):
-		ear = avatars[me].global_position + Vector3.UP * 2.6
+		ear = avatars[me].global_position + Vector3.UP * 1.8
 	listener.global_transform = Transform3D(camera.global_transform.basis, ear)
 
 
@@ -1432,7 +1440,7 @@ func _update_camera(delta: float) -> void:
 		# behind the ball and low, with the golfer side-on on the left. Low
 		# enough that the striker can't see much down the hole.
 		var right := Vector3(cos(yaw), 0, -sin(yaw))
-		target = bp - fwd * 9.0 - right * 1.0 + Vector3.UP * 3.2
+		target = bp - fwd * 6.5 - right * 0.6 + Vector3.UP * 2.3
 		look = bp + fwd * 30.0 + Vector3.UP * 1.0
 		k = 1.0 if phase in [Phase.AIM, Phase.CHARGE] else 1.0 - exp(-4.0 * delta)
 	elif phase == Phase.FLIGHT and not ball.at_rest:
@@ -1445,9 +1453,9 @@ func _update_camera(delta: float) -> void:
 		look = bp
 		k = 1.0 - exp(-5.0 * delta)
 	elif avatars.has(me):
-		var ap: Vector3 = avatars[me].global_position + Vector3.UP * 2.6
+		var ap: Vector3 = avatars[me].global_position + Vector3.UP * 1.8
 		var dir := Vector3(0, 0, 1).rotated(Vector3.RIGHT, _cam_pitch).rotated(Vector3.UP, _cam_yaw)
-		target = ap + dir * 8.0
+		target = ap + dir * 6.0
 		look = ap + Vector3.UP * 0.3
 		k = 1.0 - exp(-14.0 * delta)
 	else:

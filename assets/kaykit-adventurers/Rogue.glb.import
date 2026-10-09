@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dyag3ndbguivc"
-path="res://.godot/imported/character-female-e.glb-835a51c0305c944c291066958cecac0f.scn"
+uid="uid://bg8s5dbwuy1kx"
+path="res://.godot/imported/Rogue.glb-720d4b63392b4bfb5b96c79f9a857ca9.scn"
 
 [deps]
 
-source_file="res://assets/mini-characters/character-female-e.glb"
-dest_files=["res://.godot/imported/character-female-e.glb-835a51c0305c944c291066958cecac0f.scn"]
+source_file="res://assets/kaykit-adventurers/Rogue.glb"
+dest_files=["res://.godot/imported/Rogue.glb-720d4b63392b4bfb5b96c79f9a857ca9.scn"]
 
 [params]
 

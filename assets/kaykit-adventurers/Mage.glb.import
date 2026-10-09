@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://id3yrv7h65kf"
-path="res://.godot/imported/character-female-a.glb-4c6009b5446a3fc25e72c0aab2ad57e8.scn"
+uid="uid://bd1s64aec0v3c"
+path="res://.godot/imported/Mage.glb-62d6731dd9824318756bbd71a5a5646b.scn"
 
 [deps]
 
-source_file="res://assets/mini-characters/character-female-a.glb"
-dest_files=["res://.godot/imported/character-female-a.glb-4c6009b5446a3fc25e72c0aab2ad57e8.scn"]
+source_file="res://assets/kaykit-adventurers/Mage.glb"
+dest_files=["res://.godot/imported/Mage.glb-62d6731dd9824318756bbd71a5a5646b.scn"]
 
 [params]
 

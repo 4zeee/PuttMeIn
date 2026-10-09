@@ -249,7 +249,7 @@ size = Vector2i(200, 240)
 [node name="PreviewWorld" type="Node3D" parent="Lobby/Look/Preview/SubViewport" unique_id=1600600137]
 
 [node name="Camera3D" type="Camera3D" parent="Lobby/Look/Preview/SubViewport" unique_id=528992697]
-transform = Transform3D(1, 0, 0, 0, 0.9927573, 0.12013684, 0, -0.12013684, 0.9927573, 0, 2.35, 7.2)
+transform = Transform3D(1, 0, 0, 0, 0.9927573, 0.12013684, 0, -0.12013684, 0.9927573, 0, 1.25, 3.8)
 fov = 45.0
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Lobby/Look/Preview/SubViewport" unique_id=1598419716]

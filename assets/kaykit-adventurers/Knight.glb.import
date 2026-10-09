@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bjgjndlkpgyq"
-path="res://.godot/imported/character-male-d.glb-51317f7afd0ae86eb7629415c7653191.scn"
+uid="uid://bmfn2kmopglqe"
+path="res://.godot/imported/Knight.glb-3307013cf81aa70936f0dd798e65fb45.scn"
 
 [deps]
 
-source_file="res://assets/mini-characters/character-male-d.glb"
-dest_files=["res://.godot/imported/character-male-d.glb-51317f7afd0ae86eb7629415c7653191.scn"]
+source_file="res://assets/kaykit-adventurers/Knight.glb"
+dest_files=["res://.godot/imported/Knight.glb-3307013cf81aa70936f0dd798e65fb45.scn"]
 
 [params]
 

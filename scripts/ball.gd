@@ -10,7 +10,7 @@ extends RigidBody3D
 signal came_to_rest
 signal hard_hit(dv: float)
 
-const MODEL_HEIGHT := 1.05     # fits inside the ball
+const MODEL_SCALE := 0.45      # a mini version of the golfer-sized character
 
 var simulate := true
 var pose: int = Tuning.POSE_TUCK
@@ -45,7 +45,7 @@ var _has_snap := false
 var _target := {}              # the current pose: model transform and bone rotations
 var _model: Node3D
 var _skel: Skeleton3D
-var _bones := {}
+var _anim: AnimationPlayer
 var _hat := 0
 
 @onready var _body: Node3D = $Body
@@ -63,16 +63,10 @@ func _ready() -> void:
 func set_look(character: int, hat: int) -> void:
 	if _model != null:
 		_model.queue_free()
-	_model = Art.character_scene(character).instantiate()
-	_model.scale = Vector3.ONE * (MODEL_HEIGHT / Art.bounds(_model).size.y)
+	_model = Art.make_character(character)
 	_body.add_child(_model)
 	_skel = _model.find_children("*", "Skeleton3D", true, false)[0]
-	for b in ["torso", "head", "arm-left", "arm-right", "leg-left", "leg-right"]:
-		_bones[b] = _skel.find_bone(b)
-	# the poses are posed by hand, so no animation
-	var anim := Art.anim_player(_model)
-	if anim != null:
-		anim.stop()
+	_anim = Art.anim_player(_model)
 	_hat = -1
 	wear(hat)
 	set_pose(pose)
@@ -182,6 +176,7 @@ func wear(id: int) -> void:
 	_hat = id
 	for old in _skel.find_children("HatSlot", "", false, false):
 		old.queue_free()
+	Art.show_headgear(_model, id <= 0)
 	var h := Hats.make(id)
 	if h == null:
 		return
@@ -190,8 +185,8 @@ func wear(id: int) -> void:
 	att.bone_name = "head"
 	_skel.add_child(att)
 	# bone space is the model's own units, and the hat is sized for a full golfer
-	h.scale = Vector3.ONE / _model.scale.x * (MODEL_HEIGHT / Golfer.MODEL_HEIGHT)
-	h.position = Vector3(0, 0.31, 0)
+	h.scale = Vector3.ONE * Golfer.HAT_SCALE
+	h.position = Vector3(0, Golfer.HAT_HEIGHT, 0)
 	att.add_child(h)
 
 
@@ -206,6 +201,8 @@ func set_pose(i: int) -> void:
 	pm.bounce = float(Tuning.POSES[i]["bounce"])
 	physics_material_override = pm
 	_target = _pose_layout(i)
+	if _anim != null:
+		_anim.play(POSES[i]["anim"], 0.15)
 
 
 func sink() -> void:
@@ -323,46 +320,21 @@ func _process(delta: float) -> void:
 		return
 	var k := 1.0 - exp(-14.0 * delta)
 	_model.transform = _model.transform.interpolate_with(_target["model"], k)
-	for bone: String in _bones:
-		var now := _skel.get_bone_pose_rotation(_bones[bone])
-		_skel.set_bone_pose_rotation(_bones[bone], now.slerp(_target[bone], k))
 
 
-## Each pose: how the whole model is turned (degrees) and how each bone is
-## bent. The model faces +Z, so it gets turned round to face the shot. Its
-## arms are modelled sticking straight out to the sides.
+
+## Each pose: one of the character's own animation poses, how the whole
+## model is turned (degrees) and where its middle is (model units), so the
+## body sits in the middle of the ball.
 const POSES := {
-	Tuning.POSE_TUCK: {
-		"model": Vector3(55, 0, 0),
-		"arm-left": Vector3(0, -70, -35), "arm-right": Vector3(0, 70, 35),
-		"leg-left": Vector3(-110, 0, 0), "leg-right": Vector3(-110, 0, 0),
-		"torso": Vector3(-20, 0, 0), "head": Vector3(-15, 0, 0),
-	},
-	Tuning.POSE_STARFISH: {
-		"model": Vector3(0, 0, 0),
-		"arm-left": Vector3(0, 0, 35), "arm-right": Vector3(0, 0, -35),
-		"leg-left": Vector3(0, 0, 30), "leg-right": Vector3(0, 0, -30),
-		"torso": Vector3.ZERO, "head": Vector3.ZERO,
-	},
-	Tuning.POSE_PLANK: {
-		"model": Vector3(90, 0, 0),
-		"arm-left": Vector3(0, 0, 90), "arm-right": Vector3(0, 0, -90),
-		"leg-left": Vector3.ZERO, "leg-right": Vector3.ZERO,
-		"torso": Vector3.ZERO, "head": Vector3(-60, 0, 0),
-	},
+	Tuning.POSE_TUCK: {"anim": "Sit_Floor_Pose", "turn": Vector3(-20, 0, 0), "middle": Vector3(0, 0.75, 0.1)},
+	Tuning.POSE_STARFISH: {"anim": "T-Pose", "turn": Vector3.ZERO, "middle": Vector3(0, 1.1, 0)},
+	Tuning.POSE_PLANK: {"anim": "Lie_Pose", "turn": Vector3.ZERO, "middle": Vector3(0, 0.3, 0)},
 }
 
 
 func _pose_layout(i: int) -> Dictionary:
 	var def: Dictionary = POSES[i]
-	var basis := Basis(Vector3.UP, PI) * Basis.from_euler(def["model"] * PI / 180.0)
-	# keep the middle of the body at the middle of the ball
-	var mid := basis * Vector3(0, MODEL_HEIGHT * 0.5, 0)
-	var out := {"model": Transform3D(basis.scaled(Vector3.ONE * _model_scale()), -mid)}
-	for b in ["torso", "head", "arm-left", "arm-right", "leg-left", "leg-right"]:
-		out[b] = Quaternion.from_euler(def[b] * PI / 180.0)
-	return out
-
-
-func _model_scale() -> float:
-	return _model.scale.x if _model != null else 1.0
+	var basis := Basis(Vector3.UP, PI) * Basis.from_euler(def["turn"] * PI / 180.0)
+	var mid: Vector3 = basis * (def["middle"] * MODEL_SCALE)
+	return {"model": Transform3D(basis.scaled(Vector3.ONE * MODEL_SCALE), -mid)}

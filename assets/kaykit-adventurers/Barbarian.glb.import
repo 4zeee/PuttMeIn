@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bu33hs77is52i"
-path="res://.godot/imported/character-female-d.glb-406639b227cd4956965524a985054415.scn"
+uid="uid://dgqpeo72coont"
+path="res://.godot/imported/Barbarian.glb-cf33325f03195b6742025d1f0c0aefd6.scn"
 
 [deps]
 
-source_file="res://assets/mini-characters/character-female-d.glb"
-dest_files=["res://.godot/imported/character-female-d.glb-406639b227cd4956965524a985054415.scn"]
+source_file="res://assets/kaykit-adventurers/Barbarian.glb"
+dest_files=["res://.godot/imported/Barbarian.glb-cf33325f03195b6742025d1f0c0aefd6.scn"]
 
 [params]
 

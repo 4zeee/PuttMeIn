@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bf5l3e166gk6a"
-path="res://.godot/imported/colormap.png-9d1b829152d213e911df09cdd45c0264.ctex"
+uid="uid://clntbu6mg2p1w"
+path="res://.godot/imported/Knight_knight_texture.png-0df9c75cc46337f992aaf2e2f1e632fd.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "af4707185c3e9844f7ed166c1a2e24f8"
 }
 
 [deps]
 
-source_file="res://assets/mini-characters/Textures/colormap.png"
-dest_files=["res://.godot/imported/colormap.png-9d1b829152d213e911df09cdd45c0264.ctex"]
+source_file="res://assets/kaykit-adventurers/Knight_knight_texture.png"
+dest_files=["res://.godot/imported/Knight_knight_texture.png-0df9c75cc46337f992aaf2e2f1e632fd.ctex"]
 
 [params]
 
@@ -23,7 +26,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

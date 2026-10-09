@@ -1,31 +1,40 @@
 extends SkeletonModifier3D
-## Points the character's arms down the club and turns the shoulders with the
-## swing. The mini characters have no golf animation, so this runs after the
-## normal animation and bends the arms into place.
+## Holds the club: turns the chest with the swing and points both arms at the
+## grip, so the hands stay together on the club. Runs after the normal
+## animation. The arm bones run along their own +Y.
 
 var swing: Node3D             # the golfer's Swing node: its -Y is the club
+var grip := 0.5               # how far down the club the hands are
 var turn := 0.0               # shoulder turn in radians
 
-var _arms: Array[int] = []
-var _torso := -1
+var _chest := -1
+var _arms := []               # [[upper, lower, wrist, hand], ...]
 
 
 func _ready() -> void:
 	var skel := get_skeleton()
-	_torso = skel.find_bone("torso")
-	_arms = [skel.find_bone("arm-left"), skel.find_bone("arm-right")]
+	_chest = skel.find_bone("chest")
+	for side in ["l", "r"]:
+		_arms.append(["upperarm", "lowerarm", "wrist", "hand"].map(func(b): return skel.find_bone("%s.%s" % [b, side])))
 
 
 func _process_modification() -> void:
 	var skel := get_skeleton()
-	if swing == null or _torso < 0:
+	if swing == null or _chest < 0:
 		return
-	skel.set_bone_pose_rotation(_torso, Quaternion(Vector3.UP, turn))
-	# the club's direction, in the skeleton's own space
-	var down := (skel.global_basis.inverse() * (swing.global_basis * Vector3.DOWN)).normalized()
-	var torso_pose := skel.get_bone_global_pose(_torso)
-	# the arms are modelled sticking straight out (a T-pose), left arm along +X
-	for i in _arms.size():
-		var along := Vector3.RIGHT if i == 0 else Vector3.LEFT
-		var want := Quaternion(along, down)
-		skel.set_bone_pose_rotation(_arms[i], torso_pose.basis.get_rotation_quaternion().inverse() * want)
+	var chest_rest := skel.get_bone_rest(_chest)
+	skel.set_bone_pose_rotation(_chest, Quaternion(Vector3.UP, turn) * chest_rest.basis.get_rotation_quaternion())
+	var chest_global := skel.get_bone_global_pose(skel.get_bone_parent(_chest)) * Transform3D(Basis(skel.get_bone_pose_rotation(_chest)), skel.get_bone_pose_position(_chest))
+	var to_skel := skel.global_transform.affine_inverse()
+	var grip_at := to_skel * (swing.global_transform * Vector3(0, -grip, 0))
+	for bones: Array in _arms:
+		var upper: int = bones[0]
+		var rest := skel.get_bone_rest(upper)
+		var shoulder := chest_global * rest.origin
+		var rest_global := chest_global.basis.get_rotation_quaternion() * rest.basis.get_rotation_quaternion()
+		var along := rest_global * Vector3.UP
+		var aim := Quaternion(along, (grip_at - shoulder).normalized()) * rest_global
+		skel.set_bone_pose_rotation(upper, chest_global.basis.get_rotation_quaternion().inverse() * aim)
+		# keep the rest of the arm straight
+		for b in bones.slice(1):
+			skel.set_bone_pose_rotation(b, skel.get_bone_rest(b).basis.get_rotation_quaternion())
