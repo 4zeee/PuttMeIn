@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" uid="uid://bfkbh0b7qraew" path="res://assets/furniture-kit/trashcan.glb" id="31_lpr5u"]
 [ext_resource type="PackedScene" uid="uid://buq5w0qetpyas" path="res://assets/furniture-kit/wall.glb" id="32_iouii"]
 [ext_resource type="PackedScene" uid="uid://be78gjmxj3l4o" path="res://assets/furniture-kit/wallWindow.glb" id="33_nekla"]
+[ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="34_5v2se"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_m3ao3"]
 size = Vector3(70, 4, 200)
@@ -44,9 +45,10 @@ size = Vector3(70, 4, 200)
 [sub_resource type="BoxShape3D" id="BoxShape3D_nt8mq"]
 size = Vector3(4, 36, 4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yyx37"]
-albedo_color = Color(0.32000002, 0.2, 0.103999995, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yyx37"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(0.32000002, 0.2, 0.103999995, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ptaem"]
 size = Vector3(4, 36, 4)
@@ -63,24 +65,27 @@ size = Vector3(4, 36, 4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_bupss"]
 size = Vector3(600, 2, 600)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mrb02"]
-albedo_texture = ExtResource("3_7n7b6")
-roughness = 0.95
-uv1_scale = Vector3(10, 10, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mrb02"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(1, 1, 1, 1)
+shader_parameter/base_texture = ExtResource("3_7n7b6")
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ohvn5"]
 size = Vector2(600, 600)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vb3n4"]
-albedo_color = Color(0.85, 0.2, 0.2, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vb3n4"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(0.85, 0.2, 0.2, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_27h12"]
 size = Vector3(18, 0.02, 153)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cha12"]
-albedo_color = Color(0.8725, 0.32, 0.32, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cha12"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(0.8725, 0.32, 0.32, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5t4v0"]
 size = Vector3(6, 0.1, 6)
@@ -91,9 +96,10 @@ bottom_radius = 8.0
 height = 0.02
 radial_segments = 48
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ltk4v"]
-albedo_color = Color(0.62, 0.05, 0.18, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ltk4v"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(0.62, 0.05, 0.18, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_51weu"]
 top_radius = 4.5
@@ -101,9 +107,10 @@ bottom_radius = 4.5
 height = 0.02
 radial_segments = 48
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b6jcl"]
-albedo_color = Color(1, 0.9, 0.45, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b6jcl"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(1, 0.9, 0.45, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_jhmdk"]
 top_radius = 6.0
@@ -117,9 +124,10 @@ bottom_radius = 8.5
 height = 0.02
 radial_segments = 48
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7e384"]
-albedo_color = Color(0.9, 0.93, 1, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7e384"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(0.9, 0.93, 1, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_cn48n"]
 top_radius = 7.5
@@ -133,9 +141,10 @@ size = Vector3(5.6, 0.2, 5.6)
 [sub_resource type="BoxShape3D" id="BoxShape3D_6divo"]
 size = Vector3(2, 0.2, 7.9917207)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3a255"]
-albedo_color = Color(1, 0.45, 0.7, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3a255"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(1, 0.45, 0.7, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_pivnh"]
 top_radius = 0.15
@@ -150,9 +159,10 @@ albedo_color = Color(1, 0.9, 0.2, 1)
 [sub_resource type="BoxMesh" id="BoxMesh_kte8r"]
 size = Vector3(0.3, 40, 0.3)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ow86j"]
-albedo_color = Color(0.97, 0.95, 0.9, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ow86j"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(0.97, 0.95, 0.9, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_h50tc"]
 size = Vector3(18, 0.025, 4)
@@ -160,23 +170,26 @@ size = Vector3(18, 0.025, 4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_tqrbn"]
 size = Vector3(12, 9, 4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blgfu"]
-albedo_color = Color(0.95, 0.65, 0.1, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blgfu"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(0.95, 0.65, 0.1, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_7a05b"]
 size = Vector3(12, 9, 4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cchgo"]
-albedo_color = Color(0.85, 0.15, 0.15, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cchgo"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(0.85, 0.15, 0.15, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_fnui4"]
 size = Vector3(12.1, 3, 4.1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lqf8m"]
-albedo_color = Color(0.3, 0.55, 0.9, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lqf8m"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(0.3, 0.55, 0.9, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_fq1ho"]
 top_radius = 8.7
@@ -184,17 +197,19 @@ bottom_radius = 8.7
 height = 0.02
 radial_segments = 48
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tx4ho"]
-albedo_color = Color(0.95, 0.7, 0.2, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tx4ho"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(0.95, 0.7, 0.2, 1)
 
 [sub_resource type="TorusMesh" id="TorusMesh_3f8ni"]
 inner_radius = 0.35
 outer_radius = 0.7
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ne4p0"]
-albedo_color = Color(1, 0.92, 0.5, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ne4p0"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(1, 0.92, 0.5, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ult3r"]
 size = Vector3(7, 0.15, 5)
@@ -211,9 +226,10 @@ radius = 1.1
 height = 5.0
 radius = 1.1
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w0a3m"]
-albedo_color = Color(0.4, 0.25, 0.12, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_w0a3m"]
+render_priority = 0
+shader = ExtResource("34_5v2se")
+shader_parameter/base_color = Color(0.4, 0.25, 0.12, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_y0rnn"]
 top_radius = 8.0
@@ -280,7 +296,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -24, 10)
 shape = SubResource("BoxShape3D_nt8mq")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Table/Leg" unique_id=1343663961]
-material_override = SubResource("StandardMaterial3D_yyx37")
+material_override = SubResource("ShaderMaterial_yyx37")
 mesh = SubResource("BoxMesh_ptaem")
 
 [node name="Leg2" type="StaticBody3D" parent="Table" unique_id=80649535]
@@ -290,7 +306,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, -24, -175)
 shape = SubResource("BoxShape3D_x4n5p")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Table/Leg2" unique_id=666427494]
-material_override = SubResource("StandardMaterial3D_yyx37")
+material_override = SubResource("ShaderMaterial_yyx37")
 mesh = SubResource("BoxMesh_ptaem")
 
 [node name="Leg3" type="StaticBody3D" parent="Table" unique_id=1488015668]
@@ -300,7 +316,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -24, 10)
 shape = SubResource("BoxShape3D_bk2tk")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Table/Leg3" unique_id=36254900]
-material_override = SubResource("StandardMaterial3D_yyx37")
+material_override = SubResource("ShaderMaterial_yyx37")
 mesh = SubResource("BoxMesh_ptaem")
 
 [node name="Leg4" type="StaticBody3D" parent="Table" unique_id=563038415]
@@ -310,7 +326,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -24, -175)
 shape = SubResource("BoxShape3D_a1xxa")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Table/Leg4" unique_id=279611951]
-material_override = SubResource("StandardMaterial3D_yyx37")
+material_override = SubResource("ShaderMaterial_yyx37")
 mesh = SubResource("BoxMesh_ptaem")
 
 [node name="Floor" type="StaticBody3D" parent="." unique_id=1358861507]
@@ -321,17 +337,17 @@ shape = SubResource("BoxShape3D_bupss")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=1364112337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
-material_override = SubResource("StandardMaterial3D_mrb02")
+material_override = SubResource("ShaderMaterial_mrb02")
 mesh = SubResource("PlaneMesh_ohvn5")
 
 [node name="Runner" type="MeshInstance3D" parent="." unique_id=2109131133]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -73.5)
-material_override = SubResource("StandardMaterial3D_vb3n4")
+material_override = SubResource("ShaderMaterial_vb3n4")
 mesh = SubResource("BoxMesh_27h12")
 
 [node name="TeeBox" type="MeshInstance3D" parent="." unique_id=2086447751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-material_override = SubResource("StandardMaterial3D_cha12")
+material_override = SubResource("ShaderMaterial_cha12")
 mesh = SubResource("BoxMesh_5t4v0")
 
 [node name="Green" type="MeshInstance3D" parent="." unique_id=1529902364]
@@ -341,12 +357,12 @@ mesh = SubResource("CylinderMesh_n7kg4")
 
 [node name="Jam" type="MeshInstance3D" parent="." unique_id=453972839]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.035, -132)
-material_override = SubResource("StandardMaterial3D_ltk4v")
+material_override = SubResource("ShaderMaterial_ltk4v")
 mesh = SubResource("CylinderMesh_51weu")
 
 [node name="Butter" type="MeshInstance3D" parent="." unique_id=1095019990]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.035, -98)
-material_override = SubResource("StandardMaterial3D_b6jcl")
+material_override = SubResource("ShaderMaterial_b6jcl")
 mesh = SubResource("CylinderMesh_jhmdk")
 
 [node name="Milk" type="MeshInstance3D" parent="." unique_id=724009536]
@@ -359,7 +375,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -165)
 
 [node name="Saucer" type="MeshInstance3D" parent="Teacup" unique_id=876128195]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-material_override = SubResource("StandardMaterial3D_7e384")
+material_override = SubResource("ShaderMaterial_7e384")
 mesh = SubResource("CylinderMesh_cn48n")
 
 [node name="Base" type="StaticBody3D" parent="Teacup" unique_id=2132316261]
@@ -389,7 +405,7 @@ transform = Transform3D(-7.82871e-07, 0, 18.33, 0, 10.79, 0, -17.91, 0, -8.01229
 
 [node name="Straw" type="MeshInstance3D" parent="Teacup" unique_id=1179305118]
 transform = Transform3D(0.95527834, 0.29570806, 0, -0.29570806, 0.95527834, 0, 0, 0, 1, 0.8, 3, 0.3)
-material_override = SubResource("StandardMaterial3D_3a255")
+material_override = SubResource("ShaderMaterial_3a255")
 mesh = SubResource("CylinderMesh_pivnh")
 
 [node name="StrawGrab" type="Marker3D" parent="Teacup" unique_id=1410485092]
@@ -429,77 +445,77 @@ piece = ExtResource("10_16lfi")
 
 [node name="Stripe" type="MeshInstance3D" parent="Tablecloth" unique_id=2012803568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -4)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe2" type="MeshInstance3D" parent="Tablecloth" unique_id=1980605237]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -14.2)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe3" type="MeshInstance3D" parent="Tablecloth" unique_id=406125598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -24.4)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe4" type="MeshInstance3D" parent="Tablecloth" unique_id=1513286707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -34.6)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe5" type="MeshInstance3D" parent="Tablecloth" unique_id=1597701286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -44.8)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe6" type="MeshInstance3D" parent="Tablecloth" unique_id=461026309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -55)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe7" type="MeshInstance3D" parent="Tablecloth" unique_id=1501924933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -65.2)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe8" type="MeshInstance3D" parent="Tablecloth" unique_id=471890566]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -75.4)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe9" type="MeshInstance3D" parent="Tablecloth" unique_id=1977498154]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -85.6)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe10" type="MeshInstance3D" parent="Tablecloth" unique_id=418830831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -95.8)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe11" type="MeshInstance3D" parent="Tablecloth" unique_id=1012960834]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -106)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe12" type="MeshInstance3D" parent="Tablecloth" unique_id=1031355730]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -116.2)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe13" type="MeshInstance3D" parent="Tablecloth" unique_id=487194014]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -126.4)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe14" type="MeshInstance3D" parent="Tablecloth" unique_id=530193552]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -136.6)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="Stripe15" type="MeshInstance3D" parent="Tablecloth" unique_id=209210338]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -146.8)
-material_override = SubResource("StandardMaterial3D_ow86j")
+material_override = SubResource("ShaderMaterial_ow86j")
 mesh = SubResource("BoxMesh_h50tc")
 
 [node name="CerealBox" type="StaticBody3D" parent="." unique_id=2047620344]
@@ -509,12 +525,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -60)
 shape = SubResource("BoxShape3D_tqrbn")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="CerealBox" unique_id=295474595]
-material_override = SubResource("StandardMaterial3D_blgfu")
+material_override = SubResource("ShaderMaterial_blgfu")
 mesh = SubResource("BoxMesh_7a05b")
 
 [node name="Band" type="MeshInstance3D" parent="CerealBox" unique_id=231757416]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-material_override = SubResource("StandardMaterial3D_cchgo")
+material_override = SubResource("ShaderMaterial_cchgo")
 mesh = SubResource("BoxMesh_fnui4")
 
 [node name="Brand" type="Label3D" parent="CerealBox" unique_id=1101110209]
@@ -533,7 +549,7 @@ radius = 9.0
 height = 2.5
 thickness = 0.5
 segments = 30
-material = SubResource("StandardMaterial3D_lqf8m")
+material = SubResource("ShaderMaterial_lqf8m")
 
 [node name="Milk" type="MeshInstance3D" parent="Bowl" unique_id=1577839838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
@@ -542,42 +558,42 @@ mesh = SubResource("CylinderMesh_fq1ho")
 
 [node name="Hoop" type="MeshInstance3D" parent="Bowl" unique_id=259125794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.5, 0)
-material_override = SubResource("StandardMaterial3D_tx4ho")
+material_override = SubResource("ShaderMaterial_tx4ho")
 mesh = SubResource("TorusMesh_3f8ni")
 
 [node name="Hoop2" type="MeshInstance3D" parent="Bowl" unique_id=1040886246]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.5, 3.52)
-material_override = SubResource("StandardMaterial3D_tx4ho")
+material_override = SubResource("ShaderMaterial_tx4ho")
 mesh = SubResource("TorusMesh_3f8ni")
 
 [node name="Hoop3" type="MeshInstance3D" parent="Bowl" unique_id=1469875471]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.02, 1.5, 4.38)
-material_override = SubResource("StandardMaterial3D_tx4ho")
+material_override = SubResource("ShaderMaterial_tx4ho")
 mesh = SubResource("TorusMesh_3f8ni")
 
 [node name="Hoop4" type="MeshInstance3D" parent="Bowl" unique_id=1783644988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.07, 1.5, 1.92)
-material_override = SubResource("StandardMaterial3D_tx4ho")
+material_override = SubResource("ShaderMaterial_tx4ho")
 mesh = SubResource("TorusMesh_3f8ni")
 
 [node name="Hoop5" type="MeshInstance3D" parent="Bowl" unique_id=164921097]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.04, 1.5, -1.99)
-material_override = SubResource("StandardMaterial3D_tx4ho")
+material_override = SubResource("ShaderMaterial_tx4ho")
 mesh = SubResource("TorusMesh_3f8ni")
 
 [node name="Hoop6" type="MeshInstance3D" parent="Bowl" unique_id=1350637918]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.949, 1.5, -4.4)
-material_override = SubResource("StandardMaterial3D_tx4ho")
+material_override = SubResource("ShaderMaterial_tx4ho")
 mesh = SubResource("TorusMesh_3f8ni")
 
 [node name="Hoop7" type="MeshInstance3D" parent="Bowl" unique_id=1112866931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.86, 1.5, -3.48)
-material_override = SubResource("StandardMaterial3D_tx4ho")
+material_override = SubResource("ShaderMaterial_tx4ho")
 mesh = SubResource("TorusMesh_3f8ni")
 
 [node name="ButterSlab" type="MeshInstance3D" parent="." unique_id=716757757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.08, -98)
-material_override = SubResource("StandardMaterial3D_ne4p0")
+material_override = SubResource("ShaderMaterial_ne4p0")
 mesh = SubResource("BoxMesh_ult3r")
 
 [node name="LazySusan" type="AnimatableBody3D" parent="." unique_id=1110363328]
@@ -595,7 +611,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 2.7, 0)
 shape = SubResource("CylinderShape3D_xwxw5")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="LazySusan" unique_id=454750775]
-material_override = SubResource("StandardMaterial3D_w0a3m")
+material_override = SubResource("ShaderMaterial_w0a3m")
 mesh = SubResource("CylinderMesh_y0rnn")
 
 [node name="Salt" parent="LazySusan" unique_id=1872728434 instance=ExtResource("12_axf8v")]

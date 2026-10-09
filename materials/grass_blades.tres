@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cxqnu1nit2tfn"]
+
+[ext_resource type="Shader" uid="uid://cdsd7y6amk4k8" path="res://shaders/grass.gdshader" id="1_g26ss"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_g26ss")

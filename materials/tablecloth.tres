@@ -1,22 +1,10 @@
-[gd_resource type="StandardMaterial3D" format=3 uid="uid://dch1ed4mbb8ak"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dch1ed4mbb8ak"]
 
-[sub_resource type="Gradient" id="Gradient_rfcpg"]
-colors = PackedColorArray(0.9, 0.9, 0.9, 1, 0.95, 0.95, 0.95, 1)
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_smhdm"]
-seed = 7
-frequency = 0.05
-fractal_octaves = 3
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_tsn6h"]
-width = 256
-height = 256
-noise = SubResource("FastNoiseLite_smhdm")
-color_ramp = SubResource("Gradient_rfcpg")
-seamless = true
+[ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="1_toon0"]
 
 [resource]
-albedo_texture = SubResource("NoiseTexture2D_tsn6h")
-roughness = 0.95
-uv1_scale = Vector3(0.1, 0.1, 0.1)
-uv1_triplanar = true
+render_priority = 0
+shader = ExtResource("1_toon0")
+shader_parameter/base_color = Color(0.925, 0.925, 0.925, 1)
+shader_parameter/grain = 0.12
+shader_parameter/grain_scale = 0.35

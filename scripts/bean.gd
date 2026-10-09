@@ -41,11 +41,11 @@ func _ready() -> void:
 
 
 func set_color(c: Color) -> void:
-	var m: StandardMaterial3D = $Wobble/Body/BodyMesh.material_override.duplicate()
-	m.albedo_color = c
+	var m: ShaderMaterial = $Wobble/Body/BodyMesh.material_override.duplicate()
+	m.set_shader_parameter("base_color", c)
 	$Wobble/Body/BodyMesh.material_override = m
-	var hands := m.duplicate() as StandardMaterial3D
-	hands.albedo_color = c.lightened(0.15)
+	var hands := m.duplicate() as ShaderMaterial
+	hands.set_shader_parameter("base_color", c.lightened(0.15))
 	for h in _hands_nodes():
 		h.material_override = hands
 

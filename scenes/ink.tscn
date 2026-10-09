@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://8vygk7np4tcy"]
+
+[ext_resource type="Shader" uid="uid://dbl6lchge3nf3" path="res://shaders/ink.gdshader" id="1_ink0"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ink"]
+render_priority = 0
+shader = ExtResource("1_ink0")
+
+[sub_resource type="QuadMesh" id="QuadMesh_ink"]
+size = Vector2(2, 2)
+
+[node name="Ink" type="MeshInstance3D"]
+cast_shadow = 0
+extra_cull_margin = 16384.0
+gi_mode = 0
+mesh = SubResource("QuadMesh_ink")
+surface_material_override/0 = SubResource("ShaderMaterial_ink")

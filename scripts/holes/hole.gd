@@ -34,6 +34,7 @@ func _ready() -> void:
 	for n in find_children("*", "Node3D", true, false):
 		if n.scene_file_path.contains("nature-kit"):
 			Art.fix_nature_colours(n)
+	Art.toonify(self)
 
 
 func zone_at(p: Vector3) -> String:

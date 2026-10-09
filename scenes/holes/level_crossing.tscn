@@ -51,6 +51,7 @@
 [ext_resource type="PackedScene" uid="uid://coowl02sjx4j4" path="res://assets/stylized-nature/Bush_Common_Flowers.gltf" id="49_np2hp"]
 [ext_resource type="PackedScene" uid="uid://cjrxaoho65a7r" path="res://assets/stylized-nature/Plant_1.gltf" id="50_byie2"]
 [ext_resource type="PackedScene" uid="uid://cb8ebgyvm1305" path="res://assets/stylized-nature/Plant_7.gltf" id="51_b2rm4"]
+[ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="52_h60kv"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_74y4m"]
 size = Vector3(400, 2, 400)
@@ -64,9 +65,10 @@ size = Vector3(22, 0.02, 157)
 [sub_resource type="BoxMesh" id="BoxMesh_xpp17"]
 size = Vector3(22, 0.02, 8)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f1g5t"]
-albedo_color = Color(0.439, 0.6855, 0.388, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_f1g5t"]
+render_priority = 0
+shader = ExtResource("52_h60kv")
+shader_parameter/base_color = Color(0.439, 0.6855, 0.388, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5t4v0"]
 size = Vector3(6, 0.1, 6)
@@ -89,9 +91,10 @@ bottom_radius = 7.0
 height = 0.02
 radial_segments = 48
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m4cep"]
-albedo_color = Color(0.05, 0.05, 0.05, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_m4cep"]
+render_priority = 0
+shader = ExtResource("52_h60kv")
+shader_parameter/base_color = Color(0.05, 0.05, 0.05, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_gauua"]
 top_radius = 0.55
@@ -136,9 +139,10 @@ size = Vector3(60, 4, 3.4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_m5mma"]
 size = Vector3(0.3, 4, 0.3)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kxg01"]
-albedo_color = Color(0.95, 0.95, 0.95, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kxg01"]
+render_priority = 0
+shader = ExtResource("52_h60kv")
+shader_parameter/base_color = Color(0.95, 0.95, 0.95, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ba5tw"]
 size = Vector3(0.3, 4, 0.3)
@@ -200,18 +204,20 @@ bounce = 0.6
 height = 0.8
 radius = 2.6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5hqrx"]
-albedo_color = Color(1, 0.85, 0.1, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5hqrx"]
+render_priority = 0
+shader = ExtResource("52_h60kv")
+shader_parameter/base_color = Color(1, 0.85, 0.1, 1)
 
 [sub_resource type="SphereMesh" id="SphereMesh_nhxaf"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_0nhgr"]
 size = Vector3(2.4, 10, 4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trojg"]
-albedo_color = Color(0.85, 0.75, 0.6, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_trojg"]
+render_priority = 0
+shader = ExtResource("52_h60kv")
+shader_parameter/base_color = Color(0.85, 0.75, 0.6, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pqm81"]
 size = Vector3(2.4, 10, 4)
@@ -228,9 +234,10 @@ size = Vector3(8.4, 5, 4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_f1yp7"]
 size = Vector3(9, 1, 5)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2b7fm"]
-albedo_color = Color(0.6, 0.2, 0.15, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2b7fm"]
+render_priority = 0
+shader = ExtResource("52_h60kv")
+shader_parameter/base_color = Color(0.6, 0.2, 0.15, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rx30w"]
 size = Vector3(9, 1, 5)
@@ -238,9 +245,10 @@ size = Vector3(9, 1, 5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_v5y5i"]
 size = Vector3(1.2, 13, 0.3)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8xufh"]
-albedo_color = Color(0.95, 0.95, 0.9, 1)
-roughness = 0.95
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8xufh"]
+render_priority = 0
+shader = ExtResource("52_h60kv")
+shader_parameter/base_color = Color(0.95, 0.95, 0.9, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rd12p"]
 size = Vector3(1.2, 13, 0.3)
@@ -327,7 +335,7 @@ mesh = SubResource("BoxMesh_xpp17")
 
 [node name="TeeBox" type="MeshInstance3D" parent="." unique_id=2026828409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-material_override = SubResource("StandardMaterial3D_f1g5t")
+material_override = SubResource("ShaderMaterial_f1g5t")
 mesh = SubResource("BoxMesh_5t4v0")
 
 [node name="Green" type="MeshInstance3D" parent="." unique_id=1040439580]
@@ -350,7 +358,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -175)
 
 [node name="Hole" type="MeshInstance3D" parent="Flag" unique_id=2067462815]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
-material_override = SubResource("StandardMaterial3D_m4cep")
+material_override = SubResource("ShaderMaterial_m4cep")
 mesh = SubResource("CylinderMesh_gauua")
 
 [node name="Pole" type="StaticBody3D" parent="Flag" unique_id=477635118]
@@ -597,7 +605,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("BoxShape3D_m5mma")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="CrossingLights/Signal/Post" unique_id=1620088028]
-material_override = SubResource("StandardMaterial3D_kxg01")
+material_override = SubResource("ShaderMaterial_kxg01")
 mesh = SubResource("BoxMesh_ba5tw")
 
 [node name="Light" type="MeshInstance3D" parent="CrossingLights/Signal" unique_id=2059906535]
@@ -615,7 +623,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 shape = SubResource("BoxShape3D_eftp4")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="CrossingLights/Signal2/Post" unique_id=586839113]
-material_override = SubResource("StandardMaterial3D_kxg01")
+material_override = SubResource("ShaderMaterial_kxg01")
 mesh = SubResource("BoxMesh_ba5tw")
 
 [node name="Light" type="MeshInstance3D" parent="CrossingLights/Signal2" unique_id=961067877]
@@ -868,22 +876,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -112)
 
 [node name="Duck" type="MeshInstance3D" parent="Ducks" unique_id=718681609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.4, 0)
-material_override = SubResource("StandardMaterial3D_5hqrx")
+material_override = SubResource("ShaderMaterial_5hqrx")
 mesh = SubResource("SphereMesh_nhxaf")
 
 [node name="Duck2" type="MeshInstance3D" parent="Ducks" unique_id=3451244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.102, 0.4, 3.5)
-material_override = SubResource("StandardMaterial3D_5hqrx")
+material_override = SubResource("ShaderMaterial_5hqrx")
 mesh = SubResource("SphereMesh_nhxaf")
 
 [node name="Duck3" type="MeshInstance3D" parent="Ducks" unique_id=1782511281]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.49, 0.4, -0.204)
-material_override = SubResource("StandardMaterial3D_5hqrx")
+material_override = SubResource("ShaderMaterial_5hqrx")
 mesh = SubResource("SphereMesh_nhxaf")
 
 [node name="Duck4" type="MeshInstance3D" parent="Ducks" unique_id=1057539790]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.306, 0.4, -3.49)
-material_override = SubResource("StandardMaterial3D_5hqrx")
+material_override = SubResource("ShaderMaterial_5hqrx")
 mesh = SubResource("SphereMesh_nhxaf")
 
 [node name="Windmill" type="Node3D" parent="." unique_id=1762523307]
@@ -896,7 +904,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 5, 0)
 shape = SubResource("BoxShape3D_0nhgr")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Windmill/WallL" unique_id=1620939306]
-material_override = SubResource("StandardMaterial3D_trojg")
+material_override = SubResource("ShaderMaterial_trojg")
 mesh = SubResource("BoxMesh_pqm81")
 
 [node name="WallR" type="StaticBody3D" parent="Windmill" unique_id=1124968947]
@@ -906,7 +914,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5, 0)
 shape = SubResource("BoxShape3D_nqfd5")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Windmill/WallR" unique_id=1651655119]
-material_override = SubResource("StandardMaterial3D_trojg")
+material_override = SubResource("ShaderMaterial_trojg")
 mesh = SubResource("BoxMesh_pqm81")
 
 [node name="Top" type="StaticBody3D" parent="Windmill" unique_id=712702359]
@@ -916,7 +924,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 0)
 shape = SubResource("BoxShape3D_v8jci")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Windmill/Top" unique_id=1164343603]
-material_override = SubResource("StandardMaterial3D_trojg")
+material_override = SubResource("ShaderMaterial_trojg")
 mesh = SubResource("BoxMesh_5ljtx")
 
 [node name="Roof" type="StaticBody3D" parent="Windmill" unique_id=129768026]
@@ -926,7 +934,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.5, 0)
 shape = SubResource("BoxShape3D_f1yp7")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Windmill/Roof" unique_id=425284301]
-material_override = SubResource("StandardMaterial3D_2b7fm")
+material_override = SubResource("ShaderMaterial_2b7fm")
 mesh = SubResource("BoxMesh_rx30w")
 
 [node name="Blades" type="AnimatableBody3D" parent="Windmill" unique_id=2017452302]
@@ -936,7 +944,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 2.4)
 shape = SubResource("BoxShape3D_v5y5i")
 
 [node name="Blade" type="MeshInstance3D" parent="Windmill/Blades" unique_id=1408284458]
-material_override = SubResource("StandardMaterial3D_8xufh")
+material_override = SubResource("ShaderMaterial_8xufh")
 mesh = SubResource("BoxMesh_rd12p")
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="Windmill/Blades" unique_id=150464082]
@@ -945,5 +953,5 @@ shape = SubResource("BoxShape3D_81nhr")
 
 [node name="Blade2" type="MeshInstance3D" parent="Windmill/Blades" unique_id=374630388]
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0, 0)
-material_override = SubResource("StandardMaterial3D_8xufh")
+material_override = SubResource("ShaderMaterial_8xufh")
 mesh = SubResource("BoxMesh_rd12p")

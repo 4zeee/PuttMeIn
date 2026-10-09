@@ -1,119 +1,127 @@
-[gd_scene format=3 uid="uid://5tem0rnc48ce"]
+[gd_scene format=3 uid="uid://daqvukn3b2ri1"]
 
-[ext_resource type="Script" uid="uid://vacdr6hh5qtn" path="res://scripts/holes/spectator.gd" id="1_wyidi"]
+[ext_resource type="Script" uid="uid://vacdr6hh5qtn" path="res://scripts/holes/spectator.gd" id="1_0jj8x"]
+[ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="2_ksehj"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0jj8x"]
-albedo_color = Color(0.25, 0.45, 0.8, 1)
-roughness = 0.7
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hfdv1"]
+render_priority = 0
+shader = ExtResource("2_ksehj")
+shader_parameter/base_color = Color(0.25, 0.45, 0.8, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_ksehj"]
+[sub_resource type="SphereMesh" id="SphereMesh_rb7jn"]
 radius = 0.42
 height = 0.8
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hfdv1"]
-albedo_color = Color(1, 0.8, 0.65, 1)
-roughness = 0.7
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uatd7"]
+render_priority = 0
+shader = ExtResource("2_ksehj")
+shader_parameter/base_color = Color(1, 0.8, 0.65, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_rb7jn"]
+[sub_resource type="SphereMesh" id="SphereMesh_7sdkt"]
 radius = 0.3
 height = 0.6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uatd7"]
-albedo_color = Color(1, 0.55, 0.5, 1)
-roughness = 0.7
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_aniuf"]
+render_priority = 0
+shader = ExtResource("2_ksehj")
+shader_parameter/base_color = Color(1, 0.55, 0.5, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_7sdkt"]
+[sub_resource type="SphereMesh" id="SphereMesh_r5crg"]
 radius = 0.1
 height = 0.2
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aniuf"]
-albedo_color = Color(0.97, 0.97, 0.97, 1)
-roughness = 0.7
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ca780"]
+render_priority = 0
+shader = ExtResource("2_ksehj")
+shader_parameter/base_color = Color(0.97, 0.97, 0.97, 1)
 
-[sub_resource type="PrismMesh" id="PrismMesh_r5crg"]
+[sub_resource type="PrismMesh" id="PrismMesh_bpl2f"]
 size = Vector3(0.52, 0.5, 0.22)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ca780"]
-albedo_color = Color(0.85, 0.1, 0.1, 1)
-roughness = 0.7
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j7q4u"]
+render_priority = 0
+shader = ExtResource("2_ksehj")
+shader_parameter/base_color = Color(0.85, 0.1, 0.1, 1)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_bpl2f"]
+[sub_resource type="CylinderMesh" id="CylinderMesh_ufll5"]
 top_radius = 0.0
 bottom_radius = 0.32
 height = 0.8
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j7q4u"]
-albedo_color = Color(0.97, 0.97, 0.95, 1)
-roughness = 0.25
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6lh0e"]
+render_priority = 0
+shader = ExtResource("2_ksehj")
+shader_parameter/base_color = Color(0.97, 0.97, 0.95, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_ufll5"]
+[sub_resource type="SphereMesh" id="SphereMesh_tcrlt"]
 radius = 0.12
 height = 0.24
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6lh0e"]
-albedo_color = Color(0.05, 0.05, 0.07, 1)
-roughness = 0.15
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_up7nn"]
+render_priority = 0
+shader = ExtResource("2_ksehj")
+shader_parameter/base_color = Color(0.05, 0.05, 0.07, 1)
 
-[sub_resource type="SphereMesh" id="SphereMesh_tcrlt"]
+[sub_resource type="SphereMesh" id="SphereMesh_nxkel"]
 radius = 0.06
 height = 0.12
 
-[sub_resource type="SphereMesh" id="SphereMesh_up7nn"]
+[sub_resource type="SphereMesh" id="SphereMesh_dffu3"]
 radius = 0.09
 height = 0.18
 
-[sub_resource type="SphereMesh" id="SphereMesh_nxkel"]
+[sub_resource type="SphereMesh" id="SphereMesh_nb8g3"]
 radius = 0.045
 height = 0.09
 
-[node name="Gnome" type="Node3D" unique_id=1273690353]
-script = ExtResource("1_wyidi")
+[node name="Gnome" type="Node3D" unique_id=700419428]
+script = ExtResource("1_0jj8x")
 
-[node name="Belly" type="MeshInstance3D" parent="." unique_id=869009580]
+[node name="Belly" type="MeshInstance3D" parent="." unique_id=945757074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-material_override = SubResource("StandardMaterial3D_0jj8x")
-mesh = SubResource("SphereMesh_ksehj")
-
-[node name="Face" type="MeshInstance3D" parent="." unique_id=1580863948]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-material_override = SubResource("StandardMaterial3D_hfdv1")
+material_override = SubResource("ShaderMaterial_hfdv1")
 mesh = SubResource("SphereMesh_rb7jn")
 
-[node name="Nose" type="MeshInstance3D" parent="." unique_id=671894969]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -0.3)
-material_override = SubResource("StandardMaterial3D_uatd7")
+[node name="Face" type="MeshInstance3D" parent="." unique_id=755524078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+material_override = SubResource("ShaderMaterial_uatd7")
 mesh = SubResource("SphereMesh_7sdkt")
 
-[node name="Beard" type="MeshInstance3D" parent="." unique_id=836645155]
+[node name="Nose" type="MeshInstance3D" parent="." unique_id=88075308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -0.3)
+material_override = SubResource("ShaderMaterial_aniuf")
+mesh = SubResource("SphereMesh_r5crg")
+
+[node name="Beard" type="MeshInstance3D" parent="." unique_id=469350323]
 transform = Transform3D(1, 0, 0, 0, -1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0.64, -0.22)
-material_override = SubResource("StandardMaterial3D_aniuf")
-mesh = SubResource("PrismMesh_r5crg")
+material_override = SubResource("ShaderMaterial_ca780")
+mesh = SubResource("PrismMesh_bpl2f")
 
-[node name="Hat" type="MeshInstance3D" parent="." unique_id=1123286298]
+[node name="Hat" type="MeshInstance3D" parent="." unique_id=1775202268]
 transform = Transform3D(1, 0, 0, 0, 0.9689124, -0.24740396, 0, 0.24740396, 0.9689124, 0, 1.45, 0.05)
-material_override = SubResource("StandardMaterial3D_ca780")
-mesh = SubResource("CylinderMesh_bpl2f")
+material_override = SubResource("ShaderMaterial_j7q4u")
+mesh = SubResource("CylinderMesh_ufll5")
 
-[node name="EyeL" type="Node3D" parent="." unique_id=1648297174]
+[node name="EyeL" type="Node3D" parent="." unique_id=1599235312]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1, -0.24)
 
-[node name="White" type="MeshInstance3D" parent="EyeL" unique_id=1644467488]
-material_override = SubResource("StandardMaterial3D_j7q4u")
-mesh = SubResource("SphereMesh_ufll5")
-
-[node name="Pupil" type="MeshInstance3D" parent="EyeL" unique_id=1374987226]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015677756, -0.016453113, -0.0744)
-material_override = SubResource("StandardMaterial3D_6lh0e")
+[node name="White" type="MeshInstance3D" parent="EyeL" unique_id=1343439599]
+material_override = SubResource("ShaderMaterial_6lh0e")
 mesh = SubResource("SphereMesh_tcrlt")
 
-[node name="EyeR" type="Node3D" parent="." unique_id=700019027]
+[node name="Pupil" type="MeshInstance3D" parent="EyeL" unique_id=475105224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015677756, -0.016453113, -0.0744)
+material_override = SubResource("ShaderMaterial_up7nn")
+mesh = SubResource("SphereMesh_nxkel")
+
+[node name="EyeR" type="Node3D" parent="." unique_id=424284799]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 1.02, -0.24)
 
-[node name="White" type="MeshInstance3D" parent="EyeR" unique_id=1247549824]
-material_override = SubResource("StandardMaterial3D_j7q4u")
-mesh = SubResource("SphereMesh_up7nn")
+[node name="White" type="MeshInstance3D" parent="EyeR" unique_id=1462951512]
+material_override = SubResource("ShaderMaterial_6lh0e")
+mesh = SubResource("SphereMesh_dffu3")
 
-[node name="Pupil" type="MeshInstance3D" parent="EyeR" unique_id=1471876645]
+[node name="Pupil" type="MeshInstance3D" parent="EyeR" unique_id=1753371546]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.017256986, 0.00026700067, -0.0558)
-material_override = SubResource("StandardMaterial3D_6lh0e")
-mesh = SubResource("SphereMesh_nxkel")
+material_override = SubResource("ShaderMaterial_up7nn")
+mesh = SubResource("SphereMesh_nb8g3")

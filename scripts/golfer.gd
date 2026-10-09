@@ -47,6 +47,7 @@ var _fall_speed := 0.0
 
 func _ready() -> void:
 	_fit_club()
+	Art.toonify(_club)
 	bean.grip = $Pivot/Swing/Grip
 	bean.set_color(shirt)
 	set_character(character_idx)

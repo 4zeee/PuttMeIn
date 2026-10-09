@@ -1,0 +1,61 @@
+// The game's look: flat colour, a hard split between light and shade with
+// cool purple shadows, a warm rim on the lit side, and a bit of painted grain
+// so big surfaces aren't dead flat.
+// Shared by toon.gdshader and toon_cutout.gdshader.
+uniform vec4 base_color : source_color = vec4(1.0);
+uniform sampler2D base_texture : source_color, filter_linear_mipmap, hint_default_white;
+uniform vec4 shade_color : source_color = vec4(0.56, 0.5, 0.82, 1.0);
+uniform float shade_strength : hint_range(0.0, 1.0) = 0.6;
+uniform float terminator : hint_range(-1.0, 1.0) = 0.04;
+uniform float softness : hint_range(0.0, 0.5) = 0.03;
+uniform float highlight : hint_range(0.0, 1.0) = 0.1;
+uniform vec4 rim_color : source_color = vec4(1.0, 0.9, 0.75, 1.0);
+uniform float rim : hint_range(0.0, 1.0) = 0.35;
+uniform float grain : hint_range(0.0, 0.5) = 0.05;
+uniform float grain_scale = 2.5;
+
+varying vec3 world_pos;
+
+float hash(vec3 p) {
+	p = fract(p * 0.3183099 + 0.1);
+	p *= 17.0;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float noise(vec3 x) {
+	vec3 i = floor(x);
+	vec3 f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x),
+			mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x),
+			mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec4 tex = texture(base_texture, UV);
+	vec3 c = base_color.rgb * tex.rgb;
+#ifdef CUTOUT
+	ALPHA = tex.a * base_color.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+#endif
+	float n = noise(world_pos * grain_scale) * 0.65 + noise(world_pos * grain_scale * 4.3) * 0.35;
+	c *= 1.0 + (n - 0.5) * 2.0 * grain;
+	ALBEDO = c;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	float lit = smoothstep(terminator - softness, terminator + softness, ndl) * smoothstep(0.25, 0.6, ATTENUATION);
+	float hi = smoothstep(0.75 - softness, 0.75 + softness, ndl) * lit * highlight;
+	vec3 shade = mix(shade_color.rgb * (1.0 - shade_strength), vec3(1.0), lit) + hi;
+	DIFFUSE_LIGHT += shade * LIGHT_COLOR / PI;
+	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	SPECULAR_LIGHT += rim_color.rgb * smoothstep(0.55, 0.62, edge) * lit * rim * LIGHT_COLOR / PI;
+}

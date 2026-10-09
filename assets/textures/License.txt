@@ -1,2 +1,0 @@
-Textures in cardboard/, concrete/, grass/ and woodfloor/ are from ambientCG (ambientcg.com),
-CC0 1.0 Universal: Cardboard004, Concrete034, Grass004, WoodFloor051.

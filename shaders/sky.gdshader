@@ -6,6 +6,7 @@ uniform vec3 horizon_color : source_color = vec3(0.76, 0.85, 0.92);
 uniform vec3 below_color : source_color = vec3(0.45, 0.50, 0.46);
 uniform float cloud_cover : hint_range(0.0, 1.0) = 0.5;
 uniform float cloud_scale = 1.6;
+uniform vec3 cloud_shade : source_color = vec3(0.82, 0.8, 0.96);
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -39,9 +40,11 @@ void sky() {
 	} else {
 		vec2 uv = d.xz / (h + 0.12) * cloud_scale;
 		float c = fbm(uv);
-		c = smoothstep(1.0 - cloud_cover, 1.0 - cloud_cover + 0.22, c);
-		float shade = 0.85 + 0.15 * fbm(uv * 2.0 + 7.0);
-		col = mix(col, vec3(shade), c * clamp(h * 8.0, 0.0, 1.0) * 0.92);
+		// cartoon clouds: hard edges, white tops, lavender bellies
+		float body = smoothstep(1.0 - cloud_cover, 1.0 - cloud_cover + 0.03, c);
+		float top = smoothstep(0.48, 0.52, fbm(uv * 1.3 + vec2(0.0, 0.35)));
+		vec3 cloud = mix(cloud_shade, vec3(1.0), top);
+		col = mix(col, cloud, body * clamp(h * 8.0, 0.0, 1.0));
 	}
 	float s = max(dot(d, LIGHT0_DIRECTION), 0.0);
 	col += LIGHT0_COLOR * (smoothstep(0.9993, 0.9997, s) * 2.0 + pow(s, 64.0) * 0.25) * float(LIGHT0_ENABLED);

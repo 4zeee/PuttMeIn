@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" uid="uid://ct26ujha80qxc" path="res://assets/sounds/music.wav" id="7_7i3ei"]
 [ext_resource type="Theme" uid="uid://chlpnqusuce8r" path="res://scenes/ui/hud_theme.tres" id="8_yqc4m"]
 [ext_resource type="Script" uid="uid://urg1vilhnuxo" path="res://scripts/ui/power_meter.gd" id="9_jatkr"]
+[ext_resource type="PackedScene" uid="uid://8vygk7np4tcy" path="res://scenes/ink.tscn" id="10_ink1"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ajgpd"]
 shading_mode = 0
@@ -79,11 +80,11 @@ msaa_3d = 2
 [node name="World" type="Node3D" parent="ViewportContainer/SubViewport" unique_id=330554017]
 
 [node name="Sun" type="DirectionalLight3D" parent="ViewportContainer/SubViewport/World" unique_id=1205416192]
-transform = Transform3D(0.81915206, 0.46984634, -0.32898995, 0, 0.57357645, 0.81915206, 0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
+transform = Transform3D(0.8660254, 0.38302222, -0.32139382, 0, 0.64278764, 0.76604444, 0.5, -0.66341394, 0.5566704, 0, 0, 0)
 shadow_enabled = true
-light_color = Color(1, 0.95, 0.86, 1)
-light_energy = 1.25
-light_angular_distance = 1.2
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 1.45
+light_angular_distance = 0.3
 directional_shadow_max_distance = 220.0
 
 [node name="Ball" parent="ViewportContainer/SubViewport/World" unique_id=233509764 instance=ExtResource("2_d32o3")]
@@ -105,6 +106,8 @@ environment = ExtResource("6_h2re8")
 current = true
 fov = 70.0
 far = 1000.0
+
+[node name="Ink" parent="ViewportContainer/SubViewport/Camera3D" instance=ExtResource("10_ink1")]
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1351876666]
 stream = ExtResource("7_7i3ei")

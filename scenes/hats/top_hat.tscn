@@ -1,8 +1,11 @@
 [gd_scene format=3 uid="uid://j18e7a367ddu"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wamq3"]
-albedo_color = Color(0.08, 0.08, 0.1, 1)
-roughness = 0.7
+[ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="1_xg9ed"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wamq3"]
+render_priority = 0
+shader = ExtResource("1_xg9ed")
+shader_parameter/base_color = Color(0.08, 0.08, 0.1, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_k1hpr"]
 top_radius = 0.26
@@ -16,9 +19,10 @@ bottom_radius = 0.16
 height = 0.36
 radial_segments = 20
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dev27"]
-albedo_color = Color(0.75, 0.1, 0.12, 1)
-roughness = 0.7
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dev27"]
+render_priority = 0
+shader = ExtResource("1_xg9ed")
+shader_parameter/base_color = Color(0.75, 0.1, 0.12, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_sa0c2"]
 top_radius = 0.165
@@ -30,15 +34,15 @@ radial_segments = 20
 
 [node name="Brim" type="MeshInstance3D" parent="." unique_id=1204677995]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
-material_override = SubResource("StandardMaterial3D_wamq3")
+material_override = SubResource("ShaderMaterial_wamq3")
 mesh = SubResource("CylinderMesh_k1hpr")
 
 [node name="Crown" type="MeshInstance3D" parent="." unique_id=536289333]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
-material_override = SubResource("StandardMaterial3D_wamq3")
+material_override = SubResource("ShaderMaterial_wamq3")
 mesh = SubResource("CylinderMesh_qe0wu")
 
 [node name="Band" type="MeshInstance3D" parent="." unique_id=1143813129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
-material_override = SubResource("StandardMaterial3D_dev27")
+material_override = SubResource("ShaderMaterial_dev27")
 mesh = SubResource("CylinderMesh_sa0c2")

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cbl6si8b61lrx" path="res://scripts/main.gd" id="1_0wfyh"]
 [ext_resource type="Script" uid="uid://ugde4ou1k8gp" path="res://scripts/steam_net.gd" id="2_sugp2"]
+[ext_resource type="PackedScene" uid="uid://8vygk7np4tcy" path="res://scenes/ink.tscn" id="3_ink1"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jyhfs"]
 content_margin_left = 24.0
@@ -251,6 +252,8 @@ size = Vector2i(200, 240)
 [node name="Camera3D" type="Camera3D" parent="Lobby/Look/Preview/SubViewport" unique_id=528992697]
 transform = Transform3D(1, 0, 0, 0, 0.9927573, 0.12013684, 0, -0.12013684, 0.9927573, 0, 1.25, 3.8)
 fov = 45.0
+
+[node name="Ink" parent="Lobby/Look/Preview/SubViewport/Camera3D" instance=ExtResource("3_ink1")]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Lobby/Look/Preview/SubViewport" unique_id=1598419716]
 transform = Transform3D(0.8660254, -0.28678823, 0.40957603, 0, 0.81915206, 0.57357645, -0.5, -0.49673176, 0.7094065, 0, 0, 0)

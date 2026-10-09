@@ -1,8 +1,11 @@
 [gd_scene format=3 uid="uid://diavkhxtn3tlc"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nkl8l"]
-albedo_color = Color(0.95, 0.3, 0.6, 1)
-roughness = 0.7
+[ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="1_s0j8h"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nkl8l"]
+render_priority = 0
+shader = ExtResource("1_s0j8h")
+shader_parameter/base_color = Color(0.95, 0.3, 0.6, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_lmwlg"]
 top_radius = 0.0
@@ -10,9 +13,10 @@ bottom_radius = 0.2
 height = 0.5
 radial_segments = 16
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3if23"]
-albedo_color = Color(1, 0.9, 0.2, 1)
-roughness = 0.7
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3if23"]
+render_priority = 0
+shader = ExtResource("1_s0j8h")
+shader_parameter/base_color = Color(1, 0.9, 0.2, 1)
 
 [sub_resource type="SphereMesh" id="SphereMesh_tofa5"]
 radius = 0.06
@@ -22,10 +26,10 @@ height = 0.12
 
 [node name="Cone" type="MeshInstance3D" parent="." unique_id=714861209]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-material_override = SubResource("StandardMaterial3D_nkl8l")
+material_override = SubResource("ShaderMaterial_nkl8l")
 mesh = SubResource("CylinderMesh_lmwlg")
 
 [node name="Pompom" type="MeshInstance3D" parent="." unique_id=1686809665]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
-material_override = SubResource("StandardMaterial3D_3if23")
+material_override = SubResource("ShaderMaterial_3if23")
 mesh = SubResource("SphereMesh_tofa5")
