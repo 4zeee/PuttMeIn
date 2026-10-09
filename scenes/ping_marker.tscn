@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://q3b6tljjmf8s"]
+
+[ext_resource type="Script" uid="uid://dgo2dpxrd78k6" path="res://scripts/ping_marker.gd" id="1_pm3ka"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k2v8r"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0.15, 0.8)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_7dq4n"]
+material = SubResource("StandardMaterial3D_k2v8r")
+top_radius = 0.35
+bottom_radius = 0.35
+height = 30.0
+radial_segments = 12
+
+[sub_resource type="TorusMesh" id="TorusMesh_c1x6e"]
+material = SubResource("StandardMaterial3D_k2v8r")
+inner_radius = 2.0
+outer_radius = 2.6
+rings = 24
+
+[node name="PingMarker" type="Node3D" unique_id=1062947183]
+visible = false
+script = ExtResource("1_pm3ka")
+
+[node name="Beam" type="MeshInstance3D" parent="." unique_id=287365019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_7dq4n")
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=1740288316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_c1x6e")
+
+[node name="Label3D" type="Label3D" parent="." unique_id=938406271]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+pixel_size = 0.0012
+billboard = 1
+no_depth_test = true
+fixed_size = true
+modulate = Color(1, 0.6, 0.25, 1)
+text = "HERE!"
+font_size = 56
+outline_size = 14

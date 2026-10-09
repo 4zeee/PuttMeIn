@@ -18,6 +18,7 @@ const HOLES := [
 	preload("res://scenes/holes/level_crossing.tscn"),
 ]
 const GolferScene := preload("res://scenes/golfer.tscn")
+const PingScene := preload("res://scenes/ping_marker.tscn")
 const ShopItemScene := preload("res://scenes/ui/shop_item.tscn")
 const DAY := preload("res://environments/day.tres")
 const NIGHT := preload("res://environments/night.tres")
@@ -32,24 +33,24 @@ const MATCH_OVER_PAUSE := 10.0
 
 const HINTS := {
 	"keyboard": {
-		"striker": "Mouse / A-D aim   Q/E stick   hold LEFT CLICK (or SPACE), release to swing",
+		"striker": "Mouse / A-D aim   Q/E stick   CLICK to start, CLICK to set power, CLICK in the green",
 		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
-		"ball": "Q/E or wheel pose   CLICK/SPACE brace at impact, hold to grab   WASD steer   CTRL+WASD crawl   1/2/3 abilities",
+		"ball": "Q/E pose   SPACE brace (hold WASD for spin), hold to grab   WASD steer   R ping   CTRL+WASD crawl   1/2/3 abilities",
 	},
 	"arrows": {
-		"striker": "LEFT/RIGHT aim   , and . stick   hold ENTER, release to swing",
+		"striker": "LEFT/RIGHT aim   , and . stick   ENTER to start, ENTER for power, ENTER in the green",
 		"golfer": "ARROWS walk   / sprint   right SHIFT shove the striker",
-		"ball": ", and . pose   ENTER brace at impact, hold to grab   ARROWS steer   right CTRL+ARROWS crawl   8/9/0 abilities",
+		"ball": ", and . pose   ENTER brace (hold ARROWS for spin), hold to grab   ARROWS steer   ' ping   8/9/0 abilities",
 	},
 	"pad": {
-		"striker": "Left stick aim   LB/RB stick   hold A, release to swing",
+		"striker": "Left stick aim   LB/RB stick   A to start, A for power, A in the green",
 		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
-		"ball": "LB/RB pose   A brace at impact, hold to grab   left stick steer   B+stick crawl   d-pad abilities",
+		"ball": "LB/RB pose   A brace (hold the stick for spin), hold to grab   stick steer   Y ping   d-pad abilities",
 	},
 }
 const TIPS := {
-	"ball": "YOU ARE THE BALL.\nQ/E picks a pose. Tap SPACE the moment the club hits you to brace (or don't, if you'd like them to miss). Hold SPACE in the air to grab things. WASD steers.\nYou score when you go in, so YOU decide whose shot that is.",
-	"striker": "YOUR SHOT.\nAim with the mouse; Q/E picks a stick. Hold click to charge, let go to swing. The gold dots show where it'll land.\nYou can't see the flag, but the ball can. Listen to it (or don't).",
+	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nTap SPACE the moment the club hits you to brace. Hold a direction as you do to curve it, or put top or backspin on it. WASD steers in the air, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
+	"striker": "YOUR SHOT.\nAim with the mouse; Q/E picks a stick. Click once to start the swing, again to set the power, and a third time as the needle comes back through the green. Early hooks, late slices.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
 	"golfer": "WAITING YOUR TURN.\nWalk up behind whoever's swinging and press F to shove them mid-swing.\nPoints are money: spend them in the shop between holes.",
 }
 
@@ -117,6 +118,12 @@ var _shop_ready := {}
 var _glue_armed := false
 var _boing_armed := false
 var _shot_from := Vector3.ZERO
+var _accuracy := 0.0           # -1 slice .. 1 hook
+var _spin := Vector2.ZERO      # from the ball's brace, x = right, y = forward
+var _curve := Vector3.ZERO     # sideways push until the ball first lands
+var _airborne := false
+var _landed := false
+var _ping_ready_at := 0.0
 var _was_touching := false
 var _last_vy := 0.0
 
@@ -124,8 +131,11 @@ var _last_vy := 0.0
 var _t := 0.0
 var _seed := 0
 var _local_power := 0.0
-var _local_charging := false
-var _charge_dir := 1.0
+var _meter_stage := 0          # 0 aiming, 1 power going up, 2 needle coming back
+var _needle := 0.0
+var _aim_hold := 0.0
+var _ping_point := Vector3.ZERO
+var _ping: Node3D
 var _local_aim := 0.0
 var _local_stick := 0
 var _last_power := -1.0
@@ -159,6 +169,7 @@ var _has_time := false
 @onready var top_label: Label = $HUD/Top
 @onready var message: Label = $HUD/Message
 @onready var banner: Label = $HUD/Banner
+@onready var crosshair: Label = $HUD/Crosshair
 @onready var board: Label = $HUD/Board
 @onready var tip: Control = $HUD/Tip
 @onready var role_label: Label = $HUD/Info/VBox/Role
@@ -264,6 +275,7 @@ func _host_tick(delta: float) -> void:
 			if turn_left <= 0.0:
 				if _charging:
 					_say_all("%s ran out of time mid-swing!" % _name(striker))
+					_accuracy = 1.0 if _rng.randf() < 0.5 else -1.0
 					_begin_downswing()
 				else:
 					_say_all("%s took too long. Next!" % _name(striker))
@@ -279,9 +291,18 @@ func _host_tick(delta: float) -> void:
 		Phase.FLIGHT:
 			if _steer_t >= 0.0 and _t - _steer_t < 0.25:
 				ball.steer(_steer_dir, delta)
-			if wind != Vector3.ZERO and not ball.grabbing and not ball.freeze and ball.get_contact_count() == 0:
+			var in_air := not ball.grabbing and not ball.freeze and ball.get_contact_count() == 0
+			if wind != Vector3.ZERO and in_air:
 				ball.apply_central_force(wind * ball.mass)
+			if not _landed and in_air:
+				ball.apply_central_force(_curve * ball.mass)
+				# properly off the ground, not just a frame without contact at the tee
+				if ball.global_position.y - course.ground_y(ball.global_position) > Tuning.BALL_RADIUS + 0.5:
+					_airborne = true
 			_armed_abilities()
+			if _airborne and not _landed and ball.get_contact_count() > 0:
+				_landed = true
+				_apply_spin()
 			var touching := ball.get_contact_count() > 0
 			if touching and not _was_touching and _last_vy < -4.0:
 				_sound("thud", ball.global_position, true, clampf(1.4 - absf(_last_vy) / 30.0, 0.7, 1.3))
@@ -358,6 +379,8 @@ func _start_turn() -> void:
 	power = 0.0
 	_brace_pressed = false
 	_brace_offset = 0.0
+	_accuracy = 0.0
+	_spin = Vector2.ZERO
 	_stagger_until = 0.0
 	_crawl_left = Tuning.CRAWL_MAX
 	_crawl_charged = false
@@ -386,7 +409,7 @@ func _striker_update(yaw: float, pwr: float, charging: bool, stk: int) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _swing(yaw: float, pwr: float, stk: int) -> void:
+func _swing(yaw: float, pwr: float, stk: int, accuracy: float) -> void:
 	if not is_host or _sender() != striker or phase not in [Phase.AIM, Phase.CHARGE]:
 		return
 	if _t < _stagger_until:
@@ -394,6 +417,7 @@ func _swing(yaw: float, pwr: float, stk: int) -> void:
 	stick = Rules.usable_stick(inventory.get(striker, {}).get("sticks", []), stk)
 	aim_yaw = yaw
 	power = clampf(pwr, 0.0, 1.0)
+	_accuracy = clampf(accuracy, -1.0, 1.0)
 	_begin_downswing()
 
 
@@ -409,6 +433,9 @@ func _launch(tier: String) -> void:
 	strokes += 1
 	_shot_by = striker
 	ball.squash = 0.0
+	_airborne = false
+	_landed = false
+	_curve = Vector3.ZERO
 	var on_green := course.zone_at(ball.global_position) == "green"
 	_shot_from = ball.global_position
 	if power < Tuning.WHIFF_POWER:
@@ -427,13 +454,39 @@ func _launch(tier: String) -> void:
 		ball.launch(Rules.launch_velocity(stick, power, tier, aim_yaw, jitter, on_green),
 			_random_axis() * float(Tuning.BRACE_SPIN[tier]))
 		_sound("thwack", ball.global_position, true, 0.8 + 0.5 * power + (0.3 if stick == Tuning.STICK_CANNON else 0.0))
+		_spin *= float(Tuning.SPIN_POWER[tier])
+		var right := Vector3(cos(aim_yaw), 0, -sin(aim_yaw))
+		var wobble := float(Tuning.STICKS[stick]["wobble"])
+		# early is a hook (left), late is a slice (right)
+		_curve = right * (-_accuracy * Tuning.CURVE_ACCEL * wobble + _spin.x * Tuning.SPIN_CURVE)
+		var shout := ""
 		match tier:
 			"perfect":
 				_sound("ding", ball.global_position, true)
-				_say_all("PERFECT BRACE!")
+				shout = "PERFECT BRACE!"
 			"bad":
-				_say_all("WOBBLE!" if _brace_pressed else "The ball didn't brace. WOBBLE!")
+				shout = "WOBBLE!" if _brace_pressed else "The ball didn't brace. WOBBLE!"
+		if _accuracy >= 0.5:
+			shout = (shout + "  ") if shout != "" else ""
+			shout += "HOOKED IT!"
+		elif _accuracy <= -0.5:
+			shout = (shout + "  ") if shout != "" else ""
+			shout += "SLICED IT!"
+		if shout != "":
+			_say_all(shout)
 	phase = Phase.FLIGHT
+
+
+## Topspin and backspin kick in on the first bounce.
+func _apply_spin() -> void:
+	if absf(_spin.y) < 0.3 or _glue_armed or _boing_armed or _t < _skip_until:
+		return
+	var v := ball.linear_velocity
+	var keep := Tuning.TOPSPIN_KEEP if _spin.y > 0.0 else Tuning.BACKSPIN_KEEP
+	keep = lerpf(1.0, keep, absf(_spin.y))
+	# only the speed along the ground; carrying the fall into the bounce just kills it
+	ball.request_velocity(Vector3(v.x * keep, maxf(v.y, 0.0), v.z * keep))
+	_say_all("TOPSPIN!" if _spin.y > 0.0 else "BACKSPIN!")
 
 
 ## Glue and Boing go off when the ball touches down (or is about to).
@@ -630,7 +683,7 @@ func _ball_pose(i: int) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _ball_brace(offset: float) -> void:
+func _ball_brace(offset: float, spin: Vector2) -> void:
 	if not is_host or _sender() != ball_peer or _brace_pressed:
 		return
 	if phase == Phase.CHARGE:
@@ -640,6 +693,17 @@ func _ball_brace(offset: float) -> void:
 	elif phase == Phase.DOWNSWING or phase == Phase.IMPACT:
 		_brace_pressed = true
 		_brace_offset = offset
+		_spin = spin.limit_length(1.0)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _ball_ping(pos: Vector3) -> void:
+	if not is_host or _sender() != ball_peer or _t < _ping_ready_at:
+		return
+	if phase in [Phase.WAITING, Phase.SHOP, Phase.ROUND_OVER, Phase.MATCH_OVER]:
+		return
+	_ping_ready_at = _t + Tuning.PING_COOLDOWN
+	_pinged.rpc(pos)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -764,6 +828,7 @@ func _request_shove() -> void:
 			aim_yaw += deg_to_rad(_rng.randf_range(-1.0, 1.0) * Tuning.SHOVE_MISHIT_JITTER)
 			_brace_pressed = true
 			_brace_offset = 99.0
+			_accuracy = _rng.randf_range(-1.0, 1.0)
 			_say_all("%s SHOVED %s mid-swing!" % [_name(attacker), _name(victim)])
 			_launch("bad")
 		elif phase == Phase.AIM:
@@ -849,7 +914,7 @@ func _shop_opened(seconds: float) -> void:
 func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary) -> void:
 	striker = who
 	phase = Phase.AIM
-	_local_charging = false
+	_meter_stage = 0
 	_local_power = 0.0
 	_braced_local = false
 	_impact_local = -1.0
@@ -870,6 +935,18 @@ func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary
 
 
 @rpc("authority", "call_local", "reliable")
+func _pinged(pos: Vector3) -> void:
+	if _ping == null:
+		_ping = PingScene.instantiate()
+		world.add_child(_ping)
+	var from := ball.global_position
+	_ping.show_at(pos, Vector2(pos.x - from.x, pos.z - from.z).length(), Tuning.PING_TIME)
+	Sfx.play_at("ding", pos, world, 1.6)
+	if me != ball_peer:
+		_say("The ball pinged a spot!")
+
+
+@rpc("authority", "call_local", "reliable")
 func _downswing_started(impact_in: float) -> void:
 	phase = Phase.DOWNSWING
 	if avatars.has(striker):
@@ -885,7 +962,7 @@ func _shoved(attacker: int, victim: int, push: Vector3, new_aim: float, stagger:
 		avatars[me].knock(push)
 		if not is_nan(new_aim):
 			_local_aim = new_aim
-			_local_charging = false
+			_meter_stage = 0
 			_local_power = 0.0
 			_stagger_local_until = _t + stagger
 
@@ -1002,13 +1079,22 @@ func _physics_process(delta: float) -> void:
 	_local_tick(delta)
 
 
-func local_swing(yaw: float, pwr: float) -> void:
+func local_swing(yaw: float, pwr: float, accuracy: float = 0.0) -> void:
 	_last_power = pwr
 	if _local_stick == Tuning.STICK_CANNON and avatars.has(me):
 		avatars[me].knock(Vector3(sin(yaw), 0, cos(yaw)) * Tuning.CANNON_RECOIL)
-	_local_charging = false
+	_meter_stage = 0
 	_swing_anim = 0.001
-	_swing.rpc_id(1, yaw, pwr, _local_stick)
+	_swing.rpc_id(1, yaw, pwr, _local_stick, accuracy)
+
+
+## Where the needle was when it was stopped: 0 in the sweet spot, positive
+## early (a hook), negative late (a slice).
+static func accuracy_from_needle(needle: float) -> float:
+	var miss := absf(needle) - Tuning.SWEET_PERFECT
+	if miss <= 0.0:
+		return 0.0
+	return clampf(signf(needle) * miss / (Tuning.OVERRUN - Tuning.SWEET_PERFECT), -1.0, 1.0)
 
 
 func _cycle_stick(step: int) -> void:
@@ -1033,11 +1119,16 @@ func local_ability(idx: int) -> void:
 		_ball_ability.rpc_id(1, idx)
 
 
-func local_brace() -> void:
+func local_brace(spin: Vector2 = Vector2.ZERO) -> void:
 	if me != ball_peer or _braced_local:
 		return
 	_braced_local = true
-	_ball_brace.rpc_id(1, _t - _impact_local if _impact_local >= 0.0 else -99.0)
+	_ball_brace.rpc_id(1, _t - _impact_local if _impact_local >= 0.0 else -99.0, spin)
+
+
+func local_ping() -> void:
+	if me == ball_peer:
+		_ball_ping.rpc_id(1, _ping_point)
 
 
 func local_pose(i: int) -> void:
@@ -1107,9 +1198,12 @@ func _tick_as_ball(move: Vector2, look: Vector2) -> void:
 		local_pose(ball.pose - 1)
 	if Input.is_action_just_pressed(controls + "next"):
 		local_pose(ball.pose + 1)
-	# pressing while they're still aiming doesn't count
+	# pressing while they're still aiming doesn't count. Whatever direction is
+	# held at the time puts spin on the shot.
 	if _primary_just() and phase in [Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
-		local_brace()
+		local_brace(Vector2(move.x, -move.y))
+	if Input.is_action_just_pressed(controls + "ping"):
+		local_ping()
 	local_grab(_primary_held() and phase == Phase.FLIGHT)
 	var basis := camera.global_transform.basis
 	var fwd := Vector3(-basis.z.x, 0, -basis.z.z).normalized()
@@ -1124,33 +1218,39 @@ func _tick_as_ball(move: Vector2, look: Vector2) -> void:
 
 
 func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) -> void:
-	if not _local_charging and local_input:
-		if Input.is_action_just_pressed(controls + "prev"):
+	if _meter_stage == 0:
+		if local_input and Input.is_action_just_pressed(controls + "prev"):
 			_cycle_stick(-1)
-		if Input.is_action_just_pressed(controls + "next"):
+		if local_input and Input.is_action_just_pressed(controls + "next"):
 			_cycle_stick(1)
-	if not _local_charging:
 		_local_aim -= look.x * deg_to_rad(Tuning.MOUSE_AIM_DEG_PER_PX)
-		_local_aim -= move.x * deg_to_rad(Tuning.AIM_SPEED_DEG) * delta
-	if local_input and _t >= _stagger_local_until:
-		if _primary_just() and not _local_charging:
-			_local_charging = true
-			_local_power = 0.0
-			_charge_dir = 1.0
-		elif _local_charging and not _primary_held():
-			local_swing(_local_aim, _local_power)
-	if _local_charging:
-		_local_power += _charge_dir * Tuning.CHARGE_RATE * delta
+		# keys start slow for small corrections and speed up if you hold them
+		_aim_hold = _aim_hold + delta if absf(move.x) > 0.1 else 0.0
+		var speed := lerpf(Tuning.AIM_SPEED_SLOW, Tuning.AIM_SPEED_DEG, clampf(_aim_hold / Tuning.AIM_RAMP_TIME, 0.0, 1.0))
+		_local_aim -= move.x * deg_to_rad(speed) * delta
+	if local_input and _t >= _stagger_local_until and _primary_just():
+		match _meter_stage:
+			0:
+				_meter_stage = 1
+				_local_power = 0.0
+			1:
+				_meter_stage = 2
+				_needle = _local_power
+			2:
+				local_swing(_local_aim, _local_power, accuracy_from_needle(_needle))
+	if _meter_stage == 1:
+		_local_power = minf(1.0, _local_power + Tuning.POWER_RATE * delta)
 		if _local_power >= 1.0:
-			_local_power = 1.0
-			_charge_dir = -1.0
-		elif _local_power <= 0.0:
-			_local_power = 0.0
-			_charge_dir = 1.0
+			_meter_stage = 2
+			_needle = 1.0
+	elif _meter_stage == 2:
+		_needle -= Tuning.RETURN_RATE * delta
+		if _needle <= -Tuning.OVERRUN:
+			local_swing(_local_aim, _local_power, -1.0)
 	var behind := ball.global_position - Vector3(-sin(_local_aim), 0, -cos(_local_aim)) * Golfer.STAND_BACK
 	mine.take_stance(ball.global_position, _local_aim, course.ground_y(behind))
-	mine.set_swing(lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, _local_power) if _local_charging else Golfer.ADDRESS_DEG)
-	_striker_update.rpc_id(1, _local_aim, _local_power, _local_charging, _local_stick)
+	mine.set_swing(lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, _local_power) if _meter_stage > 0 else Golfer.ADDRESS_DEG)
+	_striker_update.rpc_id(1, _local_aim, _local_power, _meter_stage > 0, _local_stick)
 
 
 func _tick_as_golfer(delta: float, move: Vector2, look: Vector2, mine: Golfer) -> void:
@@ -1273,7 +1373,8 @@ func _update_preview() -> void:
 	if meter.visible:
 		if phase in [Phase.AIM, Phase.CHARGE]:
 			meter.power = _local_power
-		meter.charging = _local_charging
+		meter.stage = _meter_stage
+		meter.needle = _needle
 		meter.last_power = _last_power
 	if not (phase in [Phase.AIM, Phase.CHARGE] and (me == striker or me == ball_peer) and ball.at_rest):
 		preview.hide_path()
@@ -1286,7 +1387,7 @@ func _update_preview() -> void:
 	if me == striker:
 		yaw = _local_aim
 		stk = _local_stick
-		charging = _local_charging
+		charging = _meter_stage > 0
 		pwr = _local_power
 	if not charging:
 		pwr = 1.0
@@ -1328,10 +1429,14 @@ func _update_camera(delta: float) -> void:
 			target = bp - orbit * 7.0 + Vector3.UP * 3.0
 			look = bp
 		else:
-			# high up behind the ball so it can see the flag over things
+			# high up behind the ball so it can see the flag over things. Tilting
+			# the camera up looks further down the hole, and that's where a ping goes.
 			var dir := fwd.rotated(Vector3.UP, _cam_yaw - aim_yaw)
+			var reach := lerpf(Tuning.PING_NEAR, Tuning.PING_FAR, inverse_lerp(-1.3, 0.3, _cam_pitch))
 			target = bp - dir * 9.0 + Vector3.UP * (11.0 + _cam_pitch * 4.0)
-			look = bp + dir * 14.0
+			look = bp + dir * reach
+			look.y = course.ground_y(look)
+			_ping_point = look
 	elif me == striker and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
 		# low over the shoulder, so the striker can't see much
 		var right := Vector3(cos(yaw), 0, -sin(yaw))
@@ -1447,6 +1552,7 @@ func _update_hud(delta: float) -> void:
 
 	var to_flag := Vector2(ball.global_position.x - course.cup.x, ball.global_position.z - course.cup.z).length()
 	var air := ball.air_stamina / Tuning.AIR_STAMINA if is_host else ball_air
+	crosshair.visible = me == ball_peer and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]
 	if me == ball_peer:
 		var p: Dictionary = Tuning.POSES[ball.pose]
 		role_label.text = "YOU ARE THE BALL"

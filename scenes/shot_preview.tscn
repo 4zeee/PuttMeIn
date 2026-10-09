@@ -36,3 +36,14 @@ multimesh = SubResource("MultiMesh_vdcal")
 material_override = SubResource("StandardMaterial3D_4jud5")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_5ng45")
+
+[node name="Carry" type="Label3D" parent="Ring" unique_id=1517082436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+pixel_size = 0.0012
+billboard = 1
+no_depth_test = true
+fixed_size = true
+modulate = Color(1, 0.85, 0.3, 1)
+text = "120 m"
+font_size = 40
+outline_size = 10

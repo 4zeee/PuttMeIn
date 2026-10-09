@@ -7,6 +7,7 @@ const COLOR := Color(1.0, 0.82, 0.18)
 
 @onready var _dots: MultiMeshInstance3D = $Dots
 @onready var _ring: MeshInstance3D = $Ring
+@onready var _carry: Label3D = $Ring/Carry
 @onready var _mat: StandardMaterial3D = _dots.material_override
 
 
@@ -40,7 +41,9 @@ func show_path(path: PackedVector3Array, strength: float) -> void:
 			next_at += spacing
 		walked += seg
 	mm.visible_instance_count = n
-	_ring.global_position = path[path.size() - 1] + Vector3(0, 0.12 - Tuning.BALL_RADIUS, 0)
+	var land := path[path.size() - 1]
+	_ring.global_position = land + Vector3(0, 0.12 - Tuning.BALL_RADIUS, 0)
+	_carry.text = "%d m" % roundi(Vector2(land.x - path[0].x, land.z - path[0].z).length())
 
 
 func hide_path() -> void:

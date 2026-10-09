@@ -70,10 +70,19 @@ const POSES := [
 const ZONE_DAMP := {"tee": 1.8, "fairway": 1.8, "green": 0.9, "rough": 3.0, "sand": 7.0, "ob": 2.0,
 	"jam": 12.0, "butter": 0.15, "spoon": 0.1}
 
-# Swing: hold to charge (the meter goes up and down), let go to swing.
-const CHARGE_RATE := 1.1
+# Swing meter: press to start it, press again to set the power, then press a
+# third time as the needle comes back through the sweet spot at the left.
+# Missing the sweet spot hooks (early) or slices (late) the shot.
+const POWER_RATE := 0.9           # meter per second on the way up
+const RETURN_RATE := 1.1          # on the way back
+const SWEET_PERFECT := 0.03
+const SWEET_GOOD := 0.08
+const OVERRUN := 0.18             # how far past the start the needle goes before it's a mishit
+const CURVE_ACCEL := 6.0          # m/s^2 sideways for a full hook/slice (times the stick's wobble)
 const WHIFF_POWER := 0.08         # below this you just hit the ball in the face
-const AIM_SPEED_DEG := 70.0
+const AIM_SPEED_SLOW := 18.0      # keys start slow for fine aiming...
+const AIM_SPEED_DEG := 80.0       # ...and speed up the longer you hold them
+const AIM_RAMP_TIME := 0.6
 const MOUSE_AIM_DEG_PER_PX := 0.12
 const DOWNSWING_TIME := 0.35
 
@@ -84,6 +93,19 @@ const BRACE_GOOD := 0.16
 const BRACE_MULT := {"perfect": 1.12, "good": 1.0, "bad": 0.78}
 const BRACE_YAW_JITTER := {"perfect": 0.0, "good": 3.0, "bad": 14.0}   # degrees
 const BRACE_SPIN := {"perfect": 2.0, "good": 6.0, "bad": 25.0}         # rad/s
+
+# Spin: the direction the ball holds when it braces. Left/right curves the
+# flight, forward is topspin (runs on after landing), back is backspin (checks).
+const SPIN_POWER := {"perfect": 1.0, "good": 0.7, "bad": 0.35}
+const SPIN_CURVE := 5.0           # m/s^2 sideways at full spin
+const TOPSPIN_KEEP := 1.4         # flat speed kept on the first bounce
+const BACKSPIN_KEEP := -0.35      # negative rolls it back towards where it came from
+
+# Pinging: the ball marks a spot for everyone, since only the ball sees the flag.
+const PING_TIME := 5.0
+const PING_COOLDOWN := 1.0
+const PING_NEAR := 10.0           # how far ahead the ball's camera looks, pitched down...
+const PING_FAR := 160.0           # ...and pitched all the way up
 
 # Flight and landing.
 const AIR_STAMINA := 2.4          # seconds of steering per shot

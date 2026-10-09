@@ -6,23 +6,23 @@ extends RefCounted
 ## players 3 and 4 the other gamepads.
 
 const ACTIONS := ["move_left", "move_right", "move_up", "move_down", "look_left", "look_right", "look_up", "look_down",
-	"primary", "shove", "sprint", "crawl", "prev", "next", "ability_1", "ability_2", "ability_3", "release_mouse"]
+	"primary", "shove", "sprint", "crawl", "prev", "next", "ability_1", "ability_2", "ability_3", "ping", "release_mouse"]
 
 const P1_KEYS := {
 	"move_left": [KEY_A], "move_right": [KEY_D], "move_up": [KEY_W], "move_down": [KEY_S],
 	"primary": [KEY_SPACE], "shove": [KEY_F], "sprint": [KEY_SHIFT], "crawl": [KEY_CTRL],
 	"prev": [KEY_Q], "next": [KEY_E], "ability_1": [KEY_1], "ability_2": [KEY_2], "ability_3": [KEY_3],
-	"release_mouse": [KEY_ESCAPE],
+	"ping": [KEY_R], "release_mouse": [KEY_ESCAPE],
 }
 const P2_KEYS := {
 	"move_left": [KEY_LEFT], "move_right": [KEY_RIGHT], "move_up": [KEY_UP], "move_down": [KEY_DOWN],
 	"primary": [KEY_ENTER, KEY_KP_ENTER], "shove": [KEY_SHIFT], "sprint": [KEY_SLASH], "crawl": [KEY_CTRL],
 	"prev": [KEY_COMMA], "next": [KEY_PERIOD], "ability_1": [KEY_8], "ability_2": [KEY_9], "ability_3": [KEY_0],
-	"release_mouse": [KEY_BACKSPACE],
+	"ping": [KEY_APOSTROPHE], "release_mouse": [KEY_BACKSPACE],
 }
 const PAD_BUTTONS := {
 	"primary": JOY_BUTTON_A, "shove": JOY_BUTTON_X, "crawl": JOY_BUTTON_B, "sprint": JOY_BUTTON_LEFT_STICK,
-	"prev": JOY_BUTTON_LEFT_SHOULDER, "next": JOY_BUTTON_RIGHT_SHOULDER, "release_mouse": JOY_BUTTON_START,
+	"prev": JOY_BUTTON_LEFT_SHOULDER, "next": JOY_BUTTON_RIGHT_SHOULDER, "release_mouse": JOY_BUTTON_START, "ping": JOY_BUTTON_Y,
 	"ability_1": JOY_BUTTON_DPAD_LEFT, "ability_2": JOY_BUTTON_DPAD_UP, "ability_3": JOY_BUTTON_DPAD_RIGHT,
 }
 const PAD_AXES := {
@@ -54,6 +54,7 @@ static func install(players: int) -> void:
 	# player 1 also gets the mouse buttons
 	_mouse(prefix(0) + "primary", MOUSE_BUTTON_LEFT)
 	_mouse(prefix(0) + "shove", MOUSE_BUTTON_RIGHT)
+	_mouse(prefix(0) + "ping", MOUSE_BUTTON_MIDDLE)
 
 
 static func _key(action: String, keycode: Key, side: KeyLocation) -> void:
