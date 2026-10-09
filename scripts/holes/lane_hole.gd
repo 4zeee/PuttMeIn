@@ -13,6 +13,12 @@ extends Hole
 @export var trampolines: Array[Vector4] = []
 @export var trampoline_kick := 15.0
 
+const CLEAR_CELL := 1.0
+var _clear := PackedByteArray()
+var _clear_origin := Vector2.ZERO
+var _clear_w := 0
+var _clear_h := 0
+
 
 func _ground_hit(p: Vector3) -> Dictionary:
 	if not is_inside_tree():
@@ -59,16 +65,43 @@ func bounce(p: Vector3, v: Vector3) -> Vector3:
 
 
 ## The scatter and the grass run before the lanes have collision, so go by
-## the paths.
+## the paths. They ask this for tens of thousands of points, so the lanes are
+## stamped onto a grid once and each point is one lookup.
 func keep_clear(p: Vector3) -> bool:
-	for path in find_children("*", "Path3D", true, false):
-		var c: Curve3D = (path as Path3D).curve
-		var near := (path as Path3D).global_transform * c.get_closest_point((path as Path3D).global_transform.affine_inverse() * Vector3(p.x, 1.0, p.z))
-		if Vector2(p.x - near.x, p.z - near.z).length() < lane_clear:
-			return true
+	if _clear.is_empty():
+		_build_clear()
+	var cx := int(floor((p.x - _clear_origin.x) / CLEAR_CELL))
+	var cz := int(floor((p.z - _clear_origin.y) / CLEAR_CELL))
+	if cx >= 0 and cz >= 0 and cx < _clear_w and cz < _clear_h and _clear[cz * _clear_w + cx] == 1:
+		return true
 	for r in clear_areas:
 		if r.has_point(Vector2(p.x, p.z)):
 			return true
 	if Vector2(p.x - green.x, p.z - green.y).length() < green.z + 3.0:
 		return true
 	return tee_box.grow(8.0).has_point(Vector2(p.x, p.z))
+
+
+func _build_clear() -> void:
+	var area := bounds.grow(60.0)
+	_clear_origin = area.position
+	_clear_w = int(ceil(area.size.x / CLEAR_CELL))
+	_clear_h = int(ceil(area.size.y / CLEAR_CELL))
+	_clear.resize(_clear_w * _clear_h)
+	_clear.fill(0)
+	var reach := int(ceil(lane_clear / CLEAR_CELL))
+	for node in find_children("*", "Path3D", true, false):
+		var path := node as Path3D
+		var pts := path.curve.get_baked_points()
+		for i in range(0, pts.size(), 2):
+			var q := path.transform * pts[i]
+			var cx := int(floor((q.x - _clear_origin.x) / CLEAR_CELL))
+			var cz := int(floor((q.z - _clear_origin.y) / CLEAR_CELL))
+			for dz in range(-reach, reach + 1):
+				for dx in range(-reach, reach + 1):
+					if dx * dx + dz * dz > reach * reach:
+						continue
+					var x := cx + dx
+					var z := cz + dz
+					if x >= 0 and z >= 0 and x < _clear_w and z < _clear_h:
+						_clear[z * _clear_w + x] = 1
