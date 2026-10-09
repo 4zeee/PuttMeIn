@@ -11,6 +11,10 @@ var _floor := 0.0
 
 
 func _ready() -> void:
+	# an inflatable has a valve, not hair
+	var tuft := get_node_or_null("Body/Wobble/Body/Tuft") as Node3D
+	if tuft != null:
+		tuft.visible = false
 	_rest = rotation
 	_floor = position.y
 	_t = randf() * period

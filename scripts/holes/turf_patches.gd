@@ -22,12 +22,13 @@ func _ready() -> void:
 	var at := 0.0
 	var k := 0
 	while at < length - 0.5:
-		var long := rng.randf_range(1.5, 3.0)
+		var long := rng.randf_range(1.0, 4.0)
 		var rug := rug_at >= 0.0 and at <= rug_at and at + long > rug_at
 		if rug:
 			long = 2.0
 		var colour: Color = Color("b23a48") if rug else greens[k % greens.size()]
-		_lay(at, minf(at + long, length), width - 0.04, colour, 0.0)
+		# every third offcut went down a bit skew
+		_lay(at, minf(at + long, length), width - 0.04, colour, 0.0, deg_to_rad(8.0) if k % 3 == 2 and not rug else 0.0)
 		if rug:
 			_lay(at + 0.12, minf(at + long, length) - 0.12, width - 0.5, Color("f2c27b"), 0.004)
 			_lay(at + 0.3, minf(at + long, length) - 0.3, width - 0.9, Color("b23a48"), 0.008)
@@ -41,7 +42,7 @@ func _ready() -> void:
 
 
 ## A flat strip from a to b along the lane, tilted to follow any slope.
-func _lay(a: float, b: float, w: float, colour: Color, extra: float) -> void:
+func _lay(a: float, b: float, w: float, colour: Color, extra: float, skew := 0.0) -> void:
 	var p0 := curve.sample_baked(a)
 	var p1 := curve.sample_baked(b)
 	var along := p1 - p0
@@ -53,7 +54,7 @@ func _lay(a: float, b: float, w: float, colour: Color, extra: float) -> void:
 	mi.mesh = box
 	mi.material_override = _mat(colour)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.transform = Transform3D(Basis.looking_at(along.normalized(), Vector3.UP), (p0 + p1) * 0.5 + Vector3.UP * (lift + extra))
+	mi.transform = Transform3D(Basis.looking_at(along.normalized(), Vector3.UP).rotated(Vector3.UP, skew), (p0 + p1) * 0.5 + Vector3.UP * (lift + extra))
 	add_child(mi)
 
 

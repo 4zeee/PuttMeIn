@@ -34,6 +34,7 @@ var _has_pos := false
 @onready var _eyes: Array[Node3D] = [$Wobble/Body/Face/EyeL, $Wobble/Body/Face/EyeR]
 @onready var _smile: Node3D = $Wobble/Body/Face/Smile
 @onready var _open: Node3D = $Wobble/Body/Face/Open
+@onready var _grin: Node3D = $Wobble/Body/Face/Grin
 
 
 func _ready() -> void:
@@ -52,6 +53,10 @@ func set_color(c: Color) -> void:
 	var nose := m.duplicate() as ShaderMaterial
 	nose.set_shader_parameter("base_color", c.darkened(0.2))
 	$Wobble/Body/Face/Nose.material_override = nose
+	var hair := m.duplicate() as ShaderMaterial
+	hair.set_shader_parameter("base_color", c.darkened(0.25))
+	for h in $Wobble/Body/Tuft.get_children():
+		h.material_override = hair
 
 
 func _hands_nodes() -> Array:
@@ -66,6 +71,7 @@ func set_style(i: int) -> void:
 	face.get_node("BrowL").visible = _style == 2
 	face.get_node("BrowR").visible = _style == 2
 	face.get_node("Shades").visible = _style == 5
+	_smile.rotation.z = PI / 2.0 + (0.17 if _style == 1 else 0.0)
 	for e in _eyes:
 		e.visible = _style != 5
 	# never a matching pair; derpy is the worst of it
@@ -184,7 +190,7 @@ func _animate() -> void:
 	_hands[1].position = hand_r
 	for k in 2:
 		var side := -0.2 if k == 0 else 0.2
-		_feet[k].position = Vector3(side, 0.07 + foot_lift[k], -0.16 + foot_step[k])
+		_feet[k].position = Vector3(side, 0.04 + foot_lift[k], -0.22 + foot_step[k])
 
 
 ## Curled up inside the ball. Positions are in the bean's own units; the ball
@@ -231,7 +237,9 @@ func _face(delta: float) -> void:
 		pupil.visible = open > 0.3
 	# mouth: a little smile, or wide open
 	var shouting := screaming or mode == "hit" or mode == "cheer" or _style == 3
-	_smile.visible = not shouting
+	# sleepy keeps a flat line, everyone else grins with their tongue out
+	_smile.visible = not shouting and _style == 1
+	_grin.visible = not shouting and _style != 1
 	_open.visible = shouting
 	var o := 1.6 if screaming else 1.0
 	_open.scale = Vector3(o, 1.2 * o, 0.5)
