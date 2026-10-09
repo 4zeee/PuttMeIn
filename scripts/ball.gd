@@ -47,7 +47,9 @@ var _snaps: Array = []           # [arrival time, position, rotation], oldest fi
 var _clock := 0.0
 var _tick_prev := Vector3.ZERO   # the last two physics positions, to draw it in between
 var _tick_now := Vector3.ZERO
-var _look_basis := Basis.IDENTITY  # how the bean is drawn, eased towards the sphere or upright
+var _look_basis := Basis.IDENTITY  # how the bean is drawn, eased towards the roll or upright
+var _rolled := Basis.IDENTITY      # the roll, from how far it has gone
+var _last_drawn := Vector3.ZERO
 var _target := {}              # the current pose: model transform and bone rotations
 var _model: Bean
 var _hat := 0
@@ -68,7 +70,7 @@ func _ready() -> void:
 func set_look(character: int, hat: int, color: Color = Color(0.92, 0.35, 0.48)) -> void:
 	if _model == null:
 		_model = BeanScene.instantiate()
-		_model.eye_boost = 1.8
+		_model.eye_boost = 1.15
 		_body.add_child(_model)
 	_model.set_color(color)
 	_model.set_style(character)
@@ -197,8 +199,10 @@ func set_glow(on: bool) -> void:
 
 func set_pose(i: int) -> void:
 	pose = i
+	# no grip: the ball slides with exact drag, so a shot goes where the
+	# preview says. The rolling you see is drawn in _process.
 	var pm := PhysicsMaterial.new()
-	pm.friction = 1.0
+	pm.friction = 0.0
 	pm.bounce = float(Tuning.POSES[i]["bounce"])
 	physics_material_override = pm
 	_target = _pose_layout(i)
@@ -227,20 +231,58 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		_has_pending = false
 		return
 	var v := state.linear_velocity
-	# the engine mostly just stops a ball that hits a wall, so bounce it off
-	# using the speed it had coming in
+	var floor_n := Vector3.ZERO
+	var walled := false
 	for i in state.get_contact_count():
 		var n := state.get_contact_local_normal(i)
-		var into := _last_velocity.dot(n)
-		if absf(n.y) < Tuning.WALL_NORMAL_Y and into < -0.5:
-			v = _last_velocity - n * into * (1.0 + Tuning.WALL_BOUNCE)
-			state.linear_velocity = v
-			break
+		if absf(n.y) < Tuning.WALL_NORMAL_Y:
+			# the engine mostly just stops a ball that hits a wall, so bounce
+			# it off using the speed it had coming in. Where two of the wall's
+			# triangles meet it can report a sideways normal, so ask the wall
+			# itself which way it faces.
+			n = _wall_normal(state, i, n)
+			var into := _last_velocity.dot(n)
+			if into < -0.5 and not walled:
+				v = _last_velocity - n * into * (1.0 + Tuning.WALL_BOUNCE)
+				walled = true
+		else:
+			floor_n += n
+	if not walled and floor_n != Vector3.ZERO and _last_velocity.y > -2.0:
+		var n := floor_n.normalized()
+		# rolling, not landing: stay on the ground instead of hopping over the
+		# seams in the floor
+		var up := v.dot(n)
+		if up > 0.0 and up < 1.5:
+			v -= n * up
+		# and keep the speed the drag says it should have. Where the floor's
+		# triangles meet the engine bleeds a bit off, so putts came up short of
+		# the line.
+		var g := state.total_gravity
+		var should := (_last_velocity - n * _last_velocity.dot(n) + (g - n * g.dot(n)) * state.step) * (1.0 - linear_damp * state.step)
+		var along := v - n * v.dot(n)
+		if along.length() > 0.05 and along.length() < should.length() and along.length() > should.length() * 0.7:
+			v += along.normalized() * (should.length() - along.length())
+	state.linear_velocity = v
 	var dv := (v - _last_velocity).length()
 	_last_velocity = v
 	if dv > Tuning.HARD_HIT_DV and _hard_cooldown <= 0.0:
 		_hard_cooldown = 0.5
 		hard_hit.emit.call_deferred(dv)
+
+
+func _wall_normal(state: PhysicsDirectBodyState3D, i: int, fallback: Vector3) -> Vector3:
+	var at := state.get_contact_local_position(i) + state.transform.origin
+	var centre := state.transform.origin
+	var dir := at - centre
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		return fallback
+	dir = dir.normalized()
+	var q := PhysicsRayQueryParameters3D.create(centre, centre + dir * (Tuning.BALL_RADIUS + 0.3), collision_mask, [get_rid()])
+	var hit := state.get_space_state().intersect_ray(q)
+	if hit.is_empty() or absf(hit.normal.y) >= Tuning.WALL_NORMAL_Y:
+		return fallback
+	return hit.normal
 
 
 func _physics_process(delta: float) -> void:
@@ -346,9 +388,16 @@ func _process(delta: float) -> void:
 		_sink = minf(1.0, _sink + delta * 1.6)
 	# tumbles with the sphere while it rolls, then settles upright facing the
 	# shot. Eased both ways so it never snaps.
-	var want := global_transform.basis.orthonormalized()
+	var vis := visual_position()
+	var step := vis - _last_drawn
+	_last_drawn = vis
+	step.y = 0.0
+	if not at_rest and step.length() > 0.0005 and step.length() < 3.0:
+		_rolled = Basis(Vector3.UP.cross(step.normalized()), step.length() / Tuning.BALL_RADIUS) * _rolled
+	var want := _rolled.orthonormalized()
 	if at_rest and not grabbing:
 		want = Basis(Vector3.UP, face_yaw)
+		_rolled = _look_basis
 	_look_basis = _look_basis.slerp(want, 1.0 - exp(-14.0 * delta)).orthonormalized()
 	var b := global_transform.basis.orthonormalized().inverse() * _look_basis
 	var s := Vector3(1.0 + squash * 0.4, 1.0 - squash * 0.5, 1.0 + squash * 0.4) * (1.0 - _sink * 0.8)

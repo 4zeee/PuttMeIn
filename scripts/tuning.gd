@@ -26,6 +26,7 @@ const LOFT_STEP := 0.1            # one notch of the scroll wheel
 # Walls give a proper mini golf rebound. Anything steeper than this counts as a wall.
 const WALL_BOUNCE := 0.75
 const WALL_NORMAL_Y := 0.5
+const PREVIEW_AFTER_WALL := 4.0   # metres of path shown past the first wall
 const CUE_PUTT_MULT := 0.8        # the cue is already flat so it keeps more
 
 # Ball abilities, bought in the shop. ABILITY_USES uses of each per round as the ball.
@@ -77,14 +78,15 @@ const ZONE_DAMP := {"tee": 0.6, "fairway": 0.6, "green": 0.45, "rough": 3.0, "sa
 
 # Swing: hold to draw the club back (the power goes up and stops at full),
 # let go to swing. The shot goes where the dotted line says.
-const POWER_RATE := 0.8           # meter per second
+const POWER_RATE := 0.8           # meter per second, pulling back with keys or a stick
+const PULL_PER_PX := 0.0035       # pulling back with the mouse
 const CURVE_ACCEL := 6.0          # m/s^2 sideways when a shove or a rushed swing hooks it
 const WHIFF_POWER := 0.08         # below this you just hit the ball in the face
 const AIM_SPEED_SLOW := 18.0      # keys start slow for fine aiming...
 const AIM_SPEED_DEG := 80.0       # ...and speed up the longer you hold them
 const AIM_RAMP_TIME := 0.6
 const MOUSE_AIM_DEG_PER_PX := 0.12
-const DOWNSWING_TIME := 0.35
+const DOWNSWING_TIME := 0.22
 
 # Brace: the ball presses right when the club hits. Timed on the ball
 # player's own machine so lag doesn't matter. Not bracing is just a normal
@@ -92,7 +94,7 @@ const DOWNSWING_TIME := 0.35
 const BRACE_PERFECT := 0.07
 const BRACE_GOOD := 0.16
 const BRACE_MULT := {"perfect": 1.12, "good": 1.0, "bad": 0.78}
-const BRACE_YAW_JITTER := {"perfect": 0.0, "good": 1.0, "bad": 14.0}   # degrees
+const BRACE_YAW_JITTER := {"perfect": 0.0, "good": 0.0, "bad": 14.0}   # degrees
 const BRACE_SPIN := {"perfect": 0.0, "good": 0.0, "bad": 25.0}         # rad/s, random axis
 
 # Spin: the direction the ball holds when it braces. Left/right curves the

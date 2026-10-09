@@ -1,8 +1,11 @@
 extends Node3D
 ## Dresses a wall in dad's scrap planks: odd lengths and heights, a bit
 ## crooked, mismatched paint, tape over some of the joins, and every so often
-## something that isn't a plank at all. It's only for looks, the real wall is
-## underneath. Seeded, so everyone sees the same fence.
+## something that isn't a plank at all. Seeded, so everyone sees the same fence.
+##
+## It's also what the ball actually bounces off: a row of plain boxes along
+## the same line. Boxes give clean bounces; the curved wall mesh had creases
+## where it met the floor that flung the ball about.
 
 const TOON := preload("res://shaders/toon.gdshader")
 
@@ -16,6 +19,8 @@ const TOON := preload("res://shaders/toon.gdshader")
 @export var seed_value := 1
 @export var junk_every := 7               # every so many, something else instead
 @export var paints: Array[Color] = [Color("e8913a"), Color("c8693a"), Color("f2b04b"), Color("9c6b3f")]
+@export var solid := true
+@export var solid_thickness := 0.7
 
 var _rng := RandomNumberGenerator.new()
 var _mats := {}
@@ -54,6 +59,28 @@ func _ready() -> void:
 	for i in paints.size():
 		_batch(planks[i], paints[i])
 	_batch(tape, Color("c9cdd2"))
+	if solid:
+		_colliders()
+
+
+func _colliders() -> void:
+	var body := StaticBody3D.new()
+	body.name = "Collision"
+	add_child(body)
+	var length := curve.get_baked_length()
+	for off in offsets:
+		var at := 0.0
+		while at < length - 0.05:
+			var long := minf(0.6, length - at)
+			var frame := _frame(at + long * 0.5, off)
+			if not _skipped(frame.origin):
+				var shape := BoxShape3D.new()
+				shape.size = Vector3(solid_thickness, height - base, long + 0.04)
+				var cs := CollisionShape3D.new()
+				cs.shape = shape
+				cs.transform = Transform3D(frame.basis, frame.origin + Vector3.UP * (base + (height - base) * 0.5))
+				body.add_child(cs)
+			at += long
 
 
 ## Position and facing (-z along the wall) at a distance along the curve.

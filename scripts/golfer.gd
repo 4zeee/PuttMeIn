@@ -31,6 +31,7 @@ var _shove_anim := 0.0
 var _react := ""               # a one-off (cheering, getting hit)
 var _react_left := 0.0
 var _swing_deg := ADDRESS_DEG
+var lefty := false
 var _target_pos := Vector3.ZERO
 var _target_yaw := 0.0
 var _has_state := false
@@ -117,7 +118,7 @@ func _process(delta: float) -> void:
 	if not is_local and _has_state:
 		global_position = global_position.lerp(_target_pos, 1.0 - exp(-15.0 * delta))
 		rotation.y = lerp_angle(rotation.y, _target_yaw, 1.0 - exp(-15.0 * delta))
-	var deg := _swing_deg
+	var deg := visual_swing()
 	if _shove_anim > 0.0:
 		deg = lerpf(TOP_DEG, FINISH_DEG, 1.0 - _shove_anim / 0.35)
 	_swing.rotation.z = deg_to_rad(deg)
@@ -159,6 +160,12 @@ func swing_deg() -> float:
 	return _swing_deg
 
 
+## The angle as drawn: mirrored for a left-handed stance. This is what other
+## screens get, so they don't need to know which way round it is.
+func visual_swing() -> float:
+	return -_swing_deg if lefty else _swing_deg
+
+
 func is_shoving() -> bool:
 	return _shove_anim > 0.0
 
@@ -184,16 +191,20 @@ func react(what: String, seconds: float) -> void:
 
 ## Stand side-on to the ball with the left shoulder towards the target, like
 ## a right-handed golfer.
-static func stance_spot(ball_pos: Vector3, yaw: float) -> Vector3:
+static func stance_spot(ball_pos: Vector3, yaw: float, left_handed := false) -> Vector3:
 	var right := Vector3(cos(yaw), 0, -sin(yaw))
-	return ball_pos - right * STANCE
+	return ball_pos + right * STANCE * (1.0 if left_handed else -1.0)
 
 
-func take_stance(ball_pos: Vector3, yaw: float, ground_y: float) -> void:
+## Stands side-on to the ball. Left-handed when there's a wall in the way of
+## the usual side: the other side of the ball, facing the other way, with
+## the swing mirrored.
+func take_stance(ball_pos: Vector3, yaw: float, ground_y: float, left_handed := false) -> void:
 	locked = true
-	var spot := stance_spot(ball_pos, yaw)
+	lefty = left_handed
+	var spot := stance_spot(ball_pos, yaw, left_handed)
 	global_position = Vector3(spot.x, ground_y, spot.z)
-	rotation = Vector3(0, yaw - PI / 2.0, 0)
+	rotation = Vector3(0, yaw - PI / 2.0 + (PI if left_handed else 0.0), 0)
 	velocity = Vector3.ZERO
 	_target_pos = global_position
 	_target_yaw = rotation.y

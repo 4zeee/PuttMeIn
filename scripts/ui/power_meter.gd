@@ -32,8 +32,8 @@ func _draw() -> void:
 		var lx := w * clampf(last_power, 0.0, 1.0)
 		draw_line(Vector2(lx, bar.position.y - 6), Vector2(lx, bar.end.y + 6), Color(1, 1, 1, 0.8), 3.0)
 	var font := get_theme_default_font()
-	var label := "HOLD TO SWING"
+	var label := "HOLD AND PULL BACK"
 	if stage == 1:
-		label = "POWER  %d%%   let go to swing" % roundi(power * 100.0)
+		label = ("POWER  %d%%   let go to swing" % roundi(power * 100.0)) if power >= Tuning.WHIFF_POWER else "PULL BACK FOR POWER"
 	draw_string_outline(font, Vector2(0, 18), label, HORIZONTAL_ALIGNMENT_CENTER, w, 20, 6, Color.BLACK)
 	draw_string(font, Vector2(0, 18), label, HORIZONTAL_ALIGNMENT_CENTER, w, 20, Color.WHITE)

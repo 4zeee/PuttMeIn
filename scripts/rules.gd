@@ -161,3 +161,82 @@ static func can_shove(attacker_pos: Vector3, victim_pos: Vector3, since_last: fl
 static func ring_spot(center: Vector3, index: int, count: int, radius: float) -> Vector3:
 	var a := TAU * float(index) / float(maxi(count, 1)) + 0.4
 	return center + Vector3(cos(a), 0.0, sin(a)) * radius
+
+
+## Runs the shot through the actual course: rolls along the ground, banks off
+## walls the way the ball does, and for a lofted shot stops where it lands.
+static func simulate_shot(space: PhysicsDirectSpaceState3D, start: Vector3, v0: Vector3, ground_damp: float, air_damp: float,
+		lofted: bool, wind: Vector3, gravity_scale: float, mask: int, exclude: Array[RID], fall_y: float) -> PackedVector3Array:
+	var shape := SphereShape3D.new()
+	shape.radius = Tuning.BALL_RADIUS * 0.96
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = mask
+	q.exclude = exclude
+	var gravity := Vector3.DOWN * 9.8 * gravity_scale
+	var dt := 1.0 / 30.0
+	var p := start
+	var v := v0
+	var grounded := not lofted
+	var pts := PackedVector3Array([p])
+	# after the first wall it only goes a little further: past one bounce
+	# the guess isn't worth showing
+	var after_wall := -1.0
+	for step in 300:
+		v += (gravity + (Vector3.ZERO if grounded else wind)) * dt
+		v *= exp(-(ground_damp if grounded else air_damp) * dt)
+		grounded = false
+		var left := dt
+		for bounce in 3:
+			var motion := v * left
+			q.transform = Transform3D(Basis.IDENTITY, p)
+			q.motion = motion
+			var frac := space.cast_motion(q)
+			if frac[1] >= 1.0:
+				p += motion
+				break
+			p += motion * frac[0]
+			left *= 1.0 - frac[0]
+			q.transform = Transform3D(Basis.IDENTITY, p + motion * (frac[1] - frac[0]))
+			q.motion = Vector3.ZERO
+			var hit := space.get_rest_info(q)
+			var n: Vector3 = hit.normal if not hit.is_empty() else -motion.normalized()
+			# stand a hair off the surface: a sweep that starts touching
+			# something goes straight through it
+			p += n * 0.02
+			var into := v.dot(n)
+			if n.y >= Tuning.WALL_NORMAL_Y:
+				if lofted and into < -1.0:
+					pts.append(p)
+					return pts
+				grounded = true
+				if into < 0.0:
+					v -= n * into
+			elif into < 0.0:
+				v -= n * into * (1.0 + Tuning.WALL_BOUNCE)
+				if after_wall < 0.0:
+					after_wall = 0.0
+		# keep it on top of the floor; slow sweeps that start touching can slip in
+		var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.6, p + Vector3.DOWN * (shape.radius + 0.08), mask, exclude)
+		var floor_hit := space.intersect_ray(ray)
+		if not floor_hit.is_empty() and floor_hit.normal.y >= Tuning.WALL_NORMAL_Y and p.y < floor_hit.position.y + shape.radius + 0.02:
+			if lofted and v.y < -1.0:
+				pts.append(p)
+				return pts
+			p.y = floor_hit.position.y + shape.radius + 0.02
+			grounded = true
+			var down := v.dot(floor_hit.normal)
+			if down < 0.0:
+				v -= floor_hit.normal * down
+		if step % 2 == 0:
+			pts.append(p)
+		if after_wall >= 0.0:
+			after_wall += v.length() * dt
+			if after_wall > Tuning.PREVIEW_AFTER_WALL:
+				break
+		if grounded and v.length() < Tuning.REST_SPEED:
+			break
+		if p.y < fall_y:
+			break
+	pts.append(p)
+	return pts

@@ -34,29 +34,29 @@ const MATCH_OVER_PAUSE := 10.0
 
 const HINTS := {
 	"keyboard": {
-		"striker": "Mouse / A-D aim   SCROLL angle   Q/E stick   hold LEFT CLICK or SPACE, let go to swing",
+		"striker": "Mouse / A-D aim   SCROLL angle   Q/E stick   hold CLICK and pull the mouse back (or hold SPACE + S), let go to swing",
 		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
 		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE in the air to grab   WASD steer   R ping   CTRL+WASD crawl   1/2/3 abilities",
 	},
 	"arrows": {
-		"striker": "LEFT/RIGHT aim   UP/DOWN loft   , and . stick   hold ENTER, let go to swing",
+		"striker": "LEFT/RIGHT aim   UP/DOWN loft   , and . stick   hold ENTER + DOWN to pull back, let go to swing",
 		"golfer": "ARROWS walk   / sprint   right SHIFT shove the striker",
 		"ball": ", and . pose   hold ARROWS as you're hit for spin   ENTER in the air to grab   ARROWS steer   ' ping   8/9/0 abilities",
 	},
 	"pad": {
-		"striker": "Left stick aim   D-pad up/down angle   LB/RB stick   hold A, let go to swing",
+		"striker": "Left stick aim   D-pad angle   LB/RB stick   hold A and pull the stick back, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
 		"ball": "LB/RB pose   hold the stick as you're hit for spin   A in the air to grab   stick steer   Y ping   d-pad abilities",
 	},
 	"playstation": {
-		"striker": "Left stick aim   D-pad up/down angle   L1/R1 stick   hold CROSS, let go to swing",
+		"striker": "Left stick aim   D-pad angle   L1/R1 stick   hold CROSS and pull the stick back, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   SQUARE shove the striker",
 		"ball": "L1/R1 pose   hold the stick as you're hit for spin   CROSS in the air to grab   stick steer   TRIANGLE ping   d-pad abilities",
 	},
 }
 const TIPS := {
 	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nHold a direction as the club hits you to curve the shot, or put top or backspin on it. WASD steers in the air, hold SPACE to grab things, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
-	"striker": "YOUR SHOT.\nAim with the mouse, scroll to lift the shot or keep it on the ground; Q/E picks a stick. Hold click to draw the club back, let go to swing. The gold dots show where it'll land.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
+	"striker": "YOUR SHOT.\nAim with the mouse, scroll to lift the shot or keep it on the ground; Q/E picks a stick. Hold click and pull the mouse back to set the power, let go to swing (let go with no power to cancel). The gold dots show where it'll land.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
 	"golfer": "WAITING YOUR TURN.\nWalk up behind whoever's swinging and press F to shove them mid-swing.\nPoints are money: spend them in the shop between holes.",
 }
 
@@ -147,6 +147,8 @@ var _local_aim := 0.0
 var _local_stick := 0
 var _local_loft := 1.0
 var _cam_probe: PhysicsShapeQueryParameters3D
+var _stance_probe: PhysicsShapeQueryParameters3D
+var _striker_lefty := false
 var _loft_shown_until := -1.0   # the path shows for a moment after changing the angle
 var _last_power := -1.0
 var _stagger_local_until := 0.0
@@ -955,7 +957,8 @@ func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary
 		if who == me:
 			_local_stick = Rules.usable_stick(inventory.get(me, {}).get("sticks", []), _local_stick)
 			_local_aim = yaw
-			mine.take_stance(ball_pos, yaw, course.ground_y(ball_pos))
+			_striker_lefty = _needs_lefty(ball_pos, yaw)
+			mine.take_stance(ball_pos, yaw, course.ground_y(ball_pos), _striker_lefty)
 			_cam_yaw = yaw
 	_say("YOUR SHOT!" if who == me else "%s's shot" % _name(who))
 	if me != ball_peer:
@@ -1213,7 +1216,7 @@ func _local_tick(delta: float) -> void:
 		_send_timer -= delta
 		if _send_timer <= 0.0:
 			_send_timer = 1.0 / 20.0
-			_avatar_state.rpc(mine.global_position, mine.rotation.y, mine.swing_deg(), mine.is_shoving())
+			_avatar_state.rpc(mine.global_position, mine.rotation.y, mine.visual_swing(), mine.is_shoving())
 
 
 func _tick_as_ball(move: Vector2, look: Vector2) -> void:
@@ -1268,17 +1271,24 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 		if not is_zero_approx(lift):
 			_local_loft = clampf(_local_loft + lift, 0.0, 1.0)
 			_loft_shown_until = _t + 1.2
-	# hold to draw the club back, let go to swing
+	# hold, pull back to set the power (mouse, stick or S/down), let go to
+	# swing. Let go with no power and nothing happens.
 	if local_input and _t >= _stagger_local_until:
 		if _meter_stage == 0 and _primary_just():
 			_meter_stage = 1
 			_local_power = 0.0
 		elif _meter_stage == 1 and not _primary_held():
-			local_swing(_local_aim, _local_power)
+			if _local_power >= Tuning.WHIFF_POWER:
+				local_swing(_local_aim, _local_power)
+			else:
+				_meter_stage = 0
+				_local_power = 0.0
 	if _meter_stage == 1:
-		_local_power = minf(1.0, _local_power + Tuning.POWER_RATE * delta)
-	var spot := Golfer.stance_spot(ball.global_position, _local_aim)
-	mine.take_stance(ball.global_position, _local_aim, course.ground_y(spot))
+		var pull := look.y * Tuning.PULL_PER_PX + move.y * Tuning.POWER_RATE * delta
+		_local_power = clampf(_local_power + pull, 0.0, 1.0)
+	_striker_lefty = _needs_lefty(ball.global_position, _local_aim)
+	var spot := Golfer.stance_spot(ball.global_position, _local_aim, _striker_lefty)
+	mine.take_stance(ball.global_position, _local_aim, course.ground_y(spot), _striker_lefty)
 	mine.set_swing(lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, _local_power) if _meter_stage > 0 else Golfer.ADDRESS_DEG)
 	_striker_update.rpc_id(1, _local_aim, _local_power, _meter_stage > 0, _local_stick, _local_loft)
 
@@ -1439,61 +1449,10 @@ func _update_preview() -> void:
 	preview.show_path(_simulate_shot(bp, v, damp, float(pose["air_damp"]), v.y >= 0.5), 1.0 if charging else 0.0)
 
 
-## Runs the shot through the actual course: rolls along the ground, banks off
-## walls the way the ball does, and for a lofted shot stops where it lands.
 func _simulate_shot(start: Vector3, v0: Vector3, ground_damp: float, air_damp: float, lofted: bool) -> PackedVector3Array:
-	var space := ball.get_world_3d().direct_space_state
-	var shape := SphereShape3D.new()
-	shape.radius = Tuning.BALL_RADIUS * 0.96
-	var q := PhysicsShapeQueryParameters3D.new()
-	q.shape = shape
-	q.collision_mask = ball.collision_mask
-	q.exclude = [ball.get_rid()]
-	var gravity := Vector3.DOWN * 9.8 * ball.gravity_scale
-	var dt := 1.0 / 30.0
-	var p := start
-	var v := v0
-	var grounded := not lofted
-	var pts := PackedVector3Array([p])
-	for step in 300:
-		v += (gravity + (Vector3.ZERO if grounded else wind)) * dt
-		v *= exp(-(ground_damp if grounded else air_damp) * dt)
-		grounded = false
-		var left := dt
-		for bounce in 3:
-			var motion := v * left
-			q.transform = Transform3D(Basis.IDENTITY, p)
-			q.motion = motion
-			var frac := space.cast_motion(q)
-			if frac[1] >= 1.0:
-				p += motion
-				break
-			p += motion * frac[0]
-			left *= 1.0 - frac[0]
-			q.transform = Transform3D(Basis.IDENTITY, p + motion * (frac[1] - frac[0]))
-			q.motion = Vector3.ZERO
-			var hit := space.get_rest_info(q)
-			if hit.is_empty():
-				break
-			var n: Vector3 = hit.normal
-			var into := v.dot(n)
-			if n.y >= Tuning.WALL_NORMAL_Y:
-				if lofted and into < -1.0:
-					pts.append(p)
-					return pts
-				grounded = true
-				if into < 0.0:
-					v -= n * into
-			elif into < 0.0:
-				v -= n * into * (1.0 + Tuning.WALL_BOUNCE)
-		if step % 2 == 0:
-			pts.append(p)
-		if grounded and v.length() < Tuning.REST_SPEED:
-			break
-		if p.y < course.fall_y:
-			break
-	pts.append(p)
-	return pts
+	var skip: Array[RID] = [ball.get_rid()]
+	return Rules.simulate_shot(ball.get_world_3d().direct_space_state, start, v0, ground_damp, air_damp, lofted,
+		wind, ball.gravity_scale, ball.collision_mask, skip, course.fall_y)
 
 
 func _update_camera(delta: float) -> void:
@@ -1536,7 +1495,7 @@ func _update_camera(delta: float) -> void:
 	elif me == striker and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
 		# behind the ball and low, with the golfer side-on on the left. Low
 		# enough that the striker can't see much down the hole.
-		var right := Vector3(cos(yaw), 0, -sin(yaw))
+		var right := Vector3(cos(yaw), 0, -sin(yaw)) * (-1.0 if _striker_lefty else 1.0)
 		target = bp - fwd * 8.0 - right * 1.0 + Vector3.UP * 3.2
 		look = bp + fwd * 30.0 + Vector3.UP * 1.0
 		k = 1.0 if phase in [Phase.AIM, Phase.CHARGE] else 1.0 - exp(-4.0 * delta)
@@ -1565,6 +1524,27 @@ func _update_camera(delta: float) -> void:
 	var d := look - camera.global_position
 	if d.length() > 0.05:
 		camera.look_at(look, Vector3.UP if absf(d.normalized().y) < 0.99 else Vector3.FORWARD)
+
+## True when the usual (right-handed) spot beside the ball is inside a wall
+## and the other side is clear.
+func _needs_lefty(ball_pos: Vector3, yaw: float) -> bool:
+	return _stance_blocked(Golfer.stance_spot(ball_pos, yaw, false), ball_pos.y) \
+		and not _stance_blocked(Golfer.stance_spot(ball_pos, yaw, true), ball_pos.y)
+
+
+func _stance_blocked(spot: Vector3, ball_y: float) -> bool:
+	if _stance_probe == null:
+		_stance_probe = PhysicsShapeQueryParameters3D.new()
+		var c := CapsuleShape3D.new()
+		c.radius = 0.7
+		c.height = 2.6
+		_stance_probe.shape = c
+		_stance_probe.collision_mask = 1
+	var ground := course.ground_y(Vector3(spot.x, ball_y, spot.z))
+	_stance_probe.transform = Transform3D(Basis.IDENTITY, Vector3(spot.x, maxf(ground, ball_y - Tuning.BALL_RADIUS) + 1.65, spot.z))
+	_stance_probe.exclude = [ball.get_rid()]
+	return not ball.get_world_3d().direct_space_state.intersect_shape(_stance_probe, 1).is_empty()
+
 
 ## Pulls the camera in front of any wall or bank between it and what it's
 ## watching, so it never ends up inside the scenery.
