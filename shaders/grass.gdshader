@@ -1,9 +1,9 @@
 // Tufts of cartoon grass. Darker at the root, lighter at the tip, swaying in
 // the wind in big slow waves. Every blade uses the ground's normal so the
-// field shades as one soft carpet instead of a thousand little cards. It
-// stays out of the depth buffer so the ink lines leave it alone.
+// field shades as one soft carpet instead of a thousand little cards. It's
+// marked with zero roughness, which the ink pass reads as "no lines here".
 shader_type spatial;
-render_mode cull_disabled, depth_draw_never;
+render_mode cull_disabled;
 
 uniform vec4 root_color : source_color = vec4(0.22, 0.48, 0.2, 1.0);
 uniform vec4 tip_color : source_color = vec4(0.62, 0.86, 0.36, 1.0);
@@ -41,8 +41,7 @@ void fragment() {
 	float patchy = noise(world_pos.xz * 0.15) * 0.5 + noise(world_pos.xz * 0.7) * 0.5;
 	vec3 tip = mix(tip_color.rgb, tip_color.rgb * vec3(1.1, 1.05, 0.7), patchy);
 	ALBEDO = mix(root_color.rgb, tip, UV.y);
-	ALPHA = 1.0;
-	ROUGHNESS = 1.0;
+	ROUGHNESS = 0.0;
 	SPECULAR = 0.0;
 }
 

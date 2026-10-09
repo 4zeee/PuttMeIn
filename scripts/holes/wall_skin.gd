@@ -17,8 +17,8 @@ const TOON := preload("res://shaders/toon.gdshader")
 @export var base := -0.25                 # bottom of the planks, from the floor
 @export var skip: Array[Rect2] = []       # x/z areas to leave bare
 @export var seed_value := 1
-@export var junk_every := 7               # every so many, something else instead
-@export var paints: Array[Color] = [Color("e8913a"), Color("c8693a"), Color("f2b04b"), Color("9c6b3f")]
+@export var junk_every := 16              # every so many, something else instead
+@export var paints: Array[Color] = [Color("e8913a"), Color("df8636")]
 @export var solid := true
 @export var solid_thickness := 0.7
 
@@ -44,15 +44,15 @@ func _ready() -> void:
 				at += long
 				continue
 			n += 1
-			var b := frame.basis.rotated(Vector3.UP, deg_to_rad(_rng.randf_range(-4.0, 4.0)))
-			b = b.rotated(b.z, deg_to_rad(_rng.randf_range(-3.0, 3.0)))
-			var h := height + _rng.randf_range(-0.08, 0.08)
+			var b := frame.basis.rotated(Vector3.UP, deg_to_rad(_rng.randf_range(-1.2, 1.2)))
+			b = b.rotated(b.z, deg_to_rad(_rng.randf_range(-0.8, 0.8)))
+			var h := height + _rng.randf_range(-0.03, 0.03)
 			if junk_every > 0 and n % junk_every == 0:
 				_junk(Transform3D(b, spot), h)
 			else:
 				var size := Vector3(thickness, h - base, long - 0.05)
 				planks[_rng.randi() % paints.size()].append(Transform3D(b.scaled_local(size), spot + Vector3.UP * (base + size.y * 0.5)))
-			if _rng.randf() < 0.25:
+			if _rng.randf() < 0.08:
 				var joint := _frame(at, off)
 				tape.append(Transform3D(joint.basis.scaled_local(Vector3(thickness + 0.1, 0.03, 0.42)), joint.origin + Vector3.UP * (h + 0.01)))
 			at += long + _rng.randf_range(0.02, 0.07)
@@ -106,7 +106,7 @@ func _mat(c: Color) -> ShaderMaterial:
 		var m := ShaderMaterial.new()
 		m.shader = TOON
 		m.set_shader_parameter("base_color", c)
-		m.set_shader_parameter("grain", 0.1)
+		m.set_shader_parameter("grain", 0.03)
 		m.set_shader_parameter("grain_scale", 3.0)
 		_mats[c] = m
 	return _mats[c]

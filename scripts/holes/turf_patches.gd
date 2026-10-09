@@ -8,7 +8,7 @@ const TOON := preload("res://shaders/toon.gdshader")
 @export var curve: Curve3D
 @export var width := 6.0
 @export var lift := 0.012                 # sits just above the real floor
-@export var greens: Array[Color] = [Color("6fd27a"), Color("5fc46a"), Color("7fe08a")]
+@export var greens: Array[Color] = [Color("6ccf78"), Color("66c972")]
 @export var rug_at := -1.0                # distance along the lane, or -1 for none
 @export var seed_value := 2
 
@@ -22,20 +22,19 @@ func _ready() -> void:
 	var at := 0.0
 	var k := 0
 	while at < length - 0.5:
-		var long := rng.randf_range(1.0, 4.0)
+		var long := rng.randf_range(3.0, 5.0)
 		var rug := rug_at >= 0.0 and at <= rug_at and at + long > rug_at
 		if rug:
 			long = 2.0
 		var colour: Color = Color("b23a48") if rug else greens[k % greens.size()]
-		# every third offcut went down a bit skew
-		_lay(at, minf(at + long, length), width - 0.04, colour, 0.0, deg_to_rad(8.0) if k % 3 == 2 and not rug else 0.0)
+		_lay(at, minf(at + long, length), width - 0.04, colour, 0.0)
 		if rug:
 			_lay(at + 0.12, minf(at + long, length) - 0.12, width - 0.5, Color("f2c27b"), 0.004)
 			_lay(at + 0.3, minf(at + long, length) - 0.3, width - 0.9, Color("b23a48"), 0.008)
 		at += long
 		if at < length - 0.5:
-			_lay(at - 0.015, at + 0.015, width - 0.04, Color("3e8e4a"), 0.003)
-			if rng.randf() < 0.4:
+			_lay(at - 0.01, at + 0.01, width - 0.04, Color("5bb866"), 0.003)
+			if rng.randf() < 0.0:
 				var x := rng.randf_range(-width * 0.3, width * 0.3)
 				_tape(at, x)
 		k += 1
@@ -76,7 +75,7 @@ func _mat(c: Color) -> ShaderMaterial:
 		var m := ShaderMaterial.new()
 		m.shader = TOON
 		m.set_shader_parameter("base_color", c)
-		m.set_shader_parameter("grain", 0.08)
+		m.set_shader_parameter("grain", 0.03)
 		m.set_shader_parameter("grain_scale", 4.0)
 		_mats[c] = m
 	return _mats[c]

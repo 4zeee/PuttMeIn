@@ -5,12 +5,12 @@ render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D normal_texture : hint_normal_roughness_texture, filter_nearest, repeat_disable;
-uniform vec4 ink : source_color = vec4(0.17, 0.1, 0.2, 1.0);
-uniform float thickness = 1.5;
+uniform vec4 ink : source_color = vec4(0.2, 0.14, 0.24, 0.9);
+uniform float thickness = 1.2;
 uniform float depth_edge = 0.08;     // how big a bend in the depth counts
 uniform float normal_edge = 0.5;
-uniform float fade_start = 60.0;     // metres; far lines get noisy so they fade
-uniform float fade_end = 160.0;
+uniform float fade_start = 35.0;     // metres; far lines get noisy so they fade
+uniform float fade_end = 100.0;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -45,6 +45,10 @@ void fragment() {
 		max(1.0 - dot(n, normal_at(uv - vec2(0.0, px.y))), 1.0 - dot(n, normal_at(uv + vec2(0.0, px.y)))));
 	float normal_line = smoothstep(normal_edge, normal_edge + 0.2, turn);
 	float line = max(depth_line, normal_line) * (1.0 - smoothstep(fade_start, fade_end, d));
+	// grass marks itself with zero roughness: no lines on or around it
+	float rough = min(texture(normal_texture, uv).w, min(min(texture(normal_texture, uv - vec2(px.x, 0.0)).w, texture(normal_texture, uv + vec2(px.x, 0.0)).w),
+		min(texture(normal_texture, uv - vec2(0.0, px.y)).w, texture(normal_texture, uv + vec2(0.0, px.y)).w)));
+	line *= step(0.5, rough);
 	ALBEDO = ink.rgb;
 	ALPHA = line * ink.a;
 }
