@@ -5,7 +5,7 @@ extends RefCounted
 
 static func brace_tier(offset: float, pressed: bool) -> String:
 	if not pressed:
-		return "bad"
+		return "good"
 	var off := absf(offset)
 	if off <= Tuning.BRACE_PERFECT:
 		return "perfect"

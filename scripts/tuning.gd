@@ -70,15 +70,10 @@ const POSES := [
 const ZONE_DAMP := {"tee": 1.8, "fairway": 1.8, "green": 0.9, "rough": 3.0, "sand": 7.0, "ob": 2.0,
 	"jam": 12.0, "butter": 0.15, "spoon": 0.1}
 
-# Swing meter: press to start it, press again to set the power, then press a
-# third time as the needle comes back through the sweet spot at the left.
-# Missing the sweet spot hooks (early) or slices (late) the shot.
-const POWER_RATE := 0.9           # meter per second on the way up
-const RETURN_RATE := 1.1          # on the way back
-const SWEET_PERFECT := 0.03
-const SWEET_GOOD := 0.08
-const OVERRUN := 0.18             # how far past the start the needle goes before it's a mishit
-const CURVE_ACCEL := 6.0          # m/s^2 sideways for a full hook/slice (times the stick's wobble)
+# Swing: hold to draw the club back (the power goes up and stops at full),
+# let go to swing. The shot goes where the dotted line says.
+const POWER_RATE := 0.8           # meter per second
+const CURVE_ACCEL := 6.0          # m/s^2 sideways when a shove or a rushed swing hooks it
 const WHIFF_POWER := 0.08         # below this you just hit the ball in the face
 const AIM_SPEED_SLOW := 18.0      # keys start slow for fine aiming...
 const AIM_SPEED_DEG := 80.0       # ...and speed up the longer you hold them
@@ -87,12 +82,13 @@ const MOUSE_AIM_DEG_PER_PX := 0.12
 const DOWNSWING_TIME := 0.35
 
 # Brace: the ball presses right when the club hits. Timed on the ball
-# player's own machine so lag doesn't matter.
+# player's own machine so lag doesn't matter. Not bracing is just a normal
+# shot; bracing at the wrong moment on purpose is what wobbles it.
 const BRACE_PERFECT := 0.07
 const BRACE_GOOD := 0.16
 const BRACE_MULT := {"perfect": 1.12, "good": 1.0, "bad": 0.78}
-const BRACE_YAW_JITTER := {"perfect": 0.0, "good": 3.0, "bad": 14.0}   # degrees
-const BRACE_SPIN := {"perfect": 2.0, "good": 6.0, "bad": 25.0}         # rad/s
+const BRACE_YAW_JITTER := {"perfect": 0.0, "good": 1.0, "bad": 14.0}   # degrees
+const BRACE_SPIN := {"perfect": 0.0, "good": 0.0, "bad": 25.0}         # rad/s, random axis
 
 # Spin: the direction the ball holds when it braces. Left/right curves the
 # flight, forward is topspin (runs on after landing), back is backspin (checks).

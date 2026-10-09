@@ -33,29 +33,29 @@ const MATCH_OVER_PAUSE := 10.0
 
 const HINTS := {
 	"keyboard": {
-		"striker": "Mouse / A-D aim   Q/E stick   CLICK to start, CLICK to set power, CLICK in the green",
+		"striker": "Mouse / A-D aim   Q/E stick   hold LEFT CLICK or SPACE, let go to swing",
 		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
 		"ball": "Q/E pose   SPACE brace (hold WASD for spin), hold to grab   WASD steer   R ping   CTRL+WASD crawl   1/2/3 abilities",
 	},
 	"arrows": {
-		"striker": "LEFT/RIGHT aim   , and . stick   ENTER to start, ENTER for power, ENTER in the green",
+		"striker": "LEFT/RIGHT aim   , and . stick   hold ENTER, let go to swing",
 		"golfer": "ARROWS walk   / sprint   right SHIFT shove the striker",
 		"ball": ", and . pose   ENTER brace (hold ARROWS for spin), hold to grab   ARROWS steer   ' ping   8/9/0 abilities",
 	},
 	"pad": {
-		"striker": "Left stick aim   LB/RB stick   A to start, A for power, A in the green",
+		"striker": "Left stick aim   LB/RB stick   hold A, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
 		"ball": "LB/RB pose   A brace (hold the stick for spin), hold to grab   stick steer   Y ping   d-pad abilities",
 	},
 	"playstation": {
-		"striker": "Left stick aim   L1/R1 stick   CROSS to start, CROSS for power, CROSS in the green",
+		"striker": "Left stick aim   L1/R1 stick   hold CROSS, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   SQUARE shove the striker",
 		"ball": "L1/R1 pose   CROSS brace (hold the stick for spin), hold to grab   stick steer   TRIANGLE ping   d-pad abilities",
 	},
 }
 const TIPS := {
-	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nTap SPACE the moment the club hits you to brace. Hold a direction as you do to curve it, or put top or backspin on it. WASD steers in the air, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
-	"striker": "YOUR SHOT.\nAim with the mouse; Q/E picks a stick. Click once to start the swing, again to set the power, and a third time as the needle comes back through the green. Early hooks, late slices.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
+	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nTap SPACE the moment the club hits you to brace for extra power (mistime it on purpose to wobble a rival's shot). Hold a direction as you do to curve it, or put top or backspin on it. WASD steers in the air, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
+	"striker": "YOUR SHOT.\nAim with the mouse; Q/E picks a stick. Hold click to draw the club back, let go to swing. The gold dots show where it'll land.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
 	"golfer": "WAITING YOUR TURN.\nWalk up behind whoever's swinging and press F to shove them mid-swing.\nPoints are money: spend them in the shop between holes.",
 }
 
@@ -136,8 +136,7 @@ var _last_vy := 0.0
 var _t := 0.0
 var _seed := 0
 var _local_power := 0.0
-var _meter_stage := 0          # 0 aiming, 1 power going up, 2 needle coming back
-var _needle := 0.0
+var _meter_stage := 0          # 0 aiming, 1 drawing the club back
 var _aim_hold := 0.0
 var _ping_point := Vector3.ZERO
 var _ping: Node3D
@@ -471,7 +470,7 @@ func _launch(tier: String) -> void:
 				_sound("ding", ball.global_position, true)
 				shout = "PERFECT BRACE!"
 			"bad":
-				shout = "WOBBLE!" if _brace_pressed else "The ball didn't brace. WOBBLE!"
+				shout = "WOBBLE!"
 		if _accuracy >= 0.5:
 			shout = (shout + "  ") if shout != "" else ""
 			shout += "HOOKED IT!"
@@ -1095,14 +1094,6 @@ func local_swing(yaw: float, pwr: float, accuracy: float = 0.0) -> void:
 	_swing.rpc_id(1, yaw, pwr, _local_stick, accuracy)
 
 
-## Where the needle was when it was stopped: 0 in the sweet spot, positive
-## early (a hook), negative late (a slice).
-static func accuracy_from_needle(needle: float) -> float:
-	var miss := absf(needle) - Tuning.SWEET_PERFECT
-	if miss <= 0.0:
-		return 0.0
-	return clampf(signf(needle) * miss / (Tuning.OVERRUN - Tuning.SWEET_PERFECT), -1.0, 1.0)
-
 
 func _cycle_stick(step: int) -> void:
 	var owned: Array = inventory.get(me, {}).get("sticks", [Tuning.STICK_WOOD]).duplicate()
@@ -1235,25 +1226,15 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 		_aim_hold = _aim_hold + delta if absf(move.x) > 0.1 else 0.0
 		var speed := lerpf(Tuning.AIM_SPEED_SLOW, Tuning.AIM_SPEED_DEG, clampf(_aim_hold / Tuning.AIM_RAMP_TIME, 0.0, 1.0))
 		_local_aim -= move.x * deg_to_rad(speed) * delta
-	if local_input and _t >= _stagger_local_until and _primary_just():
-		match _meter_stage:
-			0:
-				_meter_stage = 1
-				_local_power = 0.0
-			1:
-				_meter_stage = 2
-				_needle = _local_power
-			2:
-				local_swing(_local_aim, _local_power, accuracy_from_needle(_needle))
+	# hold to draw the club back, let go to swing
+	if local_input and _t >= _stagger_local_until:
+		if _meter_stage == 0 and _primary_just():
+			_meter_stage = 1
+			_local_power = 0.0
+		elif _meter_stage == 1 and not _primary_held():
+			local_swing(_local_aim, _local_power)
 	if _meter_stage == 1:
 		_local_power = minf(1.0, _local_power + Tuning.POWER_RATE * delta)
-		if _local_power >= 1.0:
-			_meter_stage = 2
-			_needle = 1.0
-	elif _meter_stage == 2:
-		_needle -= Tuning.RETURN_RATE * delta
-		if _needle <= -Tuning.OVERRUN:
-			local_swing(_local_aim, _local_power, -1.0)
 	var spot := Golfer.stance_spot(ball.global_position, _local_aim)
 	mine.take_stance(ball.global_position, _local_aim, course.ground_y(spot))
 	mine.set_swing(lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, _local_power) if _meter_stage > 0 else Golfer.ADDRESS_DEG)
@@ -1385,7 +1366,6 @@ func _update_preview() -> void:
 		if phase in [Phase.AIM, Phase.CHARGE]:
 			meter.power = _local_power
 		meter.stage = _meter_stage
-		meter.needle = _needle
 		meter.last_power = _last_power
 	if not (phase in [Phase.AIM, Phase.CHARGE] and (me == striker or me == ball_peer) and ball.at_rest):
 		preview.hide_path()
