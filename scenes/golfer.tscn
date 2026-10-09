@@ -1,43 +1,43 @@
 [gd_scene format=3 uid="uid://y58uvv41br10"]
 
 [ext_resource type="Script" uid="uid://bodtensad3rhs" path="res://scripts/golfer.gd" id="1_cxr87"]
-[ext_resource type="PackedScene" uid="uid://bg8s5dbwuy1kx" path="res://assets/kaykit-adventurers/Rogue.glb" id="2_qgc3w"]
+[ext_resource type="PackedScene" uid="uid://bpxsfcvlr6i8c" path="res://scenes/bean.tscn" id="2_bean1"]
 [ext_resource type="PackedScene" uid="uid://cqtol55xdvp7p" path="res://assets/minigolf-kit/club-red.glb" id="3_7kjpo"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pumlc"]
-radius = 0.4
-height = 2.0
+radius = 0.45
+height = 1.7
 
 [node name="Golfer" type="CharacterBody3D" unique_id=1302093324]
 collision_layer = 4
 script = ExtResource("1_cxr87")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1553890497]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 shape = SubResource("CapsuleShape3D_pumlc")
 
-[node name="Model" type="Node3D" parent="." unique_id=22559121]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, 0)
-
-[node name="Rogue" parent="Model" unique_id=319488951 instance=ExtResource("2_qgc3w")]
-transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
+[node name="Bean" parent="." unique_id=22559121 instance=ExtResource("2_bean1")]
 
 [node name="Pivot" type="Node3D" parent="." unique_id=709341178]
-transform = Transform3D(1, 0, 0, 0, 0.317, -0.948, 0, 0.948, 0.317, 0, 1.285, 0)
+transform = Transform3D(1, 0, 0, 0, 0.43, -0.9, 0, 0.9, 0.43, 0, 1, 0)
 
 [node name="Swing" type="Node3D" parent="Pivot" unique_id=1871405532]
 
 [node name="Club" parent="Pivot/Swing" unique_id=1480860342 instance=ExtResource("3_7kjpo")]
-transform = Transform3D(1.81, 0, 0, 0, 1.81, 0, 0, 0, 1.81, 0, -1.08, 0.023)
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, -0.65, 0)
+
+[node name="Grip" type="Node3D" parent="Pivot/Swing" unique_id=1022857153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
 
 [node name="NameLabel" type="Label3D" parent="." unique_id=1593308789]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
 pixel_size = 0.006
 billboard = 1
 font_size = 48
+outline_size = 12
 
 [node name="Glow" type="OmniLight3D" parent="." unique_id=1229454825]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
 visible = false
 light_energy = 1.2
 omni_range = 6.0

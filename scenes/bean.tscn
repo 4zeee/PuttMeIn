@@ -1,0 +1,156 @@
+[gd_scene format=3 uid="uid://bpxsfcvlr6i8c"]
+
+[ext_resource type="Script" uid="uid://l70r4pw3pmf7" path="res://scripts/bean.gd" id="1_bean0"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.92, 0.35, 0.48, 1)
+roughness = 0.55
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.42
+height = 1.5
+radial_segments = 32
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_white"]
+albedo_color = Color(0.97, 0.97, 0.95, 1)
+roughness = 0.25
+
+[sub_resource type="SphereMesh" id="SphereMesh_eye"]
+radius = 0.15
+height = 0.3
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pupil"]
+albedo_color = Color(0.05, 0.05, 0.07, 1)
+roughness = 0.15
+
+[sub_resource type="SphereMesh" id="SphereMesh_pupil"]
+radius = 0.07
+height = 0.14
+radial_segments = 16
+rings = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_brow"]
+size = Vector3(0.17, 0.035, 0.04)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mouth"]
+albedo_color = Color(0.25, 0.06, 0.08, 1)
+roughness = 0.6
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_mouth"]
+radius = 0.032
+height = 0.28
+
+[sub_resource type="SphereMesh" id="SphereMesh_mouth"]
+radius = 0.085
+height = 0.17
+
+[sub_resource type="BoxMesh" id="BoxMesh_shades"]
+size = Vector3(0.56, 0.14, 0.05)
+
+[sub_resource type="SphereMesh" id="SphereMesh_hand"]
+radius = 0.12
+height = 0.24
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_foot"]
+radius = 0.13
+height = 0.26
+radial_segments = 16
+rings = 8
+
+[node name="Bean" type="Node3D" unique_id=1739260451]
+script = ExtResource("1_bean0")
+
+[node name="Wobble" type="Node3D" parent="." unique_id=2026113845]
+
+[node name="Body" type="Node3D" parent="Wobble" unique_id=618295730]
+
+[node name="BodyMesh" type="MeshInstance3D" parent="Wobble/Body" unique_id=1460251922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+material_override = SubResource("StandardMaterial3D_body")
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="Face" type="Node3D" parent="Wobble/Body" unique_id=1981337265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, -0.36)
+
+[node name="EyeL" type="Node3D" parent="Wobble/Body/Face" unique_id=455813260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.04, 0)
+
+[node name="White" type="MeshInstance3D" parent="Wobble/Body/Face/EyeL" unique_id=1102594437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.55, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_white")
+mesh = SubResource("SphereMesh_eye")
+
+[node name="Pupil" type="MeshInstance3D" parent="Wobble/Body/Face/EyeL" unique_id=1630284711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0, -0.075)
+material_override = SubResource("StandardMaterial3D_pupil")
+mesh = SubResource("SphereMesh_pupil")
+
+[node name="EyeR" type="Node3D" parent="Wobble/Body/Face" unique_id=1376208352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.04, 0)
+
+[node name="White" type="MeshInstance3D" parent="Wobble/Body/Face/EyeR" unique_id=1880355624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.55, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_white")
+mesh = SubResource("SphereMesh_eye")
+
+[node name="Pupil" type="MeshInstance3D" parent="Wobble/Body/Face/EyeR" unique_id=1243902768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.6, 0, 0, -0.075)
+material_override = SubResource("StandardMaterial3D_pupil")
+mesh = SubResource("SphereMesh_pupil")
+
+[node name="BrowL" type="MeshInstance3D" parent="Wobble/Body/Face" unique_id=1590431702]
+visible = false
+transform = Transform3D(0.94, -0.342, 0, 0.342, 0.94, 0, 0, 0, 1, -0.17, 0.21, -0.04)
+material_override = SubResource("StandardMaterial3D_pupil")
+mesh = SubResource("BoxMesh_brow")
+
+[node name="BrowR" type="MeshInstance3D" parent="Wobble/Body/Face" unique_id=286400174]
+visible = false
+transform = Transform3D(0.94, 0.342, 0, -0.342, 0.94, 0, 0, 0, 1, 0.17, 0.21, -0.04)
+material_override = SubResource("StandardMaterial3D_pupil")
+mesh = SubResource("BoxMesh_brow")
+
+[node name="Smile" type="MeshInstance3D" parent="Wobble/Body/Face" unique_id=774102390]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, -0.2, -0.04)
+material_override = SubResource("StandardMaterial3D_mouth")
+mesh = SubResource("CapsuleMesh_mouth")
+
+[node name="Open" type="MeshInstance3D" parent="Wobble/Body/Face" unique_id=1012663218]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1.2, 0, 0, 0, 0.5, 0, -0.21, -0.03)
+material_override = SubResource("StandardMaterial3D_mouth")
+mesh = SubResource("SphereMesh_mouth")
+
+[node name="Shades" type="MeshInstance3D" parent="Wobble/Body/Face" unique_id=1937406621]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.07)
+material_override = SubResource("StandardMaterial3D_pupil")
+mesh = SubResource("BoxMesh_shades")
+
+[node name="HatSlot" type="Node3D" parent="Wobble/Body" unique_id=1530187742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, 0)
+
+[node name="HandL" type="MeshInstance3D" parent="Wobble" unique_id=1309847214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.75, 0)
+material_override = SubResource("StandardMaterial3D_body")
+mesh = SubResource("SphereMesh_hand")
+
+[node name="HandR" type="MeshInstance3D" parent="Wobble" unique_id=691852130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.75, 0)
+material_override = SubResource("StandardMaterial3D_body")
+mesh = SubResource("SphereMesh_hand")
+
+[node name="FootL" type="MeshInstance3D" parent="Wobble" unique_id=1846190243]
+transform = Transform3D(1, 0, 0, 0, 0.55, 0, 0, 0, 1.35, -0.17, 0.07, -0.04)
+material_override = SubResource("StandardMaterial3D_pupil")
+mesh = SubResource("SphereMesh_foot")
+
+[node name="FootR" type="MeshInstance3D" parent="Wobble" unique_id=127604459]
+transform = Transform3D(1, 0, 0, 0, 0.55, 0, 0, 0, 1.35, 0.17, 0.07, -0.04)
+material_override = SubResource("StandardMaterial3D_pupil")
+mesh = SubResource("SphereMesh_foot")

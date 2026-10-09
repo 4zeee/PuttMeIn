@@ -275,7 +275,7 @@ text = " < "
 
 [node name="Label" type="Label" parent="Lobby/Look/Pickers/CharacterRow" unique_id=365500093]
 layout_mode = 2
-text = "  Character  "
+text = "  Face  "
 
 [node name="NextButton" type="Button" parent="Lobby/Look/Pickers/CharacterRow" unique_id=1050071231]
 layout_mode = 2

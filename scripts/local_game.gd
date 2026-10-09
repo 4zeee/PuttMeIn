@@ -65,7 +65,7 @@ func start(count: int) -> void:
 	for i in count:
 		var id: int = _slots[i]["branch"].multiplayer.get_unique_id()
 		players[id] = {"name": "Player %d" % (i + 1), "color": i,
-			"character": posmod(Settings.character + i * 3, Art.CHARACTERS.size()),
+			"character": posmod(Settings.character + i * 2, Bean.STYLES.size()),
 			"hat": Settings.hat if i == 0 else randi() % Hats.NAMES.size()}
 	var seed_value := randi()
 	for i in count:

@@ -10,7 +10,8 @@ extends RigidBody3D
 signal came_to_rest
 signal hard_hit(dv: float)
 
-const MODEL_SCALE := 0.45      # a mini version of the golfer-sized character
+const BeanScene := preload("res://scenes/bean.tscn")
+const MODEL_SCALE := 0.55      # a mini version of the player's bean
 
 var simulate := true
 var pose: int = Tuning.POSE_TUCK
@@ -43,9 +44,7 @@ var _snap_quat := Quaternion.IDENTITY
 var _snap_age := 0.0
 var _has_snap := false
 var _target := {}              # the current pose: model transform and bone rotations
-var _model: Node3D
-var _skel: Skeleton3D
-var _anim: AnimationPlayer
+var _model: Bean
 var _hat := 0
 
 @onready var _body: Node3D = $Body
@@ -60,13 +59,12 @@ func _ready() -> void:
 
 
 ## Dress the ball as the ball player: their character, shrunk, and their hat.
-func set_look(character: int, hat: int) -> void:
-	if _model != null:
-		_model.queue_free()
-	_model = Art.make_character(character)
-	_body.add_child(_model)
-	_skel = _model.find_children("*", "Skeleton3D", true, false)[0]
-	_anim = Art.anim_player(_model)
+func set_look(character: int, hat: int, color: Color = Color(0.92, 0.35, 0.48)) -> void:
+	if _model == null:
+		_model = BeanScene.instantiate()
+		_body.add_child(_model)
+	_model.set_color(color)
+	_model.set_style(character)
 	_hat = -1
 	wear(hat)
 	set_pose(pose)
@@ -171,23 +169,17 @@ func release_grab() -> void:
 
 
 func wear(id: int) -> void:
-	if id == _hat or _skel == null:
+	if id == _hat or _model == null:
 		return
 	_hat = id
-	for old in _skel.find_children("HatSlot", "", false, false):
+	var slot := _model.hat_slot()
+	for old in slot.get_children():
 		old.queue_free()
-	Art.show_headgear(_model, id <= 0)
 	var h := Hats.make(id)
 	if h == null:
 		return
-	var att := BoneAttachment3D.new()
-	att.name = "HatSlot"
-	att.bone_name = "head"
-	_skel.add_child(att)
-	# bone space is the model's own units, and the hat is sized for a full golfer
 	h.scale = Vector3.ONE * Golfer.HAT_SCALE
-	h.position = Vector3(0, Golfer.HAT_HEIGHT, 0)
-	att.add_child(h)
+	slot.add_child(h)
 
 
 func set_glow(on: bool) -> void:
@@ -201,8 +193,8 @@ func set_pose(i: int) -> void:
 	pm.bounce = float(Tuning.POSES[i]["bounce"])
 	physics_material_override = pm
 	_target = _pose_layout(i)
-	if _anim != null:
-		_anim.play(POSES[i]["anim"], 0.15)
+	if _model != null:
+		_model.ball_pose = i
 
 
 func sink() -> void:
@@ -320,21 +312,24 @@ func _process(delta: float) -> void:
 		return
 	var k := 1.0 - exp(-14.0 * delta)
 	_model.transform = _model.transform.interpolate_with(_target["model"], k)
+	# screams while it flies
+	var v := linear_velocity if simulate else _snap_vel
+	_model.screaming = not at_rest and not grabbing and v.length() > 7.0
 
 
 
-## Each pose: one of the character's own animation poses, how the whole
-## model is turned (degrees) and where its middle is (model units), so the
-## body sits in the middle of the ball.
+## Each pose: how the bean is turned (degrees) and where its middle is (in
+## its own units), so it sits in the middle of the ball. The bean bends its
+## own arms and legs for each pose.
 const POSES := {
-	Tuning.POSE_TUCK: {"anim": "Sit_Floor_Pose", "turn": Vector3(-20, 0, 0), "middle": Vector3(0, 0.75, 0.1)},
-	Tuning.POSE_STARFISH: {"anim": "T-Pose", "turn": Vector3.ZERO, "middle": Vector3(0, 1.1, 0)},
-	Tuning.POSE_PLANK: {"anim": "Lie_Pose", "turn": Vector3.ZERO, "middle": Vector3(0, 0.3, 0)},
+	Tuning.POSE_TUCK: {"turn": Vector3(-25, 0, 0), "middle": Vector3(0, 0.55, -0.1)},
+	Tuning.POSE_STARFISH: {"turn": Vector3.ZERO, "middle": Vector3(0, 0.8, 0)},
+	Tuning.POSE_PLANK: {"turn": Vector3(-90, 0, 0), "middle": Vector3(0, 0.85, 0)},
 }
 
 
 func _pose_layout(i: int) -> Dictionary:
 	var def: Dictionary = POSES[i]
-	var basis := Basis(Vector3.UP, PI) * Basis.from_euler(def["turn"] * PI / 180.0)
+	var basis := Basis.from_euler(def["turn"] * PI / 180.0)
 	var mid: Vector3 = basis * (def["middle"] * MODEL_SCALE)
 	return {"model": Transform3D(basis.scaled(Vector3.ONE * MODEL_SCALE), -mid)}

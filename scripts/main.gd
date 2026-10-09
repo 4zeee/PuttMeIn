@@ -173,7 +173,7 @@ func _register(player_name: String, character: int = 0, hat: int = 0) -> void:
 	while used.has(c):
 		c += 1
 	players[id] = {"name": player_name.strip_edges().substr(0, 16), "color": c,
-		"character": posmod(character, Art.CHARACTERS.size()), "hat": posmod(hat, Hats.NAMES.size())}
+		"character": posmod(character, Bean.STYLES.size()), "hat": posmod(hat, Hats.NAMES.size())}
 	_lobby.rpc(players)
 
 
@@ -185,7 +185,7 @@ func _set_look(character: int, hat: int) -> void:
 	if id == 0:
 		id = 1
 	if players.has(id):
-		players[id]["character"] = posmod(character, Art.CHARACTERS.size())
+		players[id]["character"] = posmod(character, Bean.STYLES.size())
 		players[id]["hat"] = posmod(hat, Hats.NAMES.size())
 		_lobby.rpc(players)
 
@@ -269,14 +269,16 @@ func _refresh_preview() -> void:
 		_preview.queue_free()
 	_preview = GolferScene.instantiate()
 	_preview.character_idx = Settings.character
+	var mine: Dictionary = players.get(multiplayer.get_unique_id(), {}) if multiplayer.multiplayer_peer != null else {}
+	_preview.shirt = Match.COLORS[int(mine.get("color", 0)) % Match.COLORS.size()]
 	_preview.hat = Settings.hat
 	preview_world.add_child(_preview)
 	_preview.rotation.y = PI      # face the camera
-	look_label.text = "%s\n%s" % [Art.character_name(Settings.character), Hats.NAMES[Settings.hat]]
+	look_label.text = "%s face\n%s" % [Bean.style_name(Settings.character), Hats.NAMES[Settings.hat]]
 
 
 func change_look(character_step: int, hat_step: int) -> void:
-	Settings.character = posmod(Settings.character + character_step, Art.CHARACTERS.size())
+	Settings.character = posmod(Settings.character + character_step, Bean.STYLES.size())
 	Settings.hat = posmod(Settings.hat + hat_step, Hats.NAMES.size())
 	Settings.save_settings()
 	_refresh_preview()

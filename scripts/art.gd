@@ -1,40 +1,6 @@
 class_name Art
 extends RefCounted
-## Helpers for the Kenney models (assets/*/License.txt).
-
-const CHARACTERS := ["Rogue", "Knight", "Barbarian", "Mage", "Rogue_Hooded"]
-
-
-static func character_scene(i: int) -> PackedScene:
-	return load("res://assets/kaykit-adventurers/%s.glb" % CHARACTERS[posmod(i, CHARACTERS.size())])
-
-
-static func character_name(i: int) -> String:
-	return CHARACTERS[posmod(i, CHARACTERS.size())].replace("_", " ")
-
-
-## A KayKit character, ready to use: the weapons they come holding are
-## taken away, and the movement animations loop.
-static func make_character(i: int) -> Node3D:
-	var m: Node3D = character_scene(i).instantiate()
-	for slot in m.find_children("*", "BoneAttachment3D", true, false):
-		if slot.bone_name.begins_with("handslot"):
-			for item in slot.get_children():
-				item.free()
-	var anim := anim_player(m)
-	for a in ["Idle", "Walking_A", "Running_A", "2H_Melee_Idle", "Jump_Idle", "T-Pose", "Sit_Floor_Pose", "Lie_Pose"]:
-		if anim.has_animation(a):
-			anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
-	return m
-
-
-## Their own helmets and hats, hidden when a player picks a hat.
-static func show_headgear(m: Node, on: bool) -> void:
-	for slot in m.find_children("*", "BoneAttachment3D", true, false):
-		if slot.bone_name == "head":
-			for item in slot.get_children():
-				item.visible = on
-
+## Helpers for the models in assets/ (see the License.txt in each folder).
 
 ## Bounds of a model in its own space. Works before it's in the tree.
 static func bounds(root: Node3D) -> AABB:

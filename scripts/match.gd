@@ -869,7 +869,8 @@ func _round_started(i: int, bp: int, order: Array, total: int, hole: int, mod: i
 	ball.damp_scale = Tuning.ICE_DAMP_SCALE if mod == Tuning.MOD_ICE else 1.0
 	_set_night(mod == Tuning.MOD_NIGHT)
 	music.pitch_scale = 0.85 if mod == Tuning.MOD_NIGHT else (0.9 if mod == Tuning.MOD_LOW_GRAVITY else 1.0)
-	ball.set_look(int(players.get(bp, {}).get("character", 0)), int(players.get(bp, {}).get("hat", 0)))
+	var bp_info: Dictionary = players.get(bp, {})
+	ball.set_look(int(bp_info.get("character", 0)), int(bp_info.get("hat", 0)), COLORS[int(bp_info.get("color", 0)) % COLORS.size()])
 	round_idx = i
 	rounds_total = total
 	phase = Phase.AIM
