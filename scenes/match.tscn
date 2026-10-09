@@ -74,12 +74,17 @@ stretch = true
 own_world_3d = true
 audio_listener_enable_3d = true
 size = Vector2i(1600, 900)
+msaa_3d = 2
 
 [node name="World" type="Node3D" parent="ViewportContainer/SubViewport" unique_id=330554017]
 
 [node name="Sun" type="DirectionalLight3D" parent="ViewportContainer/SubViewport/World" unique_id=1205416192]
 transform = Transform3D(0.81915206, 0.46984634, -0.32898995, 0, 0.57357645, 0.81915206, 0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
 shadow_enabled = true
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.25
+light_angular_distance = 1.2
+directional_shadow_max_distance = 220.0
 
 [node name="Ball" parent="ViewportContainer/SubViewport/World" unique_id=233509764 instance=ExtResource("2_d32o3")]
 

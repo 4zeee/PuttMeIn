@@ -1,11 +1,10 @@
-// Clouds are static (no TIME) so the sky's radiance isn't recomputed every
-// frame, which matters on the GL Compatibility renderer.
+// Clouds are static (no TIME) so the sky's radiance isn't recomputed every frame.
 shader_type sky;
 
-uniform vec3 top_color : source_color = vec3(0.30, 0.55, 0.92);
-uniform vec3 horizon_color : source_color = vec3(0.80, 0.90, 0.99);
-uniform vec3 below_color : source_color = vec3(0.55, 0.62, 0.55);
-uniform float cloud_cover : hint_range(0.0, 1.0) = 0.45;
+uniform vec3 top_color : source_color = vec3(0.32, 0.53, 0.84);
+uniform vec3 horizon_color : source_color = vec3(0.76, 0.85, 0.92);
+uniform vec3 below_color : source_color = vec3(0.45, 0.50, 0.46);
+uniform float cloud_cover : hint_range(0.0, 1.0) = 0.5;
 uniform float cloud_scale = 1.6;
 
 float hash(vec2 p) {
