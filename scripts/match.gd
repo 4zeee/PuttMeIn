@@ -1,0 +1,1472 @@
+class_name Match
+extends Control
+## One match. Every round a different player is the ball and everyone else
+## takes turns hitting it. Whoever sinks it scores, and so does the ball, so
+## the ball gets to choose whose shot goes in.
+##
+## The host runs the rules, the ball physics, turns and scores. Each player
+## moves their own golfer. The power meter and the brace are timed on the
+## player's own machine and sent as results so lag can't mess them up.
+
+signal finished                # host only: match over, back to the lobby
+signal pause_requested
+
+enum Phase { WAITING, AIM, CHARGE, DOWNSWING, IMPACT, FLIGHT, HOLED, ROUND_OVER, MATCH_OVER, SHOP }
+
+const HOLES := [
+	preload("res://scenes/holes/breakfast_of_giants.tscn"),
+	preload("res://scenes/holes/level_crossing.tscn"),
+]
+const GolferScene := preload("res://scenes/golfer.tscn")
+const ShopItemScene := preload("res://scenes/ui/shop_item.tscn")
+const DAY := preload("res://environments/day.tres")
+const NIGHT := preload("res://environments/night.tres")
+
+const COLORS := [
+	Color(0.92, 0.35, 0.48), Color(0.3, 0.55, 0.95), Color(0.35, 0.8, 0.4), Color(0.95, 0.6, 0.2),
+	Color(0.7, 0.4, 0.9), Color(0.2, 0.8, 0.8), Color(0.9, 0.85, 0.3), Color(0.6, 0.6, 0.6),
+]
+const LATENCY_GRACE := 0.2     # how long the host waits past the brace window for a late press
+const READY_TIMEOUT := 8.0
+const MATCH_OVER_PAUSE := 10.0
+
+const HINT_STRIKER := "Mouse / A-D aim   Q/E stick   hold LEFT CLICK (or SPACE), release to swing"
+const HINT_GOLFER := "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker"
+const HINT_BALL := "Q/E or wheel pose   CLICK/SPACE brace at impact, hold to grab   WASD steer   CTRL+WASD crawl   1/2/3 abilities"
+const TIPS := {
+	"ball": "YOU ARE THE BALL.\nQ/E picks a pose. Tap SPACE the moment the club hits you to brace (or don't, if you'd like them to miss). Hold SPACE in the air to grab things. WASD steers.\nYou score when you go in, so YOU decide whose shot that is.",
+	"striker": "YOUR SHOT.\nAim with the mouse; Q/E picks a stick. Hold click to charge, let go to swing. The gold dots show where it'll land.\nYou can't see the flag, but the ball can. Listen to it (or don't).",
+	"golfer": "WAITING YOUR TURN.\nWalk up behind whoever's swinging and press F to shove them mid-swing.\nPoints are money: spend them in the shop between holes.",
+}
+
+# set by setup() before the match is added
+var is_host := false
+var players := {}              # peer -> {"name", "color", "character", "hat"}
+var local_input := true
+var hole_start := 0
+var me := 0
+
+# the host writes these, everyone else gets them
+var phase: int = Phase.WAITING
+var round_idx := 0
+var rounds_total := 0
+var ball_peer := 0
+var golfers := []
+var striker := 0
+var strokes := 0
+var dignity := Tuning.DIGNITY_START
+var aim_yaw := 0.0
+var power := 0.0
+var turn_left := 0.0
+var scores := {}
+var ball_zone := "tee"
+var ball_air := 1.0
+var inventory := {}            # peer -> {"sticks": [ids], "abilities": [ids]}
+var ability_uses := {}         # ability id -> uses left this round
+var stick := 0
+var modifier := 0
+var wind := Vector3.ZERO
+var stats := {}                # host: peer -> {stat: number} for the blame screen
+var last_brace_tier := ""
+var course: Hole
+var avatars := {}              # peer -> Golfer
+
+# host only
+var skips := 0
+var _ready_peers := {}
+var _ball_order := []
+var _turn_idx := 0
+var _charging := false
+var _impact_at := 0.0
+var _brace_pressed := false
+var _brace_offset := 0.0
+var _shot_by := 0
+var _last_rest := Vector3.ZERO
+var _crawl_left := 0.0
+var _crawl_charged := false
+var _crawl_dir := Vector3.ZERO
+var _crawl_dir_t := -1.0
+var _steer_dir := Vector3.ZERO
+var _steer_t := -1.0
+var _skip_until := 0.0
+var _phase_t := 0.0
+var _shove_last := {}
+var _stagger_until := 0.0
+var _snap_timer := 0.0
+var _rng := RandomNumberGenerator.new()
+var _shop_ready := {}
+var _glue_armed := false
+var _boing_armed := false
+var _shot_from := Vector3.ZERO
+var _was_touching := false
+var _last_vy := 0.0
+
+# local
+var _t := 0.0
+var _seed := 0
+var _local_power := 0.0
+var _local_charging := false
+var _charge_dir := 1.0
+var _local_aim := 0.0
+var _local_stick := 0
+var _last_power := -1.0
+var _stagger_local_until := 0.0
+var _impact_local := -1.0
+var _braced_local := false
+var _grab_held := false
+var _swallow_primary := false  # the click that captured the mouse shouldn't swing
+var _mouse_delta := Vector2.ZERO
+var _cam_yaw := 0.0
+var _cam_pitch := -0.3
+var _shove_ready_at := 0.0
+var _send_timer := 0.0
+var _chase_dir := Vector3.FORWARD
+var _msg_timer := 0.0
+var _banner_timer := 0.0
+var _tip_timer := 0.0
+var _swing_anim := 0.0
+var _time_offset := 0.0        # clients: host clock minus ours
+var _has_time := false
+
+@onready var world: Node3D = $ViewportContainer/SubViewport/World
+@onready var camera: Camera3D = $ViewportContainer/SubViewport/Camera3D
+@onready var ball: Ball = $ViewportContainer/SubViewport/World/Ball
+@onready var sun: DirectionalLight3D = $ViewportContainer/SubViewport/World/Sun
+@onready var aim_arrow: MeshInstance3D = $ViewportContainer/SubViewport/World/AimArrow
+@onready var preview: ShotPreview = $ViewportContainer/SubViewport/World/ShotPreview
+@onready var listener: AudioListener3D = $ViewportContainer/SubViewport/World/Listener
+@onready var music: AudioStreamPlayer = $Music
+@onready var meter: PowerMeter = $HUD/PowerMeter
+@onready var top_label: Label = $HUD/Top
+@onready var message: Label = $HUD/Message
+@onready var banner: Label = $HUD/Banner
+@onready var board: Label = $HUD/Board
+@onready var tip: Control = $HUD/Tip
+@onready var role_label: Label = $HUD/Info/VBox/Role
+@onready var line1: Label = $HUD/Info/VBox/Line1
+@onready var bar1: ProgressBar = $HUD/Info/VBox/Bar1
+@onready var line2: Label = $HUD/Info/VBox/Line2
+@onready var bar2: ProgressBar = $HUD/Info/VBox/Bar2
+@onready var line3: Label = $HUD/Info/VBox/Line3
+@onready var extra: Label = $HUD/Info/VBox/Extra
+@onready var hint: Label = $HUD/Info/VBox/Hint
+@onready var overlay: Control = $HUD/Overlay
+@onready var overlay_text: Label = $HUD/Overlay/Text
+@onready var shop: Control = $HUD/Shop
+@onready var shop_points: Label = $HUD/Shop/VBox/Points
+@onready var shop_items: VBoxContainer = $HUD/Shop/VBox/Items
+@onready var shop_timer: Label = $HUD/Shop/VBox/Timer
+@onready var ready_button: Button = $HUD/Shop/VBox/ReadyButton
+
+
+func setup(player_list: Dictionary, seed_value: int, host: bool, first_hole: int) -> void:
+	players = player_list.duplicate(true)
+	_seed = seed_value
+	is_host = host
+	hole_start = first_hole
+
+
+func _ready() -> void:
+	me = multiplayer.get_unique_id()
+	_rng.seed = _seed
+	for p in players:
+		scores[p] = 0
+		inventory[p] = {"sticks": [Tuning.STICK_WOOD], "abilities": []}
+		stats[p] = {}
+	_load_hole(hole_start)
+	_spawn_golfers()
+	camera.global_position = course.tee + Vector3(0, 6, 12)
+	ball.simulate = is_host
+	multiplayer.peer_disconnected.connect(_on_peer_left)
+	if is_host:
+		_ball_order = Rules.ball_order(players.keys(), _seed)
+		rounds_total = _ball_order.size()
+	_match_ready.rpc_id(1)
+	# grab the mouse now so the first click isn't used up capturing it
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _spawn_golfers() -> void:
+	var ids := players.keys()
+	ids.sort()
+	for k in ids.size():
+		var p: int = ids[k]
+		var g: Golfer = GolferScene.instantiate()
+		g.player_name = _name(p)
+		g.shirt = COLORS[int(players[p].get("color", k)) % COLORS.size()]
+		g.character_idx = int(players[p].get("character", k))
+		g.hat = int(players[p].get("hat", 0))
+		g.is_local = p == me
+		world.add_child(g)
+		g.teleport(Rules.ring_spot(course.tee + Vector3(0, 0.1, 8), k, ids.size(), 4.0))
+		avatars[p] = g
+
+
+#region Host
+
+@rpc("any_peer", "call_local", "reliable")
+func _match_ready() -> void:
+	if is_host:
+		_ready_peers[_sender()] = true
+
+
+func _sender() -> int:
+	var s := multiplayer.get_remote_sender_id()
+	return me if s == 0 else s
+
+
+func _host_tick(delta: float) -> void:
+	ball.zone = course.zone_at(ball.global_position)
+	ball.face_yaw = aim_yaw
+	match phase:
+		Phase.WAITING:
+			var all_ready := true
+			for p in players:
+				if not _ready_peers.has(p):
+					all_ready = false
+			if all_ready or _t > READY_TIMEOUT:
+				_start_round(0)
+		Phase.AIM, Phase.CHARGE:
+			turn_left = maxf(0.0, turn_left - delta)
+			var kick := course.kick_at_rest(ball.global_position, _t)
+			if kick != Vector3.ZERO:
+				_say_all(course.kick_word)
+				_sound("whack", ball.global_position, true, 0.5)
+				_shot_by = striker
+				ball.launch(kick, _random_axis() * 20.0)
+				phase = Phase.FLIGHT
+				return
+			if _crawl_dir_t >= 0.0 and _t - _crawl_dir_t < 0.2:
+				_crawl(_crawl_dir, delta)
+			if turn_left <= 0.0:
+				if _charging:
+					_say_all("%s ran out of time mid-swing!" % _name(striker))
+					_begin_downswing()
+				else:
+					_say_all("%s took too long. Next!" % _name(striker))
+					_turn_idx += 1
+					_start_turn()
+		Phase.DOWNSWING:
+			if _t >= _impact_at:
+				phase = Phase.IMPACT
+		Phase.IMPACT:
+			ball.squash = clampf((_t - _impact_at) / Tuning.BRACE_GOOD, 0.0, 1.0)
+			if _brace_pressed or _t >= _impact_at + Tuning.BRACE_GOOD + LATENCY_GRACE:
+				_launch(Rules.brace_tier(_brace_offset, _brace_pressed))
+		Phase.FLIGHT:
+			if _steer_t >= 0.0 and _t - _steer_t < 0.25:
+				ball.steer(_steer_dir, delta)
+			if wind != Vector3.ZERO and not ball.grabbing and not ball.freeze and ball.get_contact_count() == 0:
+				ball.apply_central_force(wind * ball.mass)
+			_armed_abilities()
+			var touching := ball.get_contact_count() > 0
+			if touching and not _was_touching and _last_vy < -4.0:
+				_sound("thud", ball.global_position, true, clampf(1.4 - absf(_last_vy) / 30.0, 0.7, 1.3))
+			_was_touching = touching
+			_last_vy = ball.linear_velocity.y
+			_check_rules()
+		Phase.ROUND_OVER:
+			if _t - _phase_t >= Tuning.ROUND_END_PAUSE:
+				if round_idx + 1 < rounds_total and players.size() >= 2:
+					_start_shop()
+				else:
+					_start_round(round_idx + 1)
+		Phase.SHOP:
+			turn_left = maxf(0.0, Tuning.SHOP_TIME - (_t - _phase_t))
+			var everyone := true
+			for p in players:
+				if not _shop_ready.has(p):
+					everyone = false
+			if everyone or turn_left <= 0.0:
+				_start_round(round_idx + 1)
+		Phase.MATCH_OVER:
+			if _t - _phase_t >= MATCH_OVER_PAUSE:
+				phase = Phase.WAITING
+				finished.emit()
+				return     # the network might be gone after this
+	_snap_timer -= delta
+	if _snap_timer <= 0.0 and multiplayer.multiplayer_peer != null:
+		_snap_timer = 1.0 / Tuning.SNAPSHOT_HZ
+		_snap.rpc(_snapshot())
+
+
+func _start_round(i: int) -> void:
+	# skip rounds where the ball player has left
+	while i < rounds_total and not players.has(_ball_order[i]):
+		i += 1
+	if i >= rounds_total or players.size() < 2:
+		_end_match()
+		return
+	var bp: int = _ball_order[i]
+	var order := Rules.golfer_order(players.keys(), bp, i)
+	var mod := Tuning.MOD_NONE
+	if i > 0 and _rng.randf() < Tuning.MODIFIER_CHANCE:
+		mod = _rng.randi_range(1, Tuning.MODIFIERS.size() - 1)
+	var gust_yaw := _rng.randf() * TAU
+	var gust := Vector3(sin(gust_yaw), 0, cos(gust_yaw)) * Tuning.GALE_ACCEL if mod == Tuning.MOD_GALE else Vector3.ZERO
+	_round_started.rpc(i, bp, order, rounds_total, hole_start + i, mod, gust)
+	ability_uses = {}
+	for a in inventory.get(bp, {}).get("abilities", []):
+		ability_uses[a] = Tuning.ABILITY_USES
+	_glue_armed = false
+	_boing_armed = false
+	_economy.rpc(scores, inventory, ability_uses)
+	strokes = 0
+	dignity = Tuning.DIGNITY_START
+	skips = 0
+	last_brace_tier = ""
+	ball.reset_visual()
+	ball.set_pose(Tuning.POSE_TUCK)
+	_last_rest = course.tee + Vector3.UP * Tuning.BALL_RADIUS
+	ball.teleport_rest(_last_rest)
+	aim_yaw = Hole.yaw_towards(course.tee, course.cup)
+	_turn_idx = 0
+	_start_turn()
+
+
+func _start_turn() -> void:
+	if golfers.is_empty():
+		_end_round(false)
+		return
+	striker = golfers[_turn_idx % golfers.size()]
+	phase = Phase.AIM
+	turn_left = Tuning.TURN_TIME
+	_charging = false
+	power = 0.0
+	_brace_pressed = false
+	_brace_offset = 0.0
+	_stagger_until = 0.0
+	_crawl_left = Tuning.CRAWL_MAX
+	_crawl_charged = false
+	ball.squash = 0.0
+	# Aim carries over from the last shot on purpose. The golfers usually
+	# can't see the flag, so the ball has to talk them round.
+	var bp := ball.global_position
+	var regroups := {}
+	var others := golfers.filter(func(g): return g != striker)
+	for k in others.size():
+		var g: int = others[k]
+		if avatars.has(g) and avatars[g].global_position.distance_to(bp) > Tuning.REGROUP_DISTANCE:
+			regroups[g] = _spot_near(bp, k, others.size(), Tuning.REGROUP_RADIUS)
+	_turn_started.rpc(striker, bp, aim_yaw, regroups)
+
+
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func _striker_update(yaw: float, pwr: float, charging: bool, stk: int) -> void:
+	if not is_host or _sender() != striker or phase not in [Phase.AIM, Phase.CHARGE]:
+		return
+	stick = Rules.usable_stick(inventory.get(striker, {}).get("sticks", []), stk)
+	aim_yaw = yaw
+	power = clampf(pwr, 0.0, 1.0)
+	_charging = charging
+	phase = Phase.CHARGE if charging else Phase.AIM
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _swing(yaw: float, pwr: float, stk: int) -> void:
+	if not is_host or _sender() != striker or phase not in [Phase.AIM, Phase.CHARGE]:
+		return
+	if _t < _stagger_until:
+		return
+	stick = Rules.usable_stick(inventory.get(striker, {}).get("sticks", []), stk)
+	aim_yaw = yaw
+	power = clampf(pwr, 0.0, 1.0)
+	_begin_downswing()
+
+
+func _begin_downswing() -> void:
+	phase = Phase.DOWNSWING
+	_charging = false
+	_impact_at = _t + Tuning.DOWNSWING_TIME
+	_downswing_started.rpc(Tuning.DOWNSWING_TIME)
+
+
+func _launch(tier: String) -> void:
+	last_brace_tier = tier
+	strokes += 1
+	_shot_by = striker
+	ball.squash = 0.0
+	var on_green := course.zone_at(ball.global_position) == "green"
+	_shot_from = ball.global_position
+	if power < Tuning.WHIFF_POWER:
+		_stat(striker, "whiffs")
+		_sound("bonk", ball.global_position, true)
+		_lose_dignity(Tuning.DIGNITY_WHIFF)
+		_say_all("WHIFF! %s hit the ball in the face." % _name(striker))
+		var dribble := Rules.launch_velocity(0, 0.1, "good", aim_yaw + _rng.randf_range(-1.0, 1.0), 0.0, false)
+		ball.launch(dribble + Vector3.UP * 2.5, _random_axis() * 12.0)
+	else:
+		var jitter: float = Rules.stick_jitter(stick, tier)
+		if tier == "bad":
+			jitter *= _rng.randf_range(0.5, 1.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
+		else:
+			jitter *= _rng.randf_range(-1.0, 1.0)
+		ball.launch(Rules.launch_velocity(stick, power, tier, aim_yaw, jitter, on_green),
+			_random_axis() * float(Tuning.BRACE_SPIN[tier]))
+		_sound("thwack", ball.global_position, true, 0.8 + 0.5 * power + (0.3 if stick == Tuning.STICK_CANNON else 0.0))
+		match tier:
+			"perfect":
+				_sound("ding", ball.global_position, true)
+				_say_all("PERFECT BRACE!")
+			"bad":
+				_say_all("WOBBLE!" if _brace_pressed else "The ball didn't brace. WOBBLE!")
+	phase = Phase.FLIGHT
+
+
+## Glue and Boing go off when the ball touches down (or is about to).
+func _armed_abilities() -> void:
+	if not (_glue_armed or _boing_armed) or ball.grabbing:
+		return
+	var p := ball.global_position
+	var v := ball.linear_velocity
+	var landing := p.y - course.ground_y(p) < Tuning.BALL_RADIUS + 0.4 and v.y < -1.0
+	if not (landing or ball.get_contact_count() > 0):
+		return
+	if _glue_armed:
+		_glue_armed = false
+		ball.request_velocity(Vector3.ZERO)
+		_sound("thud", ball.global_position, true, 0.7)
+		_say_all("GLUED!")
+	elif _boing_armed:
+		_boing_armed = false
+		ball.request_velocity(Vector3(v.x * 0.9, Tuning.BOING_SPEED, v.z * 0.9))
+		_sound("boing", p, true, 0.8)
+		_say_all("BOING!")
+
+
+func _check_rules() -> void:
+	var p := ball.global_position
+	if course.is_holed(p, ball.linear_velocity):
+		_holed()
+		return
+	if not ball.grabbing and _t >= _skip_until:
+		var v0 := ball.linear_velocity
+		var bounced := course.bounce(p, v0)
+		if bounced != v0:
+			_skip_until = _t + 0.25
+			ball.request_velocity(bounced)
+			_sound("boing", p, true)
+			_say_all("BOING!")
+			return
+	if course.in_water(p) and not ball.grabbing:
+		if _t < _skip_until:
+			return
+		var v := ball.linear_velocity
+		var flat := Vector3(v.x, 0, v.z)
+		if ball.pose == Tuning.POSE_PLANK and flat.length() >= Tuning.SKIP_MIN_SPEED:
+			skips += 1
+			_skip_until = _t + 0.25
+			ball.request_velocity(flat * Tuning.SKIP_KEEP + Vector3.UP * maxf(Tuning.SKIP_MIN_UP, absf(v.y) * 0.5))
+			_sound("skip", p, true, 1.0 + 0.1 * skips)
+			_say_all("SKIP!")
+		else:
+			_penalty("%s  +1 stroke" % course.water_word, Tuning.DIGNITY_WATER)
+		return
+	if course.is_lost(p):
+		_penalty("OUT OF BOUNDS!  +1 stroke", 0)
+
+
+func _on_ball_came_to_rest() -> void:
+	if not is_host or phase != Phase.FLIGHT:
+		return
+	var p := ball.global_position
+	if course.in_water(p):
+		_penalty("%s  +1 stroke" % course.water_word, Tuning.DIGNITY_WATER)
+		return
+	if course.zone_at(p) == "ob" or course.is_lost(p):
+		_penalty("OUT OF BOUNDS!  +1 stroke", 0)
+		return
+	if course.zone_at(p) == "sand":
+		_lose_dignity(Tuning.DIGNITY_SAND)
+		_say_all("Sand. In places sand should not be.")
+	var carry := Vector2(p.x - _shot_from.x, p.z - _shot_from.z).length()
+	if carry > float(stats.get(_shot_by, {}).get("longest", 0.0)):
+		_stat(_shot_by, "longest", carry, true)
+	_last_rest = p
+	_shot_resolved()
+
+
+func _on_ball_hard_hit(_dv: float) -> void:
+	if is_host and phase == Phase.FLIGHT:
+		_sound("oof", ball.global_position, true)
+		_lose_dignity(Tuning.DIGNITY_OOF)
+		_say_all("OOF!")
+
+
+func _stat(p: int, key: String, amount: float = 1.0, replace: bool = false) -> void:
+	if not stats.has(p):
+		stats[p] = {}
+	stats[p][key] = amount if replace else float(stats[p].get(key, 0.0)) + amount
+
+
+func _penalty(msg: String, dignity_cost: int) -> void:
+	_stat(_shot_by, "splashes")
+	if msg.begins_with("OUT OF BOUNDS"):
+		_sound("bonk", ball.global_position, true, 0.6)
+	else:
+		_sound("splash", ball.global_position, true)
+	strokes += 1
+	_lose_dignity(dignity_cost)
+	_say_all(msg)
+	ball.teleport_rest(_last_rest)
+	_shot_resolved()
+
+
+func _shot_resolved() -> void:
+	if strokes >= Tuning.STROKE_CAP:
+		_say_all("Out of strokes! Nobody scores.")
+		_end_round(false)
+		return
+	_turn_idx += 1
+	_start_turn()
+
+
+func _holed() -> void:
+	_sound("cup", ball.global_position, true)
+	_sound("fanfare")
+	phase = Phase.HOLED
+	ball.sink()
+	_end_round(true)
+
+
+func _end_round(holed: bool) -> void:
+	var pts := Rules.hole_points(_shot_by, ball_peer, holed)
+	if holed:
+		_stat(_shot_by, "sunk")
+	elif players.has(ball_peer):
+		_stat(ball_peer, "denied")
+		_sound("sad")
+	for p in pts:
+		if scores.has(p):
+			scores[p] += pts[p]
+	var text: String
+	if holed:
+		text = "%s SANK IT in %d  (%s)\n%s +%d     %s (the ball) +%d" % [
+			_name(_shot_by), strokes, Rules.score_name(strokes, course.par),
+			_name(_shot_by), Tuning.POINTS_SINKER, _name(ball_peer), Tuning.POINTS_BALL]
+	else:
+		text = "Nobody sank %s. No points." % _name(ball_peer)
+	_round_over.rpc(round_idx, text, scores)
+	phase = Phase.ROUND_OVER
+	_phase_t = _t
+
+
+func _end_match() -> void:
+	phase = Phase.MATCH_OVER
+	_phase_t = _t
+	var lines := PackedStringArray()
+	for a: Array in Rules.awards(stats):
+		lines.append("%s:  %s  (%s)" % [a[0], _name(a[1]), a[2]])
+	_match_over.rpc(scores, "\n".join(lines))
+
+
+func _crawl(dir: Vector3, delta: float) -> void:
+	if dir.length() < 0.2 or _crawl_left <= 0.0:
+		return
+	if not _crawl_charged:
+		_crawl_charged = true
+		strokes += 1
+		_lose_dignity(Tuning.DIGNITY_CRAWL)
+		_say_all("The ball is crawling.  +1 stroke")
+	var step := Vector3(dir.x, 0, dir.z).limit_length(1.0) * Tuning.CRAWL_SPEED * delta
+	step = step.limit_length(_crawl_left)
+	var np := ball.global_position + step
+	np.y = course.ground_y(np) + Tuning.BALL_RADIUS
+	if course.zone_at(np) == "ob" or course.in_water(np):
+		return
+	_crawl_left -= step.length()
+	ball.crawl_to(np)
+	_last_rest = np
+
+
+## Plays a sound for everyone, at a spot in the world if spatial.
+func _sound(sound: String, where: Vector3 = Vector3.ZERO, spatial: bool = false, pitch: float = 1.0) -> void:
+	_sfx_rpc.rpc(sound, where, spatial, pitch)
+
+
+@rpc("authority", "call_local", "reliable")
+func _sfx_rpc(sound: String, where: Vector3, spatial: bool, pitch: float) -> void:
+	if spatial:
+		Sfx.play_at(sound, where, world, pitch)
+	else:
+		Sfx.play(sound, pitch)
+
+
+func _lose_dignity(n: int) -> void:
+	dignity = maxi(0, dignity - n)
+
+
+func _random_axis() -> Vector3:
+	return Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-1, 1), _rng.randf_range(-1, 1)).normalized()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _ball_pose(i: int) -> void:
+	if is_host and _sender() == ball_peer:
+		ball.set_pose(clampi(i, 0, Tuning.POSES.size() - 1))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _ball_brace(offset: float) -> void:
+	if not is_host or _sender() != ball_peer or _brace_pressed:
+		return
+	if phase == Phase.CHARGE:
+		# still charging, so way too early
+		_brace_pressed = true
+		_brace_offset = -99.0
+	elif phase == Phase.DOWNSWING or phase == Phase.IMPACT:
+		_brace_pressed = true
+		_brace_offset = offset
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _ball_grab(held: bool) -> void:
+	if not is_host or _sender() != ball_peer or phase != Phase.FLIGHT:
+		return
+	if held and not ball.grabbing:
+		if ball.try_grab(course.grab_points(), course.cup):
+			_say_all(ball.grab_word)
+	elif not held and ball.grabbing:
+		ball.release_grab()
+
+
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func _ball_move(dir: Vector3, crawling: bool) -> void:
+	if not is_host or _sender() != ball_peer:
+		return
+	if crawling:
+		_crawl_dir = dir
+		_crawl_dir_t = _t
+	else:
+		_steer_dir = dir
+		_steer_t = _t
+
+
+func _start_shop() -> void:
+	phase = Phase.SHOP
+	_phase_t = _t
+	turn_left = Tuning.SHOP_TIME
+	_shop_ready = {}
+	_economy.rpc(scores, inventory, ability_uses)
+	_shop_opened.rpc(Tuning.SHOP_TIME)
+
+
+## kind is "stick" or "ability"
+@rpc("any_peer", "call_local", "reliable")
+func _buy(kind: String, idx: int) -> void:
+	if not is_host or phase != Phase.SHOP:
+		return
+	var who := _sender()
+	if not inventory.has(who):
+		return
+	var table: Array = Tuning.STICKS if kind == "stick" else Tuning.ABILITIES
+	if idx < 0 or idx >= table.size():
+		return
+	var owned: Array = inventory[who]["sticks" if kind == "stick" else "abilities"]
+	var price: int = table[idx]["price"]
+	if not Rules.can_buy(int(scores.get(who, 0)), price, owned.has(idx)):
+		return
+	scores[who] -= price
+	_stat(who, "spent", price)
+	_sound("coin")
+	owned.append(idx)
+	_economy.rpc(scores, inventory, ability_uses)
+	_say_all("%s bought the %s!" % [_name(who), table[idx]["name"]])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _ready_up() -> void:
+	if is_host and phase == Phase.SHOP:
+		_shop_ready[_sender()] = true
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _ball_ability(idx: int) -> void:
+	if not is_host or _sender() != ball_peer or phase != Phase.FLIGHT:
+		return
+	if int(ability_uses.get(idx, 0)) <= 0 or ball.grabbing:
+		return
+	ability_uses[idx] -= 1
+	_stat(ball_peer, "abilities")
+	match idx:
+		Tuning.ABILITY_HOP:
+			ball.request_velocity(ball.linear_velocity + Vector3.UP * Tuning.HOP_SPEED)
+			_sound("skip", ball.global_position, true, 0.6)
+			_say_all("HOP!")
+		Tuning.ABILITY_GLUE:
+			_glue_armed = true
+			_say_all("The ball is sticky...")
+		Tuning.ABILITY_BOING:
+			_boing_armed = true
+			_say_all("The ball is springy...")
+	_economy.rpc(scores, inventory, ability_uses)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _request_shove() -> void:
+	if not is_host:
+		return
+	var attacker := _sender()
+	if not golfers.has(attacker) or not avatars.has(attacker):
+		return
+	var since: float = _t - float(_shove_last.get(attacker, -1000.0))
+	var apos: Vector3 = avatars[attacker].global_position
+	# go for the striker if they're close, otherwise whoever's nearest
+	var victim := 0
+	var best := INF
+	for g in golfers:
+		if g == attacker or not avatars.has(g):
+			continue
+		var d: float = apos.distance_to(avatars[g].global_position)
+		if g == striker:
+			d -= 0.5
+		if d < best:
+			best = d
+			victim = g
+	if victim == 0 or not Rules.can_shove(apos, avatars[victim].global_position, since):
+		return
+	_shove_last[attacker] = _t
+	var push: Vector3 = avatars[victim].global_position - apos
+	push.y = 0.0
+	push = (push.normalized() if push.length() > 0.01 else Vector3.FORWARD) * Tuning.SHOVE_KNOCKBACK
+	var new_aim := NAN
+	var stagger := 0.0
+	if victim == striker:
+		_sound("whack", avatars[victim].global_position, true)
+		_sound("oof", avatars[victim].global_position, true, 1.3)
+		_stat(attacker, "shoves")
+		_stat(victim, "shoved")
+		if phase == Phase.CHARGE or phase == Phase.DOWNSWING:
+			power = (power if power > 0.15 else 0.5) * _rng.randf_range(0.5, 1.0)
+			aim_yaw += deg_to_rad(_rng.randf_range(-1.0, 1.0) * Tuning.SHOVE_MISHIT_JITTER)
+			_brace_pressed = true
+			_brace_offset = 99.0
+			_say_all("%s SHOVED %s mid-swing!" % [_name(attacker), _name(victim)])
+			_launch("bad")
+		elif phase == Phase.AIM:
+			aim_yaw += deg_to_rad((1.0 if _rng.randf() < 0.5 else -1.0) * Tuning.SHOVE_AIM_JITTER)
+			new_aim = aim_yaw
+			stagger = Tuning.SHOVE_STAGGER
+			_stagger_until = _t + stagger
+			_say_all("%s shoved %s off their line!" % [_name(attacker), _name(victim)])
+	_shoved.rpc(attacker, victim, push, new_aim, stagger)
+
+#endregion
+
+#region Everyone
+
+@rpc("authority", "call_local", "reliable")
+func _round_started(i: int, bp: int, order: Array, total: int, hole: int, mod: int, gust: Vector3) -> void:
+	modifier = mod
+	wind = gust
+	ball.gravity_scale = Tuning.LOW_GRAVITY_SCALE if mod == Tuning.MOD_LOW_GRAVITY else 1.0
+	ball.damp_scale = Tuning.ICE_DAMP_SCALE if mod == Tuning.MOD_ICE else 1.0
+	_set_night(mod == Tuning.MOD_NIGHT)
+	music.pitch_scale = 0.85 if mod == Tuning.MOD_NIGHT else (0.9 if mod == Tuning.MOD_LOW_GRAVITY else 1.0)
+	ball.wear(int(players.get(bp, {}).get("hat", 0)))
+	round_idx = i
+	rounds_total = total
+	phase = Phase.AIM
+	ball_peer = bp
+	golfers = order
+	_load_hole(hole)
+	var yaw := Hole.yaw_towards(course.tee, course.cup)
+	aim_yaw = yaw
+	strokes = 0
+	last_brace_tier = ""
+	overlay.visible = false
+	shop.visible = false
+	if local_input:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not is_host:
+		ball.reset_visual()
+	for p in avatars:
+		var g: Golfer = avatars[p]
+		g.visible = p != bp
+		g.locked = false
+		g.process_mode = Node.PROCESS_MODE_INHERIT if p != bp else Node.PROCESS_MODE_DISABLED
+		var k := order.find(p)
+		if k >= 0 and p == me:
+			g.teleport(_spot_near(course.tee + Vector3(0, 0, 8), k, order.size(), 4.0))
+	# only the ball gets to see the flag marker
+	camera.set_cull_mask_value(Hole.MARKER_LAYER, me == bp)
+	_cam_yaw = yaw
+	var who := "YOU are the ball!" if me == bp else "%s is the ball!" % _name(bp)
+	var twist := ""
+	if mod != Tuning.MOD_NONE:
+		twist = "\n+ %s: %s" % [Tuning.MODIFIERS[mod]["name"], Tuning.MODIFIERS[mod]["blurb"]]
+	banner.text = "HOLE %d:  %s  --  %s%s\n%s" % [i + 1, course.hole_name.to_upper(), course.blurb, twist, who]
+	_banner_timer = 2.8
+	if me == bp:
+		_maybe_tip("ball")
+
+
+@rpc("authority", "call_local", "reliable")
+func _economy(new_scores: Dictionary, inv: Dictionary, uses: Dictionary) -> void:
+	scores = new_scores
+	inventory = inv
+	ability_uses = uses
+	_refresh_shop()
+
+
+@rpc("authority", "call_local", "reliable")
+func _shop_opened(seconds: float) -> void:
+	phase = Phase.SHOP
+	turn_left = seconds
+	overlay.visible = false
+	shop.visible = true
+	ready_button.disabled = false
+	ready_button.text = "Ready"
+	_refresh_shop()
+	if local_input:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+@rpc("authority", "call_local", "reliable")
+func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary) -> void:
+	striker = who
+	phase = Phase.AIM
+	_local_charging = false
+	_local_power = 0.0
+	_braced_local = false
+	_impact_local = -1.0
+	_swing_anim = 0.0
+	if avatars.has(me):
+		var mine: Golfer = avatars[me]
+		if regroups.has(me):
+			mine.teleport(regroups[me])
+		mine.locked = false
+		if who == me:
+			_local_stick = Rules.usable_stick(inventory.get(me, {}).get("sticks", []), _local_stick)
+			_local_aim = yaw
+			mine.take_stance(ball_pos, yaw, course.ground_y(ball_pos))
+			_cam_yaw = yaw
+	_say("YOUR SHOT!" if who == me else "%s's shot" % _name(who))
+	if me != ball_peer:
+		_maybe_tip("striker" if who == me else "golfer")
+
+
+@rpc("authority", "call_local", "reliable")
+func _downswing_started(impact_in: float) -> void:
+	phase = Phase.DOWNSWING
+	if avatars.has(striker):
+		Sfx.play_at("swing", avatars[striker].global_position + Vector3.UP, world)
+	_impact_local = _t + impact_in
+
+
+@rpc("authority", "call_local", "reliable")
+func _shoved(attacker: int, victim: int, push: Vector3, new_aim: float, stagger: float) -> void:
+	if avatars.has(attacker):
+		avatars[attacker].play_shove()
+	if victim == me and avatars.has(me):
+		avatars[me].knock(push)
+		if not is_nan(new_aim):
+			_local_aim = new_aim
+			_local_charging = false
+			_local_power = 0.0
+			_stagger_local_until = _t + stagger
+
+
+@rpc("authority", "call_local", "reliable")
+func _round_over(i: int, text: String, new_scores: Dictionary) -> void:
+	phase = Phase.ROUND_OVER
+	scores = new_scores
+	overlay_text.text = "ROUND %d OVER\n\n%s\n\n%s" % [i + 1, text, _score_lines()]
+	overlay.visible = true
+
+
+@rpc("authority", "call_local", "reliable")
+func _match_over(final_scores: Dictionary, blame: String) -> void:
+	phase = Phase.MATCH_OVER
+	scores = final_scores
+	var best := -1
+	var winners := []
+	for p in scores:
+		if scores[p] > best:
+			best = scores[p]
+			winners = [p]
+		elif scores[p] == best:
+			winners.append(p)
+	var names := PackedStringArray()
+	for p in winners:
+		names.append(_name(p))
+	overlay_text.text = "MATCH OVER\n\n%s WIN%s\n\n%s\n\nTHE BLAME SCREEN\n%s\n\nBack to the lobby in a few seconds..." % [
+		" & ".join(names), "" if winners.size() > 1 else "S", _score_lines(), blame if blame != "" else "Everyone behaved. Suspicious."]
+	overlay.visible = true
+
+
+@rpc("authority", "call_local", "reliable")
+func _say_rpc(text: String) -> void:
+	_say(text)
+
+
+func _say_all(text: String) -> void:
+	_say_rpc.rpc(text)
+
+
+func _snapshot() -> Array:
+	var q := ball.global_transform.basis.get_rotation_quaternion()
+	return [ball.global_position, ball.linear_velocity if not ball.freeze else Vector3.ZERO, q,
+		ball.pose, ball.at_rest, ball.grabbing, ball.squash, ball.sinking, aim_yaw,
+		phase, striker, strokes, power, turn_left, dignity, ball.air_stamina, ball.zone, last_brace_tier, _t, stick]
+
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func _snap(d: Array) -> void:
+	var off: float = d[18] - _t
+	if not _has_time or absf(off - _time_offset) > 1.0:
+		_time_offset = off
+		_has_time = true
+	else:
+		_time_offset = lerpf(_time_offset, off, 0.05)
+	ball.apply_snapshot(d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7], d[8])
+	aim_yaw = d[8]
+	# The shop is only ever entered through _shop_opened. A late snapshot
+	# mustn't flip a round that's already started back into the shop.
+	var incoming: int = d[9]
+	var entering_shop := incoming == Phase.SHOP and phase != Phase.SHOP
+	if not entering_shop and (phase not in [Phase.ROUND_OVER, Phase.MATCH_OVER] or incoming in [Phase.ROUND_OVER, Phase.MATCH_OVER]):
+		phase = incoming
+	striker = d[10]
+	strokes = d[11]
+	power = d[12]
+	turn_left = d[13]
+	dignity = d[14]
+	ball_air = float(d[15]) / Tuning.AIR_STAMINA
+	ball_zone = d[16]
+	last_brace_tier = d[17]
+	stick = d[19]
+
+
+@rpc("any_peer", "call_remote", "unreliable_ordered")
+func _avatar_state(pos: Vector3, yaw: float, swing: float, shoving: bool) -> void:
+	var s := multiplayer.get_remote_sender_id()
+	if s != me and avatars.has(s):
+		avatars[s].apply_state(pos, yaw, swing, shoving)
+
+
+func _on_peer_left(id: int) -> void:
+	if avatars.has(id):
+		avatars[id].queue_free()
+		avatars.erase(id)
+	var had_name := _name(id)
+	players.erase(id)
+	scores.erase(id)
+	golfers.erase(id)
+	_say("%s left" % had_name)
+	if not is_host:
+		return
+	if phase in [Phase.WAITING, Phase.ROUND_OVER, Phase.MATCH_OVER]:
+		return
+	if id == ball_peer or golfers.is_empty():
+		_say_all("The round ends: someone important left.")
+		_end_round(false)
+	elif id == striker and phase in [Phase.AIM, Phase.CHARGE]:
+		_start_turn()
+
+#endregion
+
+#region Local player
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	course.update_props(host_time())
+	if is_host:
+		_host_tick(delta)
+	# the match can end and the network close in the middle of a tick
+	if multiplayer.multiplayer_peer == null:
+		return
+	_local_tick(delta)
+
+
+func local_swing(yaw: float, pwr: float) -> void:
+	_last_power = pwr
+	if _local_stick == Tuning.STICK_CANNON and avatars.has(me):
+		avatars[me].knock(Vector3(sin(yaw), 0, cos(yaw)) * Tuning.CANNON_RECOIL)
+	_local_charging = false
+	_swing_anim = 0.001
+	_swing.rpc_id(1, yaw, pwr, _local_stick)
+
+
+func _cycle_stick(step: int) -> void:
+	var owned: Array = inventory.get(me, {}).get("sticks", [Tuning.STICK_WOOD]).duplicate()
+	owned.sort()
+	var at := owned.find(_local_stick)
+	_local_stick = owned[wrapi(at + step, 0, owned.size())]
+
+
+func local_buy(kind: String, idx: int) -> void:
+	_buy.rpc_id(1, kind, idx)
+
+
+func local_ready() -> void:
+	ready_button.disabled = true
+	ready_button.text = "Waiting for the others..."
+	_ready_up.rpc_id(1)
+
+
+func local_ability(idx: int) -> void:
+	if me == ball_peer:
+		_ball_ability.rpc_id(1, idx)
+
+
+func local_brace() -> void:
+	if me != ball_peer or _braced_local:
+		return
+	_braced_local = true
+	_ball_brace.rpc_id(1, _t - _impact_local if _impact_local >= 0.0 else -99.0)
+
+
+func local_pose(i: int) -> void:
+	if me == ball_peer:
+		_ball_pose.rpc_id(1, wrapi(i, 0, Tuning.POSES.size()))
+
+
+func local_grab(held: bool) -> void:
+	if me == ball_peer and held != _grab_held:
+		_grab_held = held
+		_ball_grab.rpc_id(1, held)
+
+
+func local_shove() -> void:
+	if me == ball_peer or _t < _shove_ready_at:
+		return
+	_shove_ready_at = _t + Tuning.SHOVE_COOLDOWN
+	if avatars.has(me):
+		avatars[me].play_shove()
+	_request_shove.rpc_id(1)
+
+
+## After the pause menu closes, ignore the click until it's let go.
+func swallow_click() -> void:
+	_swallow_primary = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _local_tick(delta: float) -> void:
+	var mine: Golfer = avatars.get(me)
+	var move := Vector2.ZERO
+	var look := Vector2.ZERO
+	if local_input:
+		if _swallow_primary and not Input.is_action_pressed("primary"):
+			_swallow_primary = false
+		move = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		look = _mouse_delta
+		_mouse_delta = Vector2.ZERO
+		look += Input.get_vector("look_left", "look_right", "look_up", "look_down") * 600.0 * delta
+		look *= Settings.sensitivity
+	# fell off the world, put them back near the ball
+	if mine != null and me != ball_peer and mine.global_position.y < course.fall_y - 8.0:
+		mine.teleport(_spot_near(ball.global_position, 0, 1, 4.0))
+	if me == ball_peer:
+		_tick_as_ball(move, look)
+	elif mine != null:
+		if me == striker and phase in [Phase.AIM, Phase.CHARGE]:
+			_tick_as_striker(delta, move, look, mine)
+		else:
+			_tick_as_golfer(delta, move, look, mine)
+		_send_timer -= delta
+		if _send_timer <= 0.0:
+			_send_timer = 1.0 / 20.0
+			_avatar_state.rpc(mine.global_position, mine.rotation.y, mine.swing_deg(), mine.is_shoving())
+
+
+func _tick_as_ball(move: Vector2, look: Vector2) -> void:
+	_cam_yaw -= look.x * 0.004
+	_cam_pitch = clampf(_cam_pitch - look.y * 0.003, -1.3, 0.3)
+	if not local_input:
+		return
+	if Input.is_action_just_pressed("prev"):
+		local_pose(ball.pose - 1)
+	if Input.is_action_just_pressed("next"):
+		local_pose(ball.pose + 1)
+	# pressing while they're still aiming doesn't count
+	if _primary_just() and phase in [Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
+		local_brace()
+	local_grab(_primary_held() and phase == Phase.FLIGHT)
+	var basis := camera.global_transform.basis
+	var fwd := Vector3(-basis.z.x, 0, -basis.z.z).normalized()
+	var right := Vector3(basis.x.x, 0, basis.x.z).normalized()
+	var dir := right * move.x + fwd * -move.y
+	var crawling := Input.is_action_pressed("crawl") and phase == Phase.AIM
+	if dir.length_squared() > 0.01 and (phase == Phase.FLIGHT or crawling):
+		_ball_move.rpc_id(1, dir, crawling)
+	for k in Tuning.ABILITIES.size():
+		if Input.is_action_just_pressed("ability_%d" % (k + 1)):
+			local_ability(k)
+
+
+func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) -> void:
+	if not _local_charging and local_input:
+		if Input.is_action_just_pressed("prev"):
+			_cycle_stick(-1)
+		if Input.is_action_just_pressed("next"):
+			_cycle_stick(1)
+	if not _local_charging:
+		_local_aim -= look.x * deg_to_rad(Tuning.MOUSE_AIM_DEG_PER_PX)
+		_local_aim -= move.x * deg_to_rad(Tuning.AIM_SPEED_DEG) * delta
+	if local_input and _t >= _stagger_local_until:
+		if _primary_just() and not _local_charging:
+			_local_charging = true
+			_local_power = 0.0
+			_charge_dir = 1.0
+		elif _local_charging and not _primary_held():
+			local_swing(_local_aim, _local_power)
+	if _local_charging:
+		_local_power += _charge_dir * Tuning.CHARGE_RATE * delta
+		if _local_power >= 1.0:
+			_local_power = 1.0
+			_charge_dir = -1.0
+		elif _local_power <= 0.0:
+			_local_power = 0.0
+			_charge_dir = 1.0
+	var behind := ball.global_position - Vector3(-sin(_local_aim), 0, -cos(_local_aim)) * Golfer.STAND_BACK
+	mine.take_stance(ball.global_position, _local_aim, course.ground_y(behind))
+	mine.set_swing(lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, _local_power) if _local_charging else Golfer.ADDRESS_DEG)
+	_striker_update.rpc_id(1, _local_aim, _local_power, _local_charging, _local_stick)
+
+
+func _tick_as_golfer(delta: float, move: Vector2, look: Vector2, mine: Golfer) -> void:
+	_cam_yaw -= look.x * 0.004
+	_cam_pitch = clampf(_cam_pitch - look.y * 0.003, -1.2, 0.5)
+	mine.cam_yaw = _cam_yaw
+	# the striker's own follow-through after letting go
+	if me == striker and phase in [Phase.DOWNSWING, Phase.IMPACT, Phase.FLIGHT, Phase.HOLED]:
+		_swing_anim += delta
+		var target := Golfer.ADDRESS_DEG if phase != Phase.FLIGHT else Golfer.FINISH_DEG
+		mine.set_swing(move_toward(mine.swing_deg(), target, 900.0 * delta))
+		mine.move_input = Vector2.ZERO
+		if phase == Phase.FLIGHT and _swing_anim > 0.6:
+			mine.locked = false
+	else:
+		mine.set_swing(Golfer.ADDRESS_DEG)
+		mine.locked = false
+		mine.move_input = move
+		mine.sprinting = local_input and Input.is_action_pressed("sprint")
+		if local_input and Input.is_action_just_pressed("shove"):
+			local_shove()
+
+
+func _primary_just() -> bool:
+	return not _swallow_primary and Input.is_action_just_pressed("primary")
+
+
+func _primary_held() -> bool:
+	return not _swallow_primary and Input.is_action_pressed("primary")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not local_input or phase == Phase.SHOP:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_mouse_delta += event.relative
+	elif event is InputEventMouseButton and event.pressed:
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			_swallow_primary = true
+		elif me == ball_peer and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			local_pose(ball.pose - 1)
+		elif me == ball_peer and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			local_pose(ball.pose + 1)
+	elif event.is_action_pressed("release_mouse"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		pause_requested.emit()
+
+#endregion
+
+#region View
+
+func _load_hole(idx: int) -> void:
+	if course != null:
+		world.remove_child(course)
+		course.free()
+	course = HOLES[posmod(idx, HOLES.size())].instantiate()
+	# Pose the moving props before the hole goes in the tree. If they jump into
+	# place on their first frame they carry anyone standing nearby with them.
+	course.update_props(host_time())
+	world.add_child(course)
+	world.move_child(course, 0)
+
+
+func _spot_near(center: Vector3, k: int, n: int, radius: float) -> Vector3:
+	var spot := Rules.ring_spot(center, k, n, radius)
+	var b := course.bounds.grow(-2.0)
+	spot.x = clampf(spot.x, b.position.x, b.end.x)
+	spot.z = clampf(spot.z, b.position.y, b.end.y)
+	if course.zone_at(spot) == "ob" or absf(course.ground_y(spot) - course.ground_y(center)) > 3.0:
+		spot = center + Vector3(1.5, 0, 1.5).rotated(Vector3.UP, k * 1.3)
+	spot.y = course.ground_y(spot) + 0.1
+	return spot
+
+
+func _set_night(on: bool) -> void:
+	camera.environment = NIGHT if on else DAY
+	sun.light_energy = 0.12 if on else 1.0
+	sun.light_color = Color(0.6, 0.7, 1.0) if on else Color.WHITE
+	ball.set_glow(on)
+	for p in avatars:
+		avatars[p].set_glow(on)
+
+
+func host_time() -> float:
+	return _t if is_host else _t + _time_offset
+
+
+func _process(delta: float) -> void:
+	_update_camera(delta)
+	_update_preview()
+	_update_hud(delta)
+	_update_scream()
+	# hear things from where you are (your golfer or the ball), not the camera
+	var ear := ball.global_position
+	if me != ball_peer and avatars.has(me):
+		ear = avatars[me].global_position + Vector3.UP * 1.6
+	listener.global_transform = Transform3D(camera.global_transform.basis, ear)
+
+
+func _update_scream() -> void:
+	var scream: AudioStreamPlayer3D = ball.get_node("Scream")
+	var v: Vector3 = ball.linear_velocity if is_host else ball.snapshot_velocity()
+	var flying := phase == Phase.FLIGHT and not ball.at_rest and not ball.grabbing and v.length() > 7.0
+	if flying:
+		scream.pitch_scale = clampf(0.75 + v.length() / 45.0, 0.75, 2.0)
+		scream.volume_db = linear_to_db(clampf(v.length() / 30.0, 0.2, 1.0))
+		if not scream.playing:
+			scream.play()
+	elif scream.playing:
+		scream.stop()
+
+
+## The dotted shot path (striker and ball only) and the power meter.
+func _update_preview() -> void:
+	var swinging := phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]
+	meter.visible = me == striker and swinging and avatars.has(me)
+	if meter.visible:
+		if phase in [Phase.AIM, Phase.CHARGE]:
+			meter.power = _local_power
+		meter.charging = _local_charging
+		meter.last_power = _last_power
+	if not (phase in [Phase.AIM, Phase.CHARGE] and (me == striker or me == ball_peer) and ball.at_rest):
+		preview.hide_path()
+		return
+	# faint full power path while aiming, the real one while charging
+	var yaw := aim_yaw
+	var stk := stick
+	var charging := phase == Phase.CHARGE
+	var pwr := power
+	if me == striker:
+		yaw = _local_aim
+		stk = _local_stick
+		charging = _local_charging
+		pwr = _local_power
+	if not charging:
+		pwr = 1.0
+	if pwr < Tuning.WHIFF_POWER:
+		preview.hide_path()
+		return
+	var bp := ball.global_position
+	var zone := course.zone_at(bp)
+	var v := Rules.launch_velocity(stk, pwr, "good", yaw, 0.0, zone == "green")
+	var pose: Dictionary = Tuning.POSES[ball.pose]
+	if v.y < 0.5:
+		# putting: straight line along the ground
+		var damp: float = float(Tuning.ZONE_DAMP.get(zone, 2.0)) * float(pose["roll_mult"]) * ball.damp_scale
+		preview.show_path(PackedVector3Array([bp, Rules.predict_roll(bp, v, damp)]), 1.0 if charging else 0.0)
+	else:
+		preview.show_path(Rules.predict_arc(bp, v, float(pose["air_damp"]), course.ground_y, 8.0, ball.gravity_scale, wind), 1.0 if charging else 0.0)
+
+
+func _update_camera(delta: float) -> void:
+	var bp := ball.global_position
+	var yaw := _local_aim if me == striker and phase in [Phase.AIM, Phase.CHARGE] else aim_yaw
+	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
+	aim_arrow.visible = phase in [Phase.AIM, Phase.CHARGE]
+	aim_arrow.global_position = Vector3(bp.x, bp.y - Tuning.BALL_RADIUS + 0.06, bp.z) + fwd * 3.6
+	aim_arrow.rotation = Vector3(0, yaw, 0)
+	var target: Vector3
+	var look: Vector3
+	var k := 1.0 - exp(-6.0 * delta)
+	if phase in [Phase.ROUND_OVER, Phase.MATCH_OVER, Phase.HOLED]:
+		target = bp + Vector3(5, 4, 5)
+		look = bp
+	elif me == ball_peer:
+		if phase == Phase.FLIGHT and not ball.at_rest:
+			var v := ball.snapshot_velocity() if not is_host else ball.linear_velocity
+			var flat := Vector3(v.x, 0, v.z)
+			if flat.length() > 1.0:
+				_chase_dir = flat.normalized()
+			var orbit := _chase_dir.rotated(Vector3.UP, _cam_yaw - aim_yaw)
+			target = bp - orbit * 7.0 + Vector3.UP * 3.0
+			look = bp
+		else:
+			# high up behind the ball so it can see the flag over things
+			var dir := fwd.rotated(Vector3.UP, _cam_yaw - aim_yaw)
+			target = bp - dir * 9.0 + Vector3.UP * (11.0 + _cam_pitch * 4.0)
+			look = bp + dir * 14.0
+	elif me == striker and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
+		# low over the shoulder, so the striker can't see much
+		var right := Vector3(cos(yaw), 0, -sin(yaw))
+		target = bp - fwd * 7.0 + right * 2.2 + Vector3.UP * 2.4
+		look = bp + fwd * 30.0 + Vector3.UP * 1.0
+		k = 1.0
+	elif avatars.has(me):
+		var ap: Vector3 = avatars[me].global_position + Vector3.UP * 1.6
+		var dir := Vector3(0, 0, 1).rotated(Vector3.RIGHT, _cam_pitch).rotated(Vector3.UP, _cam_yaw)
+		target = ap + dir * 5.5
+		look = ap + Vector3.UP * 0.3
+		k = 1.0 - exp(-14.0 * delta)
+	else:
+		target = bp + Vector3(6, 5, 6)
+		look = bp
+	target.y = maxf(target.y, course.ground_y(target) + 1.0)
+	camera.global_position = camera.global_position.lerp(target, k)
+	var d := look - camera.global_position
+	if d.length() > 0.05:
+		camera.look_at(look, Vector3.UP if absf(d.normalized().y) < 0.99 else Vector3.FORWARD)
+
+#endregion
+
+#region HUD
+
+func _refresh_shop() -> void:
+	for c in shop_items.get_children():
+		c.queue_free()
+	var pts := int(scores.get(me, 0))
+	var mine: Dictionary = inventory.get(me, {"sticks": [Tuning.STICK_WOOD], "abilities": []})
+	shop_points.text = "You have %d points" % pts
+	for kind in ["stick", "ability"]:
+		var table: Array = Tuning.STICKS if kind == "stick" else Tuning.ABILITIES
+		var owned: Array = mine["sticks"] if kind == "stick" else mine["abilities"]
+		var head := Label.new()
+		head.text = "STICKS  (swap with Q/E)" if kind == "stick" else "BALL ABILITIES  (keys 1/2/3, %d uses a round when you're the ball)" % Tuning.ABILITY_USES
+		head.add_theme_font_size_override("font_size", 20)
+		head.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+		shop_items.add_child(head)
+		for i in table.size():
+			if kind == "stick" and i == Tuning.STICK_WOOD:
+				continue
+			var item: ShopItem = ShopItemScene.instantiate()
+			shop_items.add_child(item)
+			item.show_item(table[i], owned.has(i), pts)
+			item.buy_pressed.connect(local_buy.bind(kind, i))
+
+
+func _on_ready_button_pressed() -> void:
+	local_ready()
+
+
+func _maybe_tip(role: String) -> void:
+	if not local_input or not Settings.show_tips or Settings.tips_seen.has(role):
+		return
+	Settings.tips_seen[role] = true
+	tip.get_node("Text").text = TIPS[role]
+	tip.visible = true
+	_tip_timer = 9.0
+
+
+func _say(text: String) -> void:
+	message.text = text
+	_msg_timer = 2.4
+
+
+func _name(p: int) -> String:
+	if players.has(p):
+		return str(players[p].get("name", "Player"))
+	return "Player %d" % p
+
+
+func _score_lines() -> String:
+	var ids := scores.keys()
+	ids.sort_custom(func(a, b): return scores[a] > scores[b])
+	var lines := PackedStringArray()
+	for p in ids:
+		lines.append("%s   %d" % [_name(p), scores[p]])
+	return "\n".join(lines)
+
+
+func _update_hud(delta: float) -> void:
+	_msg_timer = maxf(0.0, _msg_timer - delta)
+	message.modulate.a = clampf(_msg_timer / 0.5, 0.0, 1.0)
+	_banner_timer = maxf(0.0, _banner_timer - delta)
+	banner.modulate.a = clampf(_banner_timer / 0.6, 0.0, 1.0)
+	if _tip_timer > 0.0:
+		_tip_timer -= delta
+		tip.modulate.a = clampf(_tip_timer / 0.8, 0.0, 1.0)
+		if _tip_timer <= 0.0:
+			tip.visible = false
+	if phase == Phase.SHOP:
+		shop_timer.text = "Next hole in %ds" % ceili(turn_left)
+		top_label.text = "SHOP   --   round %d of %d next   --   %ds" % [round_idx + 2, rounds_total, ceili(turn_left)]
+	else:
+		top_label.text = "ROUND %d/%d   --   BALL: %s   --   SHOT %d/%d   --   STRIKER: %s   --   %ds" % [
+			round_idx + 1, rounds_total, _name(ball_peer), mini(strokes + 1, Tuning.STROKE_CAP), Tuning.STROKE_CAP,
+			_name(striker), ceili(turn_left)]
+		if wind != Vector3.ZERO and phase != Phase.MATCH_OVER:
+			var cb := camera.global_transform.basis
+			var side := wind.dot(Vector3(cb.x.x, 0, cb.x.z).normalized())
+			var ahead := wind.dot(Vector3(-cb.z.x, 0, -cb.z.z).normalized())
+			var dir_text := ("blowing right" if side > 0.0 else "blowing left") if absf(side) > absf(ahead) else ("at your back" if ahead > 0.0 else "in your face")
+			top_label.text += "   --   WIND %s" % dir_text
+	var board_lines := PackedStringArray()
+	var ids := scores.keys()
+	ids.sort_custom(func(a, b): return scores[a] > scores[b])
+	for p in ids:
+		var tag := "  (ball)" if p == ball_peer else ("  (swinging)" if p == striker else "")
+		board_lines.append("%s%s   %d" % [_name(p) + (" (you)" if p == me else ""), tag, scores[p]])
+	board.text = "\n".join(board_lines)
+
+	var to_flag := Vector2(ball.global_position.x - course.cup.x, ball.global_position.z - course.cup.z).length()
+	var air := ball.air_stamina / Tuning.AIR_STAMINA if is_host else ball_air
+	if me == ball_peer:
+		var p: Dictionary = Tuning.POSES[ball.pose]
+		role_label.text = "YOU ARE THE BALL"
+		line1.text = "Pose:  < %s >  (%s)" % [p["name"], p["blurb"]]
+		var brace_text := "Brace: wait for the swing..."
+		var fill := 0.0
+		if phase == Phase.CHARGE:
+			brace_text = "Brace: get ready..." if not _braced_local else "Brace: TOO EARLY"
+		elif phase in [Phase.DOWNSWING, Phase.IMPACT] and _impact_local >= 0.0:
+			fill = clampf(1.0 - (_impact_local - _t) / Tuning.DOWNSWING_TIME, 0.0, 1.0)
+			brace_text = "BRACE NOW!" if absf(_t - _impact_local) <= Tuning.BRACE_GOOD else "Brace: incoming..."
+		elif last_brace_tier != "":
+			brace_text = "Last brace: %s" % last_brace_tier.to_upper()
+		bar1.visible = true
+		bar1.value = fill
+		line2.text = brace_text
+		bar2.value = air
+		bar2.visible = true
+		line3.text = "Dignity %d     Flag %d m     Lie: %s     Sink it for a friend: you get %d too" % [
+			dignity, roundi(to_flag), ball.zone if is_host else ball_zone, Tuning.POINTS_BALL]
+		hint.text = HINT_BALL
+		var ab := PackedStringArray()
+		for k in Tuning.ABILITIES.size():
+			if ability_uses.has(k):
+				ab.append("[%d] %s x%d" % [k + 1, Tuning.ABILITIES[k]["name"], int(ability_uses[k])])
+		extra.text = "   ".join(ab) if not ab.is_empty() else "No abilities (buy them in the shop)"
+	elif me == striker and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
+		role_label.text = "YOUR SHOT" + ("   (STAGGERED!)" if _t < _stagger_local_until else "")
+		var st: Dictionary = Tuning.STICKS[_local_stick]
+		var n_owned: int = inventory.get(me, {}).get("sticks", [0]).size()
+		line1.text = "Stick: %s%s  (%s)%s" % ["< " if n_owned > 1 else "", st["name"] + (" >" if n_owned > 1 else ""), st["blurb"],
+			"   putting" if course.zone_at(ball.global_position) == "green" else ""]
+		bar1.visible = false
+		line2.text = ""
+		bar2.visible = false
+		line3.text = ""
+		hint.text = HINT_STRIKER
+		extra.text = "Your points: %d" % int(scores.get(me, 0))
+	else:
+		role_label.text = "GOLFER"
+		line1.text = "Waiting for %s to swing" % _name(striker) if phase in [Phase.AIM, Phase.CHARGE] else ""
+		bar1.visible = true
+		bar1.value = clampf(1.0 - (_shove_ready_at - _t) / Tuning.SHOVE_COOLDOWN, 0.0, 1.0)
+		line2.text = "Shove ready" if _t >= _shove_ready_at else "Shove recharging..."
+		bar2.visible = false
+		line3.text = "Get close to the striker and shove them to ruin their swing."
+		hint.text = HINT_GOLFER
+		if phase in [Phase.AIM, Phase.CHARGE]:
+			extra.text = "Your points: %d   (%s has the %s)" % [int(scores.get(me, 0)), _name(striker), Tuning.STICKS[stick]["name"]]
+		else:
+			extra.text = "Your points: %d" % int(scores.get(me, 0))
+
+#endregion

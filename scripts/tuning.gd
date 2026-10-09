@@ -1,0 +1,135 @@
+class_name Tuning
+extends RefCounted
+## All the feel numbers in one place.
+
+const BALL_RADIUS := 0.5
+
+# Sticks. Everyone starts with the wooden stick and can buy the rest.
+# speed = launch speed at full power (m/s), angle = launch angle (degrees),
+# wobble = how far a bad brace sprays the shot sideways.
+const STICK_WOOD := 0
+const STICK_PAN := 1
+const STICK_BAT := 2
+const STICK_CUE := 3
+const STICK_CANNON := 4
+const STICKS := [
+	{"name": "Wooden stick", "blurb": "does a bit of everything", "speed": 30.0, "angle": 28.0, "wobble": 1.0, "price": 0},
+	{"name": "Frying pan", "blurb": "high lob over anything", "speed": 24.0, "angle": 58.0, "wobble": 1.0, "price": 40},
+	{"name": "Baseball bat", "blurb": "long and low, rolls for miles", "speed": 44.0, "angle": 11.0, "wobble": 1.4, "price": 60},
+	{"name": "Pool cue", "blurb": "dead straight: shrugs off a bad brace", "speed": 16.0, "angle": 0.0, "wobble": 0.25, "price": 30},
+	{"name": "Cannon", "blurb": "absurdly far, absurdly wild, and it kicks", "speed": 58.0, "angle": 30.0, "wobble": 2.2, "price": 120},
+]
+const CANNON_RECOIL := 12.0
+const PUTT_SPEED_MULT := 0.4      # on the green a stick hits flat and softer
+const CUE_PUTT_MULT := 0.8        # the cue is already flat so it keeps more
+
+# Ball abilities, bought in the shop. ABILITY_USES uses of each per round as the ball.
+const ABILITY_HOP := 0
+const ABILITY_GLUE := 1
+const ABILITY_BOING := 2
+const ABILITIES := [
+	{"name": "Hop", "blurb": "jump in mid-air", "price": 20},
+	{"name": "Glue", "blurb": "stop dead on the next touch", "price": 20},
+	{"name": "Boing", "blurb": "next landing bounces sky-high", "price": 20},
+]
+const ABILITY_USES := 2
+const HOP_SPEED := 9.0
+const BOING_SPEED := 14.0
+const SHOP_TIME := 20.0
+
+# Hole modifiers. From round 2 on a round might get one.
+const MOD_NONE := 0
+const MOD_LOW_GRAVITY := 1
+const MOD_GALE := 2
+const MOD_ICE := 3
+const MOD_NIGHT := 4
+const MODIFIERS := [
+	{"name": "", "blurb": ""},
+	{"name": "LOW GRAVITY", "blurb": "everything floats"},
+	{"name": "GALE", "blurb": "the wind is howling"},
+	{"name": "ICE", "blurb": "the whole course has frozen over"},
+	{"name": "NIGHT GOLF", "blurb": "bring a torch"},
+]
+const MODIFIER_CHANCE := 0.5
+const LOW_GRAVITY_SCALE := 0.45
+const GALE_ACCEL := 3.5            # m/s^2 on the ball in the air
+const ICE_DAMP_SCALE := 0.3
+
+# The ball player's poses. air_damp = drag in flight, roll_mult scales ground
+# drag, bounce = physics bounce, steer = air control (m/s^2).
+const POSE_TUCK := 0
+const POSE_STARFISH := 1
+const POSE_PLANK := 2
+const POSES := [
+	{"name": "Tuck", "blurb": "rolls far, bounces", "air_damp": 0.02, "roll_mult": 0.6, "bounce": 0.35, "steer": 4.0},
+	{"name": "Starfish", "blurb": "floats, steers, stops dead", "air_damp": 0.55, "roll_mult": 2.2, "bounce": 0.08, "steer": 10.0},
+	{"name": "Plank", "blurb": "skips on water", "air_damp": 0.12, "roll_mult": 1.4, "bounce": 0.22, "steer": 5.0},
+]
+
+# Ground drag per zone while the ball is touching something.
+const ZONE_DAMP := {"tee": 1.8, "fairway": 1.8, "green": 0.9, "rough": 3.0, "sand": 7.0, "ob": 2.0,
+	"jam": 12.0, "butter": 0.15, "spoon": 0.1}
+
+# Swing: hold to charge (the meter goes up and down), let go to swing.
+const CHARGE_RATE := 1.1
+const WHIFF_POWER := 0.08         # below this you just hit the ball in the face
+const AIM_SPEED_DEG := 70.0
+const MOUSE_AIM_DEG_PER_PX := 0.12
+const DOWNSWING_TIME := 0.35
+
+# Brace: the ball presses right when the club hits. Timed on the ball
+# player's own machine so lag doesn't matter.
+const BRACE_PERFECT := 0.07
+const BRACE_GOOD := 0.16
+const BRACE_MULT := {"perfect": 1.12, "good": 1.0, "bad": 0.78}
+const BRACE_YAW_JITTER := {"perfect": 0.0, "good": 3.0, "bad": 14.0}   # degrees
+const BRACE_SPIN := {"perfect": 2.0, "good": 6.0, "bad": 25.0}         # rad/s
+
+# Flight and landing.
+const AIR_STAMINA := 1.6          # seconds of steering per shot
+const GRAB_MAX_TIME := 3.0
+const REST_SPEED := 0.35
+const REST_TIME := 0.6
+const MAX_FLIGHT_TIME := 25.0
+const HARD_HIT_DV := 22.0
+const SKIP_MIN_SPEED := 7.0
+const SKIP_KEEP := 0.8
+const SKIP_MIN_UP := 3.0
+const HOLE_RADIUS := 0.85
+const HOLE_MAX_SPEED := 7.0
+
+# Crawling to a better lie costs a stroke.
+const CRAWL_SPEED := 1.6
+const CRAWL_MAX := 3.0
+
+const DIGNITY_START := 100
+const DIGNITY_WATER := 12
+const DIGNITY_SAND := 5
+const DIGNITY_OOF := 6
+const DIGNITY_WHIFF := 15
+const DIGNITY_CRAWL := 8
+
+# Party rules.
+const STROKE_CAP := 8             # nobody scores if it isn't in by then
+const POINTS_SINKER := 50
+const POINTS_BALL := 30
+const TURN_TIME := 20.0
+const ROUND_END_PAUSE := 4.0
+const REGROUP_DISTANCE := 25.0    # golfers further away than this get moved up
+const REGROUP_RADIUS := 7.0
+
+# Golfers on foot, and shoving.
+const WALK_SPEED := 6.0
+const SPRINT_SPEED := 10.0
+const GRAVITY := 20.0
+const SHOVE_RANGE := 2.6
+const SHOVE_COOLDOWN := 4.0
+const SHOVE_KNOCKBACK := 7.0
+const SHOVE_MISHIT_JITTER := 35.0  # degrees, shoved mid-swing
+const SHOVE_AIM_JITTER := 30.0     # degrees, shoved while aiming
+const SHOVE_STAGGER := 1.5         # seconds before the striker can swing again
+
+# Network.
+const DEFAULT_PORT := 7777
+const MAX_PLAYERS := 8
+const SNAPSHOT_HZ := 30.0

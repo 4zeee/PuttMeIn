@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://cji4i7khcngo2"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6u878"]
+albedo_color = Color(1, 0.8, 0.15, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mlh5f"]
+top_radius = 0.17
+bottom_radius = 0.17
+height = 0.1
+radial_segments = 20
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_7m38a"]
+top_radius = 0.0
+bottom_radius = 0.045
+height = 0.14
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lp7m0"]
+albedo_color = Color(0.9, 0.1, 0.2, 1)
+roughness = 0.7
+
+[sub_resource type="SphereMesh" id="SphereMesh_aoqcm"]
+radius = 0.03
+height = 0.06
+
+[node name="Crown" type="Node3D" unique_id=955765765]
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=2076044717]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("StandardMaterial3D_6u878")
+mesh = SubResource("CylinderMesh_mlh5f")
+
+[node name="Spike" type="MeshInstance3D" parent="." unique_id=1886340055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.16, 0)
+material_override = SubResource("StandardMaterial3D_6u878")
+mesh = SubResource("CylinderMesh_7m38a")
+
+[node name="Gem" type="MeshInstance3D" parent="." unique_id=1058280986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.05, 0)
+material_override = SubResource("StandardMaterial3D_lp7m0")
+mesh = SubResource("SphereMesh_aoqcm")
+
+[node name="Spike2" type="MeshInstance3D" parent="." unique_id=1534365226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.043, 0.16, 0.133)
+material_override = SubResource("StandardMaterial3D_6u878")
+mesh = SubResource("CylinderMesh_7m38a")
+
+[node name="Gem2" type="MeshInstance3D" parent="." unique_id=1581034369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.053, 0.05, 0.162)
+material_override = SubResource("StandardMaterial3D_lp7m0")
+mesh = SubResource("SphereMesh_aoqcm")
+
+[node name="Spike3" type="MeshInstance3D" parent="." unique_id=816073180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.113, 0.16, 0.082)
+material_override = SubResource("StandardMaterial3D_6u878")
+mesh = SubResource("CylinderMesh_7m38a")
+
+[node name="Gem3" type="MeshInstance3D" parent="." unique_id=1371898799]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.138, 0.05, 0.1)
+material_override = SubResource("StandardMaterial3D_lp7m0")
+mesh = SubResource("SphereMesh_aoqcm")
+
+[node name="Spike4" type="MeshInstance3D" parent="." unique_id=649716633]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.113, 0.16, -0.082)
+material_override = SubResource("StandardMaterial3D_6u878")
+mesh = SubResource("CylinderMesh_7m38a")
+
+[node name="Gem4" type="MeshInstance3D" parent="." unique_id=1425490042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.138, 0.05, -0.1)
+material_override = SubResource("StandardMaterial3D_lp7m0")
+mesh = SubResource("SphereMesh_aoqcm")
+
+[node name="Spike5" type="MeshInstance3D" parent="." unique_id=1810248336]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.043, 0.16, -0.133)
+material_override = SubResource("StandardMaterial3D_6u878")
+mesh = SubResource("CylinderMesh_7m38a")
+
+[node name="Gem5" type="MeshInstance3D" parent="." unique_id=297315167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.053, 0.05, -0.162)
+material_override = SubResource("StandardMaterial3D_lp7m0")
+mesh = SubResource("SphereMesh_aoqcm")

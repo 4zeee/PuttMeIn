@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://xdrohi43xhor"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nds7w"]
+albedo_color = Color(1, 0.45, 0.1, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_202ui"]
+size = Vector3(0.34, 0.03, 0.34)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_f4ro3"]
+top_radius = 0.0
+bottom_radius = 0.15
+height = 0.5
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3x2eq"]
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_c5s0w"]
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.07
+radial_segments = 20
+
+[node name="TrafficCone" type="Node3D" unique_id=1401179552]
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=904054064]
+material_override = SubResource("StandardMaterial3D_nds7w")
+mesh = SubResource("BoxMesh_202ui")
+
+[node name="Cone" type="MeshInstance3D" parent="." unique_id=1208357368]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0)
+material_override = SubResource("StandardMaterial3D_nds7w")
+mesh = SubResource("CylinderMesh_f4ro3")
+
+[node name="Stripe" type="MeshInstance3D" parent="." unique_id=799699519]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+material_override = SubResource("StandardMaterial3D_3x2eq")
+mesh = SubResource("CylinderMesh_c5s0w")

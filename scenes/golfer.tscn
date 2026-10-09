@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://y58uvv41br10"]
+
+[ext_resource type="Script" uid="uid://bodtensad3rhs" path="res://scripts/golfer.gd" id="1_cxr87"]
+[ext_resource type="PackedScene" uid="uid://cwvowt3oxp203" path="res://assets/mini-characters/character-male-a.glb" id="2_qgc3w"]
+[ext_resource type="PackedScene" uid="uid://cqtol55xdvp7p" path="res://assets/minigolf-kit/club-red.glb" id="3_7kjpo"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pumlc"]
+radius = 0.35
+height = 1.8
+
+[node name="Golfer" type="CharacterBody3D" unique_id=1302093324]
+collision_layer = 4
+script = ExtResource("1_cxr87")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1553890497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_pumlc")
+
+[node name="Model" type="Node3D" parent="." unique_id=22559121]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="character-male-a" parent="Model" unique_id=319488951 instance=ExtResource("2_qgc3w")]
+transform = Transform3D(2.68, 0, 0, 0, 2.68, 0, 0, 0, 2.68, 0, 0, 0)
+
+[node name="Pivot" type="Node3D" parent="." unique_id=709341178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+
+[node name="Club" parent="Pivot" unique_id=1480860342 instance=ExtResource("3_7kjpo")]
+transform = Transform3D(1.43, 0, 0, 0, 1.43, 0, 0, 0, 1.43, 0, -0.402, 0.018)
+
+[node name="NameLabel" type="Label3D" parent="." unique_id=1593308789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+pixel_size = 0.006
+billboard = 1
+font_size = 48
+
+[node name="Glow" type="OmniLight3D" parent="." unique_id=1229454825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+visible = false
+light_energy = 1.2
+omni_range = 6.0

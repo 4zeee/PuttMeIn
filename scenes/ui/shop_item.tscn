@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://bkysoifeyr4v4"]
+
+[ext_resource type="Script" uid="uid://buawa4cakvijf" path="res://scripts/ui/shop_item.gd" id="1_strbt"]
+
+[node name="ShopItem" type="HBoxContainer" unique_id=81295868]
+script = ExtResource("1_strbt")
+
+[node name="Label" type="Label" parent="." unique_id=1721367604]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "Frying pan  --  high lob over anything"
+
+[node name="BuyButton" type="Button" parent="." unique_id=1149910543]
+custom_minimum_size = Vector2(170, 34)
+layout_mode = 2
+text = "Buy  40"
+
+[connection signal="pressed" from="BuyButton" to="." method="_on_buy_button_pressed"]

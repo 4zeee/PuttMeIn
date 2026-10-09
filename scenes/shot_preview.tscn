@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://dccnj0hughmln"]
+
+[ext_resource type="Script" uid="uid://cb7oj2m11udbd" path="res://scripts/shot_preview.gd" id="1_vg4nb"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4jud5"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.82, 0.18, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_v7k3r"]
+radius = 0.32
+height = 0.64
+radial_segments = 8
+rings = 4
+
+[sub_resource type="MultiMesh" id="MultiMesh_vdcal"]
+transform_format = 1
+instance_count = 48
+visible_instance_count = 0
+mesh = SubResource("SphereMesh_v7k3r")
+
+[sub_resource type="TorusMesh" id="TorusMesh_5ng45"]
+inner_radius = 1.5
+outer_radius = 2.0
+rings = 24
+
+[node name="ShotPreview" type="Node3D" unique_id=754816593]
+script = ExtResource("1_vg4nb")
+
+[node name="Dots" type="MultiMeshInstance3D" parent="." unique_id=1265689941]
+material_override = SubResource("StandardMaterial3D_4jud5")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_vdcal")
+
+[node name="Ring" type="MeshInstance3D" parent="." unique_id=696420143]
+material_override = SubResource("StandardMaterial3D_4jud5")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_5ng45")

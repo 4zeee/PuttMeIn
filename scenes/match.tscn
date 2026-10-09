@@ -1,0 +1,345 @@
+[gd_scene format=3 uid="uid://b6lt4ndoic148"]
+
+[ext_resource type="Script" uid="uid://b063kisdg0um8" path="res://scripts/match.gd" id="1_4bnf7"]
+[ext_resource type="PackedScene" uid="uid://cj7j7uyadvlcn" path="res://scenes/ball.tscn" id="2_d32o3"]
+[ext_resource type="PackedScene" uid="uid://dccnj0hughmln" path="res://scenes/shot_preview.tscn" id="4_wji1o"]
+[ext_resource type="Environment" uid="uid://bf4xdw7jct6d7" path="res://environments/day.tres" id="6_h2re8"]
+[ext_resource type="AudioStream" uid="uid://ct26ujha80qxc" path="res://assets/sounds/music.wav" id="7_7i3ei"]
+[ext_resource type="Theme" uid="uid://chlpnqusuce8r" path="res://scenes/ui/hud_theme.tres" id="8_yqc4m"]
+[ext_resource type="Script" uid="uid://urg1vilhnuxo" path="res://scripts/ui/power_meter.gd" id="9_jatkr"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ajgpd"]
+shading_mode = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_o6laj"]
+size = Vector3(0.18, 0.04, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6dqyn"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.1, 0.12, 0.18, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.82, 0.18, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_seq6g"]
+content_margin_left = 28.0
+content_margin_top = 28.0
+content_margin_right = 28.0
+content_margin_bottom = 28.0
+bg_color = Color(0, 0, 0, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gjxav"]
+content_margin_left = 26.0
+content_margin_top = 26.0
+content_margin_right = 26.0
+content_margin_bottom = 26.0
+bg_color = Color(0.08, 0.1, 0.14, 0.92)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="Match" type="Control" unique_id=329439300]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_4bnf7")
+
+[node name="ViewportContainer" type="SubViewportContainer" parent="." unique_id=11170184]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="ViewportContainer" unique_id=716339173]
+own_world_3d = true
+audio_listener_enable_3d = true
+size = Vector2i(1600, 900)
+
+[node name="World" type="Node3D" parent="ViewportContainer/SubViewport" unique_id=330554017]
+
+[node name="Sun" type="DirectionalLight3D" parent="ViewportContainer/SubViewport/World" unique_id=1205416192]
+transform = Transform3D(0.81915206, 0.46984634, -0.32898995, 0, 0.57357645, 0.81915206, 0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Ball" parent="ViewportContainer/SubViewport/World" unique_id=233509764 instance=ExtResource("2_d32o3")]
+
+[node name="AimArrow" type="MeshInstance3D" parent="ViewportContainer/SubViewport/World" unique_id=1026848082]
+material_override = SubResource("StandardMaterial3D_ajgpd")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_o6laj")
+
+[node name="ShotPreview" parent="ViewportContainer/SubViewport/World" unique_id=754816593 instance=ExtResource("4_wji1o")]
+
+[node name="Listener" type="AudioListener3D" parent="ViewportContainer/SubViewport/World" unique_id=386139613]
+current = true
+
+[node name="Camera3D" type="Camera3D" parent="ViewportContainer/SubViewport" unique_id=1469220522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 12)
+cull_mask = 1048573
+environment = ExtResource("6_h2re8")
+current = true
+fov = 70.0
+far = 1000.0
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=1351876666]
+stream = ExtResource("7_7i3ei")
+volume_db = -10.0
+autoplay = true
+bus = &"Music"
+
+[node name="HUD" type="Control" parent="." unique_id=1461594651]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("8_yqc4m")
+
+[node name="Top" type="Label" parent="HUD" unique_id=1953550075]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -162.5
+offset_top = 10.0
+offset_right = 162.5
+offset_bottom = 41.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 22
+text = "ROUND 1/3   --   BALL: Player   --   SHOT 1/8"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="HUD" unique_id=1717572191]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -0.5
+offset_top = 56.0
+offset_right = 0.5
+offset_bottom = 111.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+
+[node name="Banner" type="Label" parent="HUD" unique_id=874796961]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -0.5
+offset_top = 40.0
+offset_right = 0.5
+offset_bottom = 40.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="Board" type="Label" parent="HUD" unique_id=1003875179]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -440.0
+offset_top = 48.0
+offset_right = -16.0
+offset_bottom = 300.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 2
+
+[node name="Tip" type="PanelContainer" parent="HUD" unique_id=248079674]
+visible = false
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 18.0
+offset_top = -160.0
+offset_right = 470.0
+offset_bottom = 40.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_6dqyn")
+
+[node name="Text" type="Label" parent="HUD/Tip" unique_id=1023079531]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 3
+
+[node name="PowerMeter" type="Control" parent="HUD" unique_id=1930620650]
+visible = false
+custom_minimum_size = Vector2(560, 64)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -120.0
+offset_right = 280.0
+offset_bottom = -56.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("9_jatkr")
+
+[node name="Info" type="MarginContainer" parent="HUD" unique_id=451271474]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Info" unique_id=202822871]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Role" type="Label" parent="HUD/Info/VBox" unique_id=905215679]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "GOLFER"
+
+[node name="Line1" type="Label" parent="HUD/Info/VBox" unique_id=1646154493]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="Bar1" type="ProgressBar" parent="HUD/Info/VBox" unique_id=2085884024]
+custom_minimum_size = Vector2(300, 16)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Line2" type="Label" parent="HUD/Info/VBox" unique_id=241466336]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="Bar2" type="ProgressBar" parent="HUD/Info/VBox" unique_id=1474222497]
+custom_minimum_size = Vector2(300, 16)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Line3" type="Label" parent="HUD/Info/VBox" unique_id=734882117]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+
+[node name="Extra" type="Label" parent="HUD/Info/VBox" unique_id=577360148]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="Hint" type="Label" parent="HUD/Info/VBox" unique_id=1605323444]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+
+[node name="Overlay" type="PanelContainer" parent="HUD" unique_id=2065868384]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_seq6g")
+
+[node name="Text" type="Label" parent="HUD/Overlay" unique_id=312276015]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "ROUND 1 OVER"
+horizontal_alignment = 1
+
+[node name="Shop" type="PanelContainer" parent="HUD" unique_id=343936680]
+visible = false
+custom_minimum_size = Vector2(720, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gjxav")
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Shop" unique_id=540183516]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="HUD/Shop/VBox" unique_id=1959682436]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "THE PRO SHOP"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="HUD/Shop/VBox" unique_id=427960665]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Points are your score AND your money. Every buy costs you the lead."
+horizontal_alignment = 1
+
+[node name="Points" type="Label" parent="HUD/Shop/VBox" unique_id=1156397852]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "You have 0 points"
+horizontal_alignment = 1
+
+[node name="Items" type="VBoxContainer" parent="HUD/Shop/VBox" unique_id=1457887295]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Timer" type="Label" parent="HUD/Shop/VBox" unique_id=1520475292]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="ReadyButton" type="Button" parent="HUD/Shop/VBox" unique_id=1754579510]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Ready"
+
+[connection signal="came_to_rest" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_came_to_rest"]
+[connection signal="hard_hit" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_hard_hit"]
+[connection signal="pressed" from="HUD/Shop/VBox/ReadyButton" to="." method="_on_ready_button_pressed"]

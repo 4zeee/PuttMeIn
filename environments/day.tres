@@ -1,0 +1,28 @@
+[gd_resource type="Environment" format=3 uid="uid://bf4xdw7jct6d7"]
+
+[ext_resource type="Shader" uid="uid://pa5c4il5nber" path="res://shaders/sky.gdshader" id="1_74ya2"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kd1hw"]
+resource_name = "SkyMaterial"
+shader = ExtResource("1_74ya2")
+shader_parameter/top_color = null
+shader_parameter/horizon_color = null
+shader_parameter/below_color = null
+shader_parameter/cloud_cover = null
+shader_parameter/cloud_scale = null
+
+[sub_resource type="Sky" id="Sky_yi1q0"]
+sky_material = SubResource("ShaderMaterial_kd1hw")
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky_yi1q0")
+ambient_light_source = 2
+ambient_light_color = Color(0.6, 0.66, 0.76, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_exposure = 0.85
+fog_enabled = true
+fog_light_color = Color(0.78, 0.87, 0.97, 1)
+fog_density = 0.0002
+fog_sky_affect = 0.0

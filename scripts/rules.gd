@@ -1,0 +1,160 @@
+class_name Rules
+extends RefCounted
+## Shot maths, scoring and turn order.
+
+
+static func brace_tier(offset: float, pressed: bool) -> String:
+	if not pressed:
+		return "bad"
+	var off := absf(offset)
+	if off <= Tuning.BRACE_PERFECT:
+		return "perfect"
+	if off <= Tuning.BRACE_GOOD:
+		return "good"
+	return "bad"
+
+
+## On the green every stick hits flat along the ground.
+static func launch_velocity(stick_idx: int, pwr: float, tier: String, yaw: float, jitter_deg: float, on_green: bool) -> Vector3:
+	var s: Dictionary = Tuning.STICKS[clampi(stick_idx, 0, Tuning.STICKS.size() - 1)]
+	var speed: float = float(s["speed"]) * pwr * float(Tuning.BRACE_MULT[tier])
+	var ang := deg_to_rad(float(s["angle"]))
+	if on_green:
+		speed *= Tuning.CUE_PUTT_MULT if stick_idx == Tuning.STICK_CUE else Tuning.PUTT_SPEED_MULT
+		ang = 0.0
+	var y := yaw + deg_to_rad(jitter_deg)
+	var flat := Vector3(-sin(y), 0.0, -cos(y))
+	return flat * cos(ang) * speed + Vector3.UP * sin(ang) * speed
+
+
+## Steps the same gravity and drag as the physics until the ball hits the
+## ground. ground is the hole's ground_y.
+static func predict_arc(start: Vector3, v0: Vector3, air_damp: float, ground: Callable, max_time: float = 8.0,
+		gravity_scale: float = 1.0, accel: Vector3 = Vector3.ZERO) -> PackedVector3Array:
+	var pts := PackedVector3Array()
+	var p := start
+	var v := v0
+	var g := float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)) * gravity_scale
+	var dt := 1.0 / 60.0
+	var t := 0.0
+	pts.append(p)
+	while t < max_time:
+		v.y -= g * dt
+		v += accel * dt
+		v *= maxf(1.0 - air_damp * dt, 0.0)
+		p += v * dt
+		t += dt
+		var floor_y: float = ground.call(p) + Tuning.BALL_RADIUS
+		if p.y <= floor_y and v.y < 0.0:
+			p.y = floor_y
+			pts.append(p)
+			break
+		pts.append(p)
+	return pts
+
+
+## Where a putt stops. With linear damping the distance is speed / damp.
+static func predict_roll(start: Vector3, v0: Vector3, roll_damp: float) -> Vector3:
+	var flat := Vector3(v0.x, 0.0, v0.z)
+	if flat.length() < 0.01 or roll_damp <= 0.0:
+		return start
+	return start + flat.normalized() * (flat.length() / roll_damp)
+
+
+# The blame screen at the end of a match: [title, stat, text].
+const AWARDS := [
+	["BUTTERFINGERS", "whiffs", "hit the ball in the face %d times"],
+	["MENACE", "shoves", "shoved the striker %d times"],
+	["PUNCHING BAG", "shoved", "got shoved %d times"],
+	["SPLASH ZONE", "splashes", "found water or out of bounds %d times"],
+	["SPITEFUL BALL", "denied", "refused to go in %d times"],
+	["BIG SPENDER", "spent", "blew %d points in the shop"],
+	["LONG DRIVE", "longest", "hit one %d m"],
+	["SHARPSHOOTER", "sunk", "sank %d holes"],
+	["SHOW-OFF", "abilities", "used %d ball abilities"],
+]
+
+
+## stats is peer -> {stat: number}. Returns [[title, peer, text], ...].
+static func awards(stats: Dictionary) -> Array:
+	var out: Array = []
+	var ids: Array = stats.keys()
+	ids.sort()
+	for a: Array in AWARDS:
+		var best := 0.0
+		var who := 0
+		for p in ids:
+			var v := float(stats[p].get(a[1], 0))
+			if v > best:
+				best = v
+				who = p
+		if who != 0:
+			out.append([a[0], who, a[2] % roundi(best)])
+	return out
+
+
+static func score_name(n: int, par: int) -> String:
+	if n == 1:
+		return "HOLE IN ONE"
+	match n - par:
+		-3: return "albatross"
+		-2: return "eagle"
+		-1: return "birdie"
+		0: return "par"
+		1: return "bogey"
+		2: return "double bogey"
+	return "+%d" % (n - par)
+
+
+## Who's the ball each round. Everyone goes once before anyone goes twice.
+static func ball_order(peer_ids: Array, seed_value: int) -> Array:
+	var ids := peer_ids.duplicate()
+	ids.sort()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for i in range(ids.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = ids[i]
+		ids[i] = ids[j]
+		ids[j] = tmp
+	return ids
+
+
+# rotates who tees off first
+static func golfer_order(peer_ids: Array, ball_peer: int, round_idx: int) -> Array:
+	var ids := peer_ids.duplicate()
+	ids.sort()
+	ids.erase(ball_peer)
+	if ids.is_empty():
+		return ids
+	var shift := round_idx % ids.size()
+	return ids.slice(shift) + ids.slice(0, shift)
+
+
+## Sinker and ball both score.
+static func hole_points(sinker: int, ball_peer: int, holed: bool) -> Dictionary:
+	if not holed or sinker == 0:
+		return {}
+	return {sinker: Tuning.POINTS_SINKER, ball_peer: Tuning.POINTS_BALL}
+
+
+static func stick_jitter(stick_idx: int, tier: String) -> float:
+	var s: Dictionary = Tuning.STICKS[clampi(stick_idx, 0, Tuning.STICKS.size() - 1)]
+	return float(Tuning.BRACE_YAW_JITTER[tier]) * float(s["wobble"])
+
+
+static func usable_stick(owned: Array, wanted: int) -> int:
+	return wanted if owned.has(wanted) else Tuning.STICK_WOOD
+
+
+static func can_buy(points: int, price: int, already_owned: bool) -> bool:
+	return not already_owned and points >= price
+
+
+static func can_shove(attacker_pos: Vector3, victim_pos: Vector3, since_last: float) -> bool:
+	return since_last >= Tuning.SHOVE_COOLDOWN and attacker_pos.distance_to(victim_pos) <= Tuning.SHOVE_RANGE
+
+
+static func ring_spot(center: Vector3, index: int, count: int, radius: float) -> Vector3:
+	var a := TAU * float(index) / float(maxi(count, 1)) + 0.4
+	return center + Vector3(cos(a), 0.0, sin(a)) * radius

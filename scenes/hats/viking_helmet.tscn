@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://dtj6gvgffbu4w"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oeixo"]
+albedo_color = Color(0.55, 0.55, 0.6, 1)
+roughness = 0.7
+
+[sub_resource type="SphereMesh" id="SphereMesh_5wxoj"]
+radius = 0.19
+height = 0.38
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tcuqx"]
+albedo_color = Color(0.95, 0.9, 0.8, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bkwkn"]
+top_radius = 0.0
+bottom_radius = 0.05
+height = 0.26
+radial_segments = 16
+
+[node name="VikingHelmet" type="Node3D" unique_id=47410231]
+
+[node name="Helmet" type="MeshInstance3D" parent="." unique_id=2105794196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = SubResource("StandardMaterial3D_oeixo")
+mesh = SubResource("SphereMesh_5wxoj")
+
+[node name="Horn" type="MeshInstance3D" parent="." unique_id=839610811]
+transform = Transform3D(0.6211478, -0.78369343, 0, 0.78369343, 0.6211478, 0, 0, 0, 1, -0.2, 0.12, 0)
+material_override = SubResource("StandardMaterial3D_tcuqx")
+mesh = SubResource("CylinderMesh_bkwkn")
+
+[node name="Horn2" type="MeshInstance3D" parent="." unique_id=1962522392]
+transform = Transform3D(0.6211478, 0.78369343, 0, -0.78369343, 0.6211478, 0, 0, 0, 1, 0.2, 0.12, 0)
+material_override = SubResource("StandardMaterial3D_tcuqx")
+mesh = SubResource("CylinderMesh_bkwkn")

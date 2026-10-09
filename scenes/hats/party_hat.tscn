@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://diavkhxtn3tlc"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nkl8l"]
+albedo_color = Color(0.95, 0.3, 0.6, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lmwlg"]
+top_radius = 0.0
+bottom_radius = 0.2
+height = 0.5
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3if23"]
+albedo_color = Color(1, 0.9, 0.2, 1)
+roughness = 0.7
+
+[sub_resource type="SphereMesh" id="SphereMesh_tofa5"]
+radius = 0.06
+height = 0.12
+
+[node name="PartyHat" type="Node3D" unique_id=832000482]
+
+[node name="Cone" type="MeshInstance3D" parent="." unique_id=714861209]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+material_override = SubResource("StandardMaterial3D_nkl8l")
+mesh = SubResource("CylinderMesh_lmwlg")
+
+[node name="Pompom" type="MeshInstance3D" parent="." unique_id=1686809665]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+material_override = SubResource("StandardMaterial3D_3if23")
+mesh = SubResource("SphereMesh_tofa5")
