@@ -43,8 +43,9 @@ func _ready() -> void:
 				at += long
 				continue
 			n += 1
-			var b := frame.basis.rotated(Vector3.UP, deg_to_rad(_rng.randf_range(-1.2, 1.2)))
-			b = b.rotated(b.z, deg_to_rad(_rng.randf_range(-0.8, 0.8)))
+			# planks sit flush with each other (any twist puts an ink line at
+			# every joint); only the height varies, and the odd one leans
+			var b := frame.basis
 			var h := height + _rng.randf_range(-0.03, 0.03)
 			if junk_every > 0 and n % junk_every == 0:
 				_junk(Transform3D(b, spot), h)
