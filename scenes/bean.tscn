@@ -2,17 +2,12 @@
 
 [ext_resource type="Script" uid="uid://l70r4pw3pmf7" path="res://scripts/bean.gd" id="1_bean0"]
 [ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="2_ujzde"]
+[ext_resource type="ArrayMesh" path="res://meshes/bean_body.tres" id="3_pear0"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_body"]
 render_priority = 0
 shader = ExtResource("2_ujzde")
 shader_parameter/base_color = Color(0.92, 0.35, 0.48, 1)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
-radius = 0.42
-height = 1.5
-radial_segments = 32
-rings = 12
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_white"]
 render_priority = 0
@@ -61,6 +56,20 @@ height = 0.24
 radial_segments = 16
 rings = 8
 
+[sub_resource type="SphereMesh" id="SphereMesh_nose"]
+radius = 0.075
+height = 0.15
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_curl"]
+radius = 0.035
+height = 0.3
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_leg"]
+radius = 0.09
+height = 0.26
+
 [sub_resource type="SphereMesh" id="SphereMesh_foot"]
 radius = 0.13
 height = 0.26
@@ -75,12 +84,11 @@ script = ExtResource("1_bean0")
 [node name="Body" type="Node3D" parent="Wobble" unique_id=618295730]
 
 [node name="BodyMesh" type="MeshInstance3D" parent="Wobble/Body" unique_id=1460251922]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 material_override = SubResource("ShaderMaterial_body")
-mesh = SubResource("CapsuleMesh_body")
+mesh = ExtResource("3_pear0")
 
 [node name="Face" type="Node3D" parent="Wobble/Body" unique_id=1981337265]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, -0.36)
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 1.17, -0.36)
 
 [node name="EyeL" type="Node3D" parent="Wobble/Body/Face" unique_id=455813260]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.04, 0)
@@ -137,25 +145,53 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -0.07)
 material_override = SubResource("ShaderMaterial_pupil")
 mesh = SubResource("BoxMesh_shades")
 
+[node name="Nose" type="MeshInstance3D" parent="Wobble/Body/Face"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.02, -0.08, -0.05)
+material_override = SubResource("ShaderMaterial_body")
+mesh = SubResource("SphereMesh_nose")
+
+[node name="Cowlick" type="Node3D" parent="Wobble/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 1.58, 0.05)
+
+[node name="Curl" type="MeshInstance3D" parent="Wobble/Body/Cowlick"]
+transform = Transform3D(0.94, -0.34, 0, 0.34, 0.94, 0, 0, 0, 1, 0.04, 0.12, 0)
+material_override = SubResource("ShaderMaterial_pupil")
+mesh = SubResource("CapsuleMesh_curl")
+
+[node name="Tip" type="MeshInstance3D" parent="Wobble/Body/Cowlick"]
+transform = Transform3D(0.34, -0.94, 0, 0.94, 0.34, 0, 0, 0, 1, -0.06, 0.27, 0)
+material_override = SubResource("ShaderMaterial_pupil")
+mesh = SubResource("CapsuleMesh_curl")
+
 [node name="HatSlot" type="Node3D" parent="Wobble/Body" unique_id=1530187742]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
 
 [node name="HandL" type="MeshInstance3D" parent="Wobble" unique_id=1309847214]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.66, 0.75, 0)
 material_override = SubResource("ShaderMaterial_body")
 mesh = SubResource("SphereMesh_hand")
 
 [node name="HandR" type="MeshInstance3D" parent="Wobble" unique_id=691852130]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.66, 0.75, 0)
 material_override = SubResource("ShaderMaterial_body")
 mesh = SubResource("SphereMesh_hand")
 
+[node name="LegL" type="MeshInstance3D" parent="Wobble"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.16, -0.02)
+material_override = SubResource("ShaderMaterial_pupil")
+mesh = SubResource("CapsuleMesh_leg")
+
+[node name="LegR" type="MeshInstance3D" parent="Wobble"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.16, -0.02)
+material_override = SubResource("ShaderMaterial_pupil")
+mesh = SubResource("CapsuleMesh_leg")
+
 [node name="FootL" type="MeshInstance3D" parent="Wobble" unique_id=1846190243]
-transform = Transform3D(1, 0, 0, 0, 0.55, 0, 0, 0, 1.35, -0.17, 0.07, -0.04)
+transform = Transform3D(1, 0, 0, 0, 0.55, 0, 0, 0, 1.6, -0.2, 0.07, -0.16)
 material_override = SubResource("ShaderMaterial_pupil")
 mesh = SubResource("SphereMesh_foot")
 
 [node name="FootR" type="MeshInstance3D" parent="Wobble" unique_id=127604459]
-transform = Transform3D(1, 0, 0, 0, 0.55, 0, 0, 0, 1.35, 0.17, 0.07, -0.04)
+transform = Transform3D(1, 0, 0, 0, 0.55, 0, 0, 0, 1.6, 0.2, 0.07, -0.16)
 material_override = SubResource("ShaderMaterial_pupil")
 mesh = SubResource("SphereMesh_foot")

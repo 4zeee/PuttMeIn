@@ -68,6 +68,7 @@ func _ready() -> void:
 func set_look(character: int, hat: int, color: Color = Color(0.92, 0.35, 0.48)) -> void:
 	if _model == null:
 		_model = BeanScene.instantiate()
+		_model.eye_boost = 1.8
 		_body.add_child(_model)
 	_model.set_color(color)
 	_model.set_style(character)

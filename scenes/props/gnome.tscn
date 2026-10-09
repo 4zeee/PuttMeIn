@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://daqvukn3b2ri1"]
+[gd_scene format=3 uid="uid://ccxo2cnfrgcs7"]
 
 [ext_resource type="Script" uid="uid://vacdr6hh5qtn" path="res://scripts/holes/spectator.gd" id="1_0jj8x"]
 [ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="2_ksehj"]
@@ -18,8 +18,8 @@ shader = ExtResource("2_ksehj")
 shader_parameter/base_color = Color(1, 0.8, 0.65, 1)
 
 [sub_resource type="SphereMesh" id="SphereMesh_7sdkt"]
-radius = 0.3
-height = 0.6
+radius = 0.42
+height = 0.84
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_aniuf"]
 render_priority = 0
@@ -54,8 +54,8 @@ shader = ExtResource("2_ksehj")
 shader_parameter/base_color = Color(0.97, 0.97, 0.95, 1)
 
 [sub_resource type="SphereMesh" id="SphereMesh_tcrlt"]
-radius = 0.12
-height = 0.24
+radius = 0.16
+height = 0.32
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_up7nn"]
 render_priority = 0
@@ -63,65 +63,65 @@ shader = ExtResource("2_ksehj")
 shader_parameter/base_color = Color(0.05, 0.05, 0.07, 1)
 
 [sub_resource type="SphereMesh" id="SphereMesh_nxkel"]
-radius = 0.06
-height = 0.12
+radius = 0.08
+height = 0.16
 
 [sub_resource type="SphereMesh" id="SphereMesh_dffu3"]
-radius = 0.09
-height = 0.18
+radius = 0.11
+height = 0.22
 
 [sub_resource type="SphereMesh" id="SphereMesh_nb8g3"]
-radius = 0.045
-height = 0.09
+radius = 0.055
+height = 0.11
 
-[node name="Gnome" type="Node3D" unique_id=700419428]
+[node name="Gnome" type="Node3D" unique_id=817067675]
 script = ExtResource("1_0jj8x")
 
-[node name="Belly" type="MeshInstance3D" parent="." unique_id=945757074]
+[node name="Belly" type="MeshInstance3D" parent="." unique_id=18795272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 material_override = SubResource("ShaderMaterial_hfdv1")
 mesh = SubResource("SphereMesh_rb7jn")
 
-[node name="Face" type="MeshInstance3D" parent="." unique_id=755524078]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+[node name="Face" type="MeshInstance3D" parent="." unique_id=1932173542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 material_override = SubResource("ShaderMaterial_uatd7")
 mesh = SubResource("SphereMesh_7sdkt")
 
-[node name="Nose" type="MeshInstance3D" parent="." unique_id=88075308]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, -0.3)
+[node name="Nose" type="MeshInstance3D" parent="." unique_id=74315451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.98, -0.42)
 material_override = SubResource("ShaderMaterial_aniuf")
 mesh = SubResource("SphereMesh_r5crg")
 
-[node name="Beard" type="MeshInstance3D" parent="." unique_id=469350323]
-transform = Transform3D(1, 0, 0, 0, -1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0.64, -0.22)
+[node name="Beard" type="MeshInstance3D" parent="." unique_id=1721194282]
+transform = Transform3D(1, 0, 0, 0, -1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0.72, -0.3)
 material_override = SubResource("ShaderMaterial_ca780")
 mesh = SubResource("PrismMesh_bpl2f")
 
-[node name="Hat" type="MeshInstance3D" parent="." unique_id=1775202268]
-transform = Transform3D(1, 0, 0, 0, 0.9689124, -0.24740396, 0, 0.24740396, 0.9689124, 0, 1.45, 0.05)
+[node name="Hat" type="MeshInstance3D" parent="." unique_id=587456926]
+transform = Transform3D(1, 0, 0, 0, 0.9553365, -0.29552022, 0, 0.29552022, 0.9553365, 0, 1.75, 0.08)
 material_override = SubResource("ShaderMaterial_j7q4u")
 mesh = SubResource("CylinderMesh_ufll5")
 
-[node name="EyeL" type="Node3D" parent="." unique_id=1599235312]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1, -0.24)
+[node name="EyeL" type="Node3D" parent="." unique_id=1718121593]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 1.14, -0.34)
 
-[node name="White" type="MeshInstance3D" parent="EyeL" unique_id=1343439599]
+[node name="White" type="MeshInstance3D" parent="EyeL" unique_id=1161836388]
 material_override = SubResource("ShaderMaterial_6lh0e")
 mesh = SubResource("SphereMesh_tcrlt")
 
-[node name="Pupil" type="MeshInstance3D" parent="EyeL" unique_id=475105224]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015677756, -0.016453113, -0.0744)
+[node name="Pupil" type="MeshInstance3D" parent="EyeL" unique_id=1705096147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.020903675, -0.021937484, -0.0992)
 material_override = SubResource("ShaderMaterial_up7nn")
 mesh = SubResource("SphereMesh_nxkel")
 
-[node name="EyeR" type="Node3D" parent="." unique_id=424284799]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 1.02, -0.24)
+[node name="EyeR" type="Node3D" parent="." unique_id=1581345037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 1.17, -0.34)
 
-[node name="White" type="MeshInstance3D" parent="EyeR" unique_id=1462951512]
+[node name="White" type="MeshInstance3D" parent="EyeR" unique_id=117660092]
 material_override = SubResource("ShaderMaterial_6lh0e")
 mesh = SubResource("SphereMesh_dffu3")
 
-[node name="Pupil" type="MeshInstance3D" parent="EyeR" unique_id=1753371546]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.017256986, 0.00026700067, -0.0558)
+[node name="Pupil" type="MeshInstance3D" parent="EyeR" unique_id=1456824234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.021091873, 0.00032633415, -0.0682)
 material_override = SubResource("ShaderMaterial_up7nn")
 mesh = SubResource("SphereMesh_nb8g3")

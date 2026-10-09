@@ -12,6 +12,7 @@ var grip: Node3D               # while holding the club the hands go here
 var turn := 0.0                # body twist (the swing's shoulder turn)
 var ball_pose := -1            # curled up as the ball (Tuning.POSE_*), or -1
 var screaming := false
+var eye_boost := 1.0           # the ball has bigger eyes
 
 var _t := 0.0
 var _mode_t := 0.0
@@ -48,6 +49,9 @@ func set_color(c: Color) -> void:
 	hands.set_shader_parameter("base_color", c.lightened(0.15))
 	for h in _hands_nodes():
 		h.material_override = hands
+	var nose := m.duplicate() as ShaderMaterial
+	nose.set_shader_parameter("base_color", c.darkened(0.2))
+	$Wobble/Body/Face/Nose.material_override = nose
 
 
 func _hands_nodes() -> Array:
@@ -64,9 +68,9 @@ func set_style(i: int) -> void:
 	face.get_node("Shades").visible = _style == 5
 	for e in _eyes:
 		e.visible = _style != 5
-	# derpy: one big eye, one little one
-	_eyes[0].scale = Vector3.ONE * (1.35 if _style == 4 else (1.25 if _style == 3 else 1.0))
-	_eyes[1].scale = Vector3.ONE * (0.7 if _style == 4 else (1.25 if _style == 3 else 1.0))
+	# never a matching pair; derpy is the worst of it
+	_eyes[0].scale = Vector3.ONE * (1.35 if _style == 4 else (1.25 if _style == 3 else 1.0)) * eye_boost
+	_eyes[1].scale = Vector3.ONE * (0.7 if _style == 4 else (1.25 if _style == 3 else 1.0)) * 0.72 * eye_boost
 
 
 static func style_name(i: int) -> String:
@@ -121,8 +125,8 @@ func _animate() -> void:
 	var squash := 1.0 + 0.02 * sin(_t * 2.5)
 	var lean := 0.0
 	var roll := 0.0
-	var hand_l := Vector3(-0.55, 0.72 + 0.02 * sin(_t * 2.5), 0)
-	var hand_r := Vector3(0.55, 0.72 + 0.02 * sin(_t * 2.5 + 0.6), 0)
+	var hand_l := Vector3(-0.66, 0.72 + 0.02 * sin(_t * 2.5), 0)
+	var hand_r := Vector3(0.66, 0.72 + 0.02 * sin(_t * 2.5 + 0.6), 0)
 	var foot_lift := [0.0, 0.0]
 	var foot_step := [0.0, 0.0]
 	_body.rotation.y = 0.0
@@ -179,8 +183,8 @@ func _animate() -> void:
 	_hands[0].position = hand_l
 	_hands[1].position = hand_r
 	for k in 2:
-		var side := -0.17 if k == 0 else 0.17
-		_feet[k].position = Vector3(side, 0.07 + foot_lift[k], -0.04 + foot_step[k])
+		var side := -0.2 if k == 0 else 0.2
+		_feet[k].position = Vector3(side, 0.07 + foot_lift[k], -0.16 + foot_step[k])
 
 
 ## Curled up inside the ball. Positions are in the bean's own units; the ball

@@ -5,7 +5,7 @@ const PATH := "user://settings.cfg"
 const BUSES := ["Master", "Music", "SFX"]
 
 var player_name := ""
-var character := 0
+var character := 4
 var hat := 0
 var volume := {"Master": 1.0, "Music": 0.6, "SFX": 1.0}
 var sensitivity := 1.0
