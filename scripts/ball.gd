@@ -47,6 +47,7 @@ var _snaps: Array = []           # [arrival time, position, rotation], oldest fi
 var _clock := 0.0
 var _tick_prev := Vector3.ZERO   # the last two physics positions, to draw it in between
 var _tick_now := Vector3.ZERO
+var _look_basis := Basis.IDENTITY  # how the bean is drawn, eased towards the sphere or upright
 var _target := {}              # the current pose: model transform and bone rotations
 var _model: Bean
 var _hat := 0
@@ -342,10 +343,13 @@ func _process(delta: float) -> void:
 		_follow_snapshot(delta)
 	if sinking:
 		_sink = minf(1.0, _sink + delta * 1.6)
-	var b := Basis.IDENTITY
+	# tumbles with the sphere while it rolls, then settles upright facing the
+	# shot. Eased both ways so it never snaps.
+	var want := global_transform.basis.orthonormalized()
 	if at_rest and not grabbing:
-		# sit upright facing the shot, whatever the sphere is doing
-		b = global_transform.basis.orthonormalized().inverse() * Basis(Vector3.UP, face_yaw)
+		want = Basis(Vector3.UP, face_yaw)
+	_look_basis = _look_basis.slerp(want, 1.0 - exp(-14.0 * delta)).orthonormalized()
+	var b := global_transform.basis.orthonormalized().inverse() * _look_basis
 	var s := Vector3(1.0 + squash * 0.4, 1.0 - squash * 0.5, 1.0 + squash * 0.4) * (1.0 - _sink * 0.8)
 	var smooth := global_transform.basis.inverse() * (visual_position() - global_position)
 	_body.transform = Transform3D(b * Basis.from_scale(s), b * Vector3(0, -_sink * 1.2, 0) + smooth)
