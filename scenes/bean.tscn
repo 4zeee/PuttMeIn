@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://l70r4pw3pmf7" path="res://scripts/bean.gd" id="1_bean0"]
 [ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="2_ujzde"]
-[ext_resource type="ArrayMesh" path="res://meshes/bean_body.tres" id="3_pear0"]
+[ext_resource type="ArrayMesh" uid="uid://bqeorri3aeo65" path="res://meshes/bean_body.tres" id="3_pear0"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_body"]
 render_priority = 0
