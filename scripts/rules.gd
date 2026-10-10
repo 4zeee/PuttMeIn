@@ -204,6 +204,17 @@ static func simulate_shot(space: PhysicsDirectSpaceState3D, start: Vector3, v0: 
 			q.motion = Vector3.ZERO
 			var hit := space.get_rest_info(q)
 			var n: Vector3 = hit.normal if not hit.is_empty() else -motion.normalized()
+			# round a bend the wall is a row of boxes, and where two meet the
+			# corner gives a sideways normal. Ask the wall which way it faces,
+			# the same as the ball does.
+			if not hit.is_empty() and absf(n.y) < Tuning.WALL_NORMAL_Y:
+				var dir: Vector3 = hit.point - p
+				dir.y = 0.0
+				if dir.length() > 0.01:
+					var ray := PhysicsRayQueryParameters3D.create(p, p + dir.normalized() * (Tuning.BALL_RADIUS + 0.3), mask, exclude)
+					var face := space.intersect_ray(ray)
+					if not face.is_empty() and absf(face.normal.y) < Tuning.WALL_NORMAL_Y:
+						n = face.normal
 			# stand a hair off the surface: a sweep that starts touching
 			# something goes straight through it
 			p += n * 0.02
