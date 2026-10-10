@@ -310,7 +310,9 @@ func _host_tick(delta: float) -> void:
 		Phase.FLIGHT:
 			if _steer_t >= 0.0 and _t - _steer_t < 0.25:
 				ball.steer(_steer_dir, delta)
-				if not _leaned and ball.lean_time >= Tuning.LEAN_SHOUT_TIME:
+				# not on tap-ins: only once it's gone far enough for the lean to matter
+				var gone := Vector2(ball.global_position.x - _shot_from.x, ball.global_position.z - _shot_from.z).length()
+				if not _leaned and ball.lean_time >= Tuning.LEAN_SHOUT_TIME and gone >= Tuning.LEAN_SHOUT_DIST:
 					_leaned = true
 					_stat(ball_peer, "leans")
 					_say_all("LEANED! %s is steering it" % _name(ball_peer))

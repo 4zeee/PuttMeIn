@@ -12,6 +12,8 @@ extends Hole
 ## Trampolines: x, z, radius, height of the mat. They send the ball back up.
 @export var trampolines: Array[Vector4] = []
 @export var trampoline_kick := 15.0
+## Strips of old carpet laid on a lane (x/z). They play as rough.
+@export var roughs: Array[Rect2] = []
 
 const CLEAR_CELL := 1.0
 var _clear := PackedByteArray()
@@ -36,7 +38,12 @@ func zone_at(p: Vector3) -> String:
 	var hit := _ground_hit(p)
 	if hit.is_empty():
 		return "ob"
-	return str(hit.collider.get_meta("zone", "fairway"))
+	var zone := str(hit.collider.get_meta("zone", "fairway"))
+	if zone == "fairway":
+		for r in roughs:
+			if r.has_point(Vector2(p.x, p.z)):
+				return "rough"
+	return zone
 
 
 func in_water(p: Vector3) -> bool:
