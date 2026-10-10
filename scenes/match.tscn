@@ -85,7 +85,7 @@ shadow_enabled = true
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 1.45
 light_angular_distance = 0.3
-directional_shadow_max_distance = 220.0
+directional_shadow_max_distance = 80.0
 
 [node name="Ball" parent="ViewportContainer/SubViewport/World" unique_id=233509764 instance=ExtResource("2_d32o3")]
 

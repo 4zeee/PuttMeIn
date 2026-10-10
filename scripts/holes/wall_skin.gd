@@ -20,6 +20,8 @@ const TOON := preload("res://shaders/toon.gdshader")
 @export var junk_every := 16              # every so many, something else instead
 @export var paints: Array[Color] = [Color("e8913a"), Color("df8636")]
 @export var solid := true
+## Off where the wall underneath is the one you see; the colliders stay.
+@export var planks := true
 @export var solid_thickness := 0.7
 
 var _rng := RandomNumberGenerator.new()
@@ -28,9 +30,13 @@ var _mats := {}
 
 func _ready() -> void:
 	_rng.seed = seed_value
-	var planks: Array = []
+	if solid:
+		_colliders()
+	if not planks:
+		return
+	var rows: Array = []
 	for i in paints.size():
-		planks.append([])
+		rows.append([])
 	var length := curve.get_baked_length()
 	for off in offsets:
 		var at := 0.0
@@ -54,12 +60,10 @@ func _ready() -> void:
 				# one plank in a stretch has come loose and leans
 				if n % 23 == 11:
 					b = b.rotated(b.z, deg_to_rad(6.0))
-				planks[_rng.randi() % paints.size()].append(Transform3D(b.scaled_local(size), spot + Vector3.UP * (base + size.y * 0.5)))
+				rows[_rng.randi() % paints.size()].append(Transform3D(b.scaled_local(size), spot + Vector3.UP * (base + size.y * 0.5)))
 			at += long - 0.03
 	for i in paints.size():
-		_batch(planks[i], paints[i])
-	if solid:
-		_colliders()
+		_batch(rows[i], paints[i])
 
 
 func _colliders() -> void:
