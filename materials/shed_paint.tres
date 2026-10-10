@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" format=3 uid="uid://cqj4sjaua3oxr"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://o48s5f2fur4c"]
 
 [ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="1_npmwm"]
 
