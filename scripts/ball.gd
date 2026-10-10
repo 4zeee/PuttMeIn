@@ -25,8 +25,12 @@ var face_yaw: float = 0.0
 var squash: float = 0.0
 var damp_scale := 1.0               # the ICE modifier
 var sinking := false
+var lean := 0.0                     # which way it's leaning into a roll, -1 left to 1 right
+var lean_time := 0.0                # seconds of leaning this shot
 
 var _has_pending := false
+var _lean_age := 0.0
+var _lean_shown := 0.0
 var _pending_velocity := Vector3.ZERO
 var _pending_spin := Vector3.ZERO
 var _last_velocity := Vector3.ZERO
@@ -87,6 +91,7 @@ func launch(v: Vector3, spin: Vector3) -> void:
 	_flight_time = 0.0
 	_rest_timer = 0.0
 	air_stamina = Tuning.AIR_STAMINA
+	lean_time = 0.0
 	squash = 0.0
 	_pin_frames = 0
 	freeze = false
@@ -150,7 +155,9 @@ func steer(dir: Vector3, delta: float) -> void:
 		var roll := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
 		if roll.length() > Tuning.REST_SPEED:
 			var side := roll.normalized().cross(Vector3.UP)
-			var lean := clampf(dir.dot(side), -1.0, 1.0)
+			lean = clampf(dir.dot(side), -1.0, 1.0)
+			_lean_age = 0.0
+			lean_time += delta * absf(lean)
 			apply_central_force(side * lean * Tuning.ROLL_LEAN * roll.length() * mass)
 		return
 	air_stamina = maxf(0.0, air_stamina - delta)
@@ -298,6 +305,9 @@ func _wall_normal(state: PhysicsDirectBodyState3D, i: int, fallback: Vector3) ->
 func _physics_process(delta: float) -> void:
 	if not simulate:
 		return
+	_lean_age += delta
+	if _lean_age > 0.1:
+		lean = 0.0
 	_tick_prev = _tick_now
 	_tick_now = global_position
 	_hard_cooldown = maxf(0.0, _hard_cooldown - delta)
@@ -409,7 +419,15 @@ func _process(delta: float) -> void:
 		want = Basis(Vector3.UP, face_yaw)
 		_rolled = _look_basis
 	_look_basis = _look_basis.slerp(want, 1.0 - exp(-14.0 * delta)).orthonormalized()
-	var b := global_transform.basis.orthonormalized().inverse() * _look_basis
+	# leaning into a roll tips it over sideways like a coin, so everyone can
+	# see the ball's doing it
+	_lean_shown = lerpf(_lean_shown, lean, 1.0 - exp(-10.0 * delta))
+	var shown := _look_basis
+	var roll := linear_velocity if simulate else _snap_vel
+	roll.y = 0.0
+	if absf(_lean_shown) > 0.01 and roll.length() > 0.2:
+		shown = Basis(roll.normalized(), _lean_shown * deg_to_rad(Tuning.LEAN_TILT_DEG)) * _look_basis
+	var b := global_transform.basis.orthonormalized().inverse() * shown
 	var s := Vector3(1.0 + squash * 0.4, 1.0 - squash * 0.5, 1.0 + squash * 0.4) * (1.0 - _sink * 0.8)
 	var smooth := global_transform.basis.inverse() * (visual_position() - global_position)
 	_body.transform = Transform3D(b * Basis.from_scale(s), b * Vector3(0, -_sink * 1.2, 0) + smooth)

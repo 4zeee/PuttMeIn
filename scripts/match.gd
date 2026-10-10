@@ -116,6 +116,7 @@ var _crawl_dir := Vector3.ZERO
 var _crawl_dir_t := -1.0
 var _steer_dir := Vector3.ZERO
 var _steer_t := -1.0
+var _leaned := false               # this shot's lean has been called out
 var _skip_until := 0.0
 var _phase_t := 0.0
 var _shove_last := {}
@@ -309,6 +310,10 @@ func _host_tick(delta: float) -> void:
 		Phase.FLIGHT:
 			if _steer_t >= 0.0 and _t - _steer_t < 0.25:
 				ball.steer(_steer_dir, delta)
+				if not _leaned and ball.lean_time >= Tuning.LEAN_SHOUT_TIME:
+					_leaned = true
+					_stat(ball_peer, "leans")
+					_say_all("LEANED! %s is steering it" % _name(ball_peer))
 			var in_air := not ball.grabbing and not ball.freeze and ball.get_contact_count() == 0
 			if wind != Vector3.ZERO and in_air:
 				ball.apply_central_force(wind * ball.mass)
@@ -460,6 +465,7 @@ func _launch(tier: String) -> void:
 	ball.squash = 0.0
 	_airborne = false
 	_landed = false
+	_leaned = false
 	_curve = Vector3.ZERO
 	var on_green := course.zone_at(ball.global_position) == "green"
 	_shot_from = ball.global_position
@@ -1052,7 +1058,7 @@ func _snapshot() -> Array:
 	var q := ball.global_transform.basis.get_rotation_quaternion()
 	return [ball.global_position, ball.linear_velocity if not ball.freeze else Vector3.ZERO, q,
 		ball.pose, ball.at_rest, ball.grabbing, ball.squash, ball.sinking, aim_yaw,
-		phase, striker, strokes, power, turn_left, dignity, ball.air_stamina, ball.zone, last_brace_tier, _t, stick]
+		phase, striker, strokes, power, turn_left, dignity, ball.air_stamina, ball.zone, last_brace_tier, _t, stick, ball.lean]
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
@@ -1080,6 +1086,7 @@ func _snap(d: Array) -> void:
 	ball_zone = d[16]
 	last_brace_tier = d[17]
 	stick = d[19]
+	ball.lean = d[20]
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")

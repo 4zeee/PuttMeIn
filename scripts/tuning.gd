@@ -114,6 +114,8 @@ const PING_FAR := 160.0           # ...and pitched all the way up
 # Flight and landing.
 const AIR_STAMINA := 2.4          # seconds of steering per shot
 const ROLL_LEAN := 0.12           # leaning bends a roll this much (per second); burns stamina twice as fast
+const LEAN_TILT_DEG := 20.0        # how far the ball tips over while it leans
+const LEAN_SHOUT_TIME := 0.5      # lean this long on one shot and everyone hears about it
 const GRAB_MAX_TIME := 3.0
 const REST_SPEED := 0.35
 const REST_TIME := 0.6

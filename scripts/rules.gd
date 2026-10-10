@@ -78,6 +78,7 @@ const AWARDS := [
 	["LONG DRIVE", "longest", "hit one %d m"],
 	["SHARPSHOOTER", "sunk", "sank %d holes"],
 	["SHOW-OFF", "abilities", "used %d ball abilities"],
+	["BACKSEAT DRIVER", "leans", "leaned on %d shots"],
 ]
 
 
