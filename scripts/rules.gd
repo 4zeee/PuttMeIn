@@ -19,10 +19,13 @@ static func brace_tier(offset: float, pressed: bool) -> String:
 static func launch_velocity(stick_idx: int, pwr: float, tier: String, yaw: float, jitter_deg: float, on_green: bool,
 		loft: float = 1.0) -> Vector3:
 	var s: Dictionary = Tuning.STICKS[clampi(stick_idx, 0, Tuning.STICKS.size() - 1)]
-	var speed: float = float(s["speed"]) * pwr * float(Tuning.BRACE_MULT[tier])
 	if on_green:
 		loft = 0.0
 	loft = clampf(loft, 0.0, 1.0)
+	# rolled shots get a gentler start to the meter so short putts aren't a
+	# twitch of the mouse; it eases back to straight power as the loft goes up
+	pwr = lerpf(pwr * pwr, pwr, minf(loft * 4.0, 1.0))
+	var speed: float = float(s["speed"]) * pwr * float(Tuning.BRACE_MULT[tier])
 	var ang := deg_to_rad(float(s["angle"])) * loft
 	speed *= lerpf(Tuning.CUE_PUTT_MULT if stick_idx == Tuning.STICK_CUE else Tuning.PUTT_SPEED_MULT, 1.0, loft)
 	var y := yaw + deg_to_rad(jitter_deg)

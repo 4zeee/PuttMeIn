@@ -23,6 +23,7 @@ const CANNON_RECOIL := 12.0
 const PUTT_SPEED_MULT := 0.4      # on the green a stick hits flat and softer
 const LOFT_RATE := 0.9            # how fast W/S raise and lower the shot (full range per second)
 const LOFT_STEP := 0.1            # one notch of the scroll wheel
+const PUTTING_LOFT_MAX := 0.5     # on putting holes you can hop a wall, not clear the lawn
 # Walls give a proper mini golf rebound. Anything steeper than this counts as a wall.
 const WALL_BOUNCE := 0.75
 const WALL_NORMAL_Y := 0.5
@@ -112,6 +113,7 @@ const PING_FAR := 160.0           # ...and pitched all the way up
 
 # Flight and landing.
 const AIR_STAMINA := 2.4          # seconds of steering per shot
+const ROLL_LEAN := 0.12           # leaning bends a roll this much (per second); burns stamina twice as fast
 const GRAB_MAX_TIME := 3.0
 const REST_SPEED := 0.35
 const REST_TIME := 0.6
@@ -121,7 +123,7 @@ const SKIP_MIN_SPEED := 7.0
 const SKIP_KEEP := 0.8
 const SKIP_MIN_UP := 3.0
 const HOLE_RADIUS := 0.85
-const HOLE_MAX_SPEED := 7.0
+const HOLE_MAX_SPEED := 4.0
 
 # Crawling to a better lie costs a stroke.
 const CRAWL_SPEED := 1.6

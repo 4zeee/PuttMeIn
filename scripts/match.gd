@@ -55,7 +55,7 @@ const HINTS := {
 	},
 }
 const TIPS := {
-	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nHold a direction as the club hits you to curve the shot, or put top or backspin on it. WASD steers in the air, hold SPACE to grab things, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
+	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nHold a direction as the club hits you to curve the shot, or put top or backspin on it. WASD steers in the air and leans you a little as you roll, hold SPACE to grab things, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
 	"striker": "YOUR SHOT.\nAim with the mouse, scroll to lift the shot or keep it on the ground; Q/E picks a stick. Hold click and pull the mouse back to set the power, let go to swing (let go with no power to cancel). The gold dots show where it'll land.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
 	"golfer": "WAITING YOUR TURN.\nWalk up behind whoever's swinging and press F to shove them mid-swing.\nPoints are money: spend them in the shop between holes.",
 }
@@ -415,6 +415,11 @@ func _start_turn() -> void:
 	_turn_started.rpc(striker, bp, aim_yaw, regroups)
 
 
+## Putting holes are played along the ground: a hop over a wall, no more.
+func _max_loft() -> float:
+	return Tuning.PUTTING_LOFT_MAX if course != null and course.putting else 1.0
+
+
 @rpc("any_peer", "call_local", "unreliable_ordered")
 func _striker_update(yaw: float, pwr: float, charging: bool, stk: int, lft: float) -> void:
 	if not is_host or _sender() != striker or phase not in [Phase.AIM, Phase.CHARGE]:
@@ -422,7 +427,7 @@ func _striker_update(yaw: float, pwr: float, charging: bool, stk: int, lft: floa
 	stick = Rules.usable_stick(inventory.get(striker, {}).get("sticks", []), stk)
 	aim_yaw = yaw
 	power = clampf(pwr, 0.0, 1.0)
-	loft = clampf(lft, 0.0, 1.0)
+	loft = clampf(lft, 0.0, _max_loft())
 	_charging = charging
 	phase = Phase.CHARGE if charging else Phase.AIM
 
@@ -436,7 +441,7 @@ func _swing(yaw: float, pwr: float, stk: int, accuracy: float, lft: float = 1.0)
 	stick = Rules.usable_stick(inventory.get(striker, {}).get("sticks", []), stk)
 	aim_yaw = yaw
 	power = clampf(pwr, 0.0, 1.0)
-	loft = clampf(lft, 0.0, 1.0)
+	loft = clampf(lft, 0.0, _max_loft())
 	_accuracy = clampf(accuracy, -1.0, 1.0)
 	_begin_downswing()
 
@@ -946,7 +951,7 @@ func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary
 	phase = Phase.AIM
 	_meter_stage = 0
 	_local_power = 0.0
-	_local_loft = 0.0 if course.putting else 1.0
+	_local_loft = 0.0 if course.putting else _max_loft()
 	loft = _local_loft
 	_braced_local = false
 	_impact_local = -1.0
@@ -1279,7 +1284,7 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 		if local_input and Input.is_action_just_pressed(controls + "loft_down"):
 			lift -= Tuning.LOFT_STEP
 		if not is_zero_approx(lift):
-			_local_loft = clampf(_local_loft + lift, 0.0, 1.0)
+			_local_loft = clampf(_local_loft + lift, 0.0, _max_loft())
 			_loft_shown_until = _t + 1.2
 	# hold, pull back to set the power (mouse, stick or S/down), let go to
 	# swing. Let go with no power and nothing happens.
