@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" format=3 uid="uid://dyiwrjwmx1421"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bckcq6snodh4e"]
 
 [ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="1_bgci7"]
 
@@ -8,3 +8,4 @@ shader = ExtResource("1_bgci7")
 shader_parameter/base_color = Color(0.43529412, 0.8235294, 0.47843137, 1)
 shader_parameter/grain = 0.02
 shader_parameter/grain_scale = 2.0
+shader_parameter/outlined = false

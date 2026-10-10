@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" format=3 uid="uid://253s0p33avw0"]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b5kb4ysjanfgj"]
 
 [ext_resource type="Shader" uid="uid://cdsd7y6amk4k8" path="res://shaders/grass.gdshader" id="1_g26ss"]
 
