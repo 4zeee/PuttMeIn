@@ -59,7 +59,11 @@ void light() {
 	float lit = smoothstep(terminator - softness, terminator + softness, ndl) * smoothstep(0.25, 0.6, ATTENUATION);
 	float hi = smoothstep(0.75 - softness, 0.75 + softness, ndl) * lit * highlight;
 	vec3 shade = mix(shade_color.rgb * (1.0 - shade_strength), vec3(1.0), lit) + hi;
-	DIFFUSE_LIGHT += shade * LIGHT_COLOR / PI;
+	// a lamp only reaches so far: fade its whole contribution with distance,
+	// or its shade colour lands on every screen tile it's been handed and
+	// draws blocky steps. For the sun, attenuation is just the shadow.
+	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : clamp(ATTENUATION, 0.0, 1.0);
+	DIFFUSE_LIGHT += shade * LIGHT_COLOR / PI * reach;
 	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	SPECULAR_LIGHT += rim_color.rgb * smoothstep(0.55, 0.62, edge) * lit * rim * upright * LIGHT_COLOR / PI;
 }
