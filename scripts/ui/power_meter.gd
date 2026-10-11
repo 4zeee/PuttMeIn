@@ -14,6 +14,11 @@ const HEIGHT := 6.0
 const WIDTH := 0.3        # of the screen, so it fits split screen too
 
 
+func _ready() -> void:
+	# the width follows the screen instead
+	custom_minimum_size.x = 0.0
+
+
 func _process(_delta: float) -> void:
 	if not visible:
 		return
