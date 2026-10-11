@@ -76,7 +76,7 @@ func _mat(c: Color) -> ShaderMaterial:
 		var m := ShaderMaterial.new()
 		m.shader = TOON
 		m.set_shader_parameter("base_color", c)
-		m.set_shader_parameter("grain", 0.03)
+		m.set_shader_parameter("grain", 0.0)
 		m.set_shader_parameter("outlined", false)
 		m.set_shader_parameter("grain_scale", 4.0)
 		_mats[c] = m

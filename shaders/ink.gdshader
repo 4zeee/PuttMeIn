@@ -6,11 +6,11 @@ render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D normal_texture : hint_normal_roughness_texture, filter_nearest, repeat_disable;
 uniform vec4 ink : source_color = vec4(0.2, 0.14, 0.24, 0.9);
-uniform float thickness = 1.2;
+uniform float thickness = 1.0;
 uniform float depth_edge = 0.08;     // how big a bend in the depth counts
 uniform float normal_edge = 0.5;
-uniform float fade_start = 35.0;     // metres; far lines get noisy so they fade
-uniform float fade_end = 100.0;
+uniform float fade_start = 14.0;     // metres; far lines get noisy so they fade
+uniform float fade_end = 35.0;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);

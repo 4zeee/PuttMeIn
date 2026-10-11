@@ -931,6 +931,12 @@ green = Vector3(0, -51, 6)
 fall_y = -4.0
 water_word = "IN WITH THE DUCKS!"
 putting = true
+floor_color = Color(0.165, 0.239, 0.522, 1)
+floor_color_2 = Color(0.188, 0.267, 0.567, 1)
+green_color = Color(0.22, 0.31, 0.62, 1)
+rail_color = Color(0.894, 0.91, 0.937, 1)
+cap_color = Color(1, 1, 1, 1)
+floor_shade = 0.3
 
 [node name="Lawn" type="StaticBody3D" parent="." unique_id=847370834]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.9, -10)
@@ -1892,13 +1898,14 @@ outline_size = 20
 [node name="Grass" type="MultiMeshInstance3D" parent="." unique_id=1999990021]
 material_override = ExtResource("18_vfevh")
 script = ExtResource("19_4q7a1")
-count = 36000
+count = 6000
 band = 40.0
+height = Vector2(0.25, 0.45)
 
 [node name="Trees" type="Node3D" parent="." unique_id=44295386]
 script = ExtResource("20_jxsyc")
 models = Array[PackedScene]([ExtResource("21_51p7m"), ExtResource("22_0aj4y"), ExtResource("23_7b6br"), ExtResource("24_cvikr"), ExtResource("25_hilxq")])
-count = 36
+count = 10
 height = Vector2(8, 14)
 seed_value = 41
 inside = false

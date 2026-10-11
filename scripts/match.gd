@@ -170,6 +170,15 @@ var _tip_timer := 0.0
 var _swing_anim := 0.0
 var _top_deg := 0.0            # how far back the club went, for the downswing
 var _time_offset := 0.0        # clients: host clock minus ours
+var _hitstop_until := -1.0     # the striker and camera hold still on a hit
+var _punch := 0.0              # metres the camera's been knocked back
+var _shake := 0.0
+var _fov_kick := 0.0
+var _fov_speed := 0.0
+var _base_fov := 70.0
+var _cam_base := Vector3.ZERO  # where the camera is before the knocks
+var _my_swings := 0
+var _speed_lines: SpeedLines
 var _has_time := false
 
 @onready var world: Node3D = $ViewportContainer/SubViewport/World
@@ -222,6 +231,14 @@ func _ready() -> void:
 	_load_hole(hole_start)
 	_spawn_golfers()
 	camera.global_position = course.tee + Vector3(0, 6, 12)
+	_cam_base = camera.global_position
+	_base_fov = camera.fov
+	# each match has its own arrow, so split screen players don't share a colour
+	aim_arrow.material_override = aim_arrow.material_override.duplicate()
+	_speed_lines = SpeedLines.new()
+	_speed_lines.set_anchors_preset(Control.PRESET_FULL_RECT)
+	$HUD.add_child(_speed_lines)
+	$HUD.move_child(_speed_lines, 0)
 	ball.simulate = is_host
 	multiplayer.peer_disconnected.connect(_on_peer_left)
 	if is_host:
@@ -478,6 +495,7 @@ func _launch(tier: String) -> void:
 		_say_all("WHIFF! %s hit the ball in the face." % _name(striker))
 		var dribble := Rules.launch_velocity(0, 0.1, "good", aim_yaw + _rng.randf_range(-1.0, 1.0), 0.0, false)
 		ball.launch(dribble + Vector3.UP * 2.5, _random_axis() * 12.0)
+		_launched.rpc(0.0, stick)
 	else:
 		var jitter: float = Rules.stick_jitter(stick, tier)
 		if tier == "bad":
@@ -487,6 +505,7 @@ func _launch(tier: String) -> void:
 		ball.launch(Rules.launch_velocity(stick, power, tier, aim_yaw, jitter, on_green, loft),
 			_random_axis() * float(Tuning.BRACE_SPIN[tier]))
 		_sound("thwack", ball.global_position, true, 0.8 + 0.5 * power + (0.3 if stick == Tuning.STICK_CANNON else 0.0))
+		_launched.rpc(power, stick)
 		_spin *= float(Tuning.SPIN_POWER[tier])
 		var right := Vector3(cos(aim_yaw), 0, -sin(aim_yaw))
 		var wobble := float(Tuning.STICKS[stick]["wobble"])
@@ -508,6 +527,22 @@ func _launch(tier: String) -> void:
 		if shout != "":
 			_say_all(shout)
 	phase = Phase.FLIGHT
+
+
+## Everyone feels the hit. Clients show the ball a moment behind the host, so
+## they wait that long and it lands as the ball visibly leaves.
+@rpc("authority", "call_local", "reliable")
+func _launched(pwr: float, stk: int) -> void:
+	if not is_host:
+		await get_tree().create_timer(Tuning.SNAPSHOT_DELAY).timeout
+	ball.pop()
+	var hold := Tuning.HITSTOP_BASE + Tuning.HITSTOP_POWER * pwr
+	if stk == Tuning.STICK_CANNON:
+		hold += Tuning.HITSTOP_CANNON
+	_hitstop_until = _t + hold
+	_punch = Tuning.PUNCH_BASE + Tuning.PUNCH_POWER * pwr
+	_shake = Tuning.SHAKE_POWER * pwr
+	_fov_kick = Tuning.FOV_KICK_BASE + Tuning.FOV_KICK_POWER * pwr
 
 
 ## Topspin and backspin kick in on the first bounce.
@@ -1134,6 +1169,7 @@ func _physics_process(delta: float) -> void:
 
 func local_swing(yaw: float, pwr: float, accuracy: float = 0.0) -> void:
 	_last_power = pwr
+	_my_swings += 1
 	_top_deg = lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, maxf(pwr, 0.25))
 	if _local_stick == Tuning.STICK_CANNON and avatars.has(me):
 		avatars[me].knock(Vector3(sin(yaw), 0, cos(yaw)) * Tuning.CANNON_RECOIL)
@@ -1325,7 +1361,9 @@ func _tick_as_golfer(delta: float, move: Vector2, look: Vector2, mine: Golfer) -
 	# impact, speeding up on the way down, then follows through.
 	if me == striker and phase in [Phase.DOWNSWING, Phase.IMPACT, Phase.FLIGHT, Phase.HOLED]:
 		_swing_anim += delta
-		if phase == Phase.FLIGHT or phase == Phase.HOLED:
+		if _t < _hitstop_until:
+			pass    # frozen at the moment of contact
+		elif phase == Phase.FLIGHT or phase == Phase.HOLED:
 			mine.set_swing(move_toward(mine.swing_deg(), Golfer.FINISH_DEG, 1100.0 * delta))
 		elif _impact_local >= 0.0:
 			var k := clampf(1.0 - (_impact_local - _t) / Tuning.DOWNSWING_TIME, 0.0, 1.0)
@@ -1443,6 +1481,9 @@ func _update_preview() -> void:
 			meter.power = _local_power
 		meter.stage = _meter_stage
 		meter.last_power = _last_power
+		meter.show_help = _my_swings < Tuning.METER_HELP_SWINGS
+		var flat := course.zone_at(ball.global_position) == "green"
+		meter.shape = 0.0 if flat else minf((_local_loft if me == striker else loft) * 4.0, 1.0)
 	if not (phase in [Phase.AIM, Phase.CHARGE] and (me == striker or me == ball_peer) and ball.at_rest):
 		preview.hide_path()
 		return
@@ -1489,8 +1530,13 @@ func _update_camera(delta: float) -> void:
 	if course.zone_at(bp) != "green":
 		var stk := _local_stick if me == striker else stick
 		lift = deg_to_rad(float(Tuning.STICKS[stk]["angle"])) * (_local_loft if me == striker else loft)
-	aim_arrow.global_position = Vector3(bp.x, bp.y - Tuning.BALL_RADIUS + 0.06, bp.z) + (fwd * cos(lift) + Vector3.UP * sin(lift)) * 3.6
+	# and stretches out and warms up as the club goes back
+	var pull := _local_power if me == striker and _meter_stage > 0 else (power if phase == Phase.CHARGE else 0.0)
+	var stretch := lerpf(0.55, 1.0, pull)
+	aim_arrow.global_position = Vector3(bp.x, bp.y - Tuning.BALL_RADIUS + 0.06, bp.z) + (fwd * cos(lift) + Vector3.UP * sin(lift)) * (0.6 + 3.0 * stretch)
 	aim_arrow.rotation = Vector3(lift, yaw, 0)
+	aim_arrow.scale = Vector3(1.0, 1.0, stretch)
+	(aim_arrow.material_override as StandardMaterial3D).albedo_color = Color.WHITE.lerp(Color(1.0, 0.6, 0.15), clampf((pull - 0.5) * 2.0, 0.0, 1.0))
 	var target: Vector3
 	var look: Vector3
 	var pivot := bp + Vector3.UP * 1.5     # what the camera mustn't lose sight of
@@ -1544,10 +1590,38 @@ func _update_camera(delta: float) -> void:
 		look = bp
 	target.y = maxf(target.y, course.ground_y(target) + 1.0)
 	target = _camera_clear(pivot, target)
-	camera.global_position = camera.global_position.lerp(target, k)
-	var d := look - camera.global_position
-	if d.length() > 0.05:
-		camera.look_at(look, Vector3.UP if absf(d.normalized().y) < 0.99 else Vector3.FORWARD)
+	# a hit holds the camera for a beat, then lets it catch up
+	if _t >= _hitstop_until:
+		_cam_base = _cam_base.lerp(target, k)
+		camera.global_position = _cam_base
+		var d := look - camera.global_position
+		if d.length() > 0.05:
+			camera.look_at(look, Vector3.UP if absf(d.normalized().y) < 0.99 else Vector3.FORWARD)
+	_camera_knocks(delta)
+
+## The jolt of a hit and the rush of speed, laid on top of wherever the
+## camera wants to be. Every screen has its own camera, so split screen is fine.
+func _camera_knocks(delta: float) -> void:
+	_punch *= exp(-14.0 * delta)
+	_shake *= exp(-14.0 * delta)
+	_fov_kick *= exp(-6.0 * delta)
+	var b := camera.global_transform.basis
+	var jolt := b.z * _punch
+	if _shake > 0.005:
+		jolt += (b.x * randf_range(-1.0, 1.0) + b.y * randf_range(-1.0, 1.0)) * _shake
+	camera.global_position = _cam_base + jolt
+	var v := ball.linear_velocity if is_host else ball.snapshot_velocity()
+	var fast := 0.0
+	if phase == Phase.FLIGHT and not ball.at_rest and not ball.grabbing:
+		fast = clampf((v.length() - Tuning.FOV_SPEED_FROM) / Tuning.FOV_SPEED_RANGE, 0.0, 1.0)
+	var widen := (Tuning.FOV_SPEED_BALL if me == ball_peer else Tuning.FOV_SPEED) * fast
+	_fov_speed = lerpf(_fov_speed, widen, 1.0 - exp(-4.0 * delta))
+	camera.fov = _base_fov + _fov_speed + _fov_kick
+	var lines := 0.0
+	if phase == Phase.FLIGHT and not ball.at_rest and not ball.grabbing:
+		lines = clampf((v.length() - Tuning.SPEED_LINES_FROM) / (Tuning.SPEED_LINES_FULL - Tuning.SPEED_LINES_FROM), 0.0, 1.0)
+	_speed_lines.strength = lerpf(_speed_lines.strength, lines, 1.0 - exp(-8.0 * delta))
+
 
 ## True when the usual (right-handed) spot beside the ball is inside a wall
 ## and the other side is clear.

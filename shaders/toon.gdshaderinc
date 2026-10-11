@@ -5,13 +5,13 @@
 uniform vec4 base_color : source_color = vec4(1.0);
 uniform sampler2D base_texture : source_color, filter_linear_mipmap, hint_default_white;
 uniform vec4 shade_color : source_color = vec4(0.56, 0.5, 0.82, 1.0);
-uniform float shade_strength : hint_range(0.0, 1.0) = 0.6;
+uniform float shade_strength : hint_range(0.0, 1.0) = 0.45;
 uniform float terminator : hint_range(-1.0, 1.0) = 0.04;
 uniform float softness : hint_range(0.0, 0.5) = 0.03;
 uniform float highlight : hint_range(0.0, 1.0) = 0.1;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.9, 0.75, 1.0);
-uniform float rim : hint_range(0.0, 1.0) = 0.35;
-uniform float grain : hint_range(0.0, 0.5) = 0.05;
+uniform float rim : hint_range(0.0, 1.0) = 0.2;
+uniform float grain : hint_range(0.0, 0.5) = 0.015;
 uniform float grain_scale = 2.5;
 // decals lying on a surface (turf offcuts) turn this off so their edges get no ink
 uniform bool outlined = true;

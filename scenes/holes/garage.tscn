@@ -1012,6 +1012,11 @@ tee_box = Rect2(-2.5, 0.5, 5, 5)
 green = Vector3(0, -60, 6)
 fall_y = -4.0
 putting = true
+floor_color = Color(0.13, 0.33, 0.7, 1)
+floor_color_2 = Color(0.15, 0.36, 0.74, 1)
+green_color = Color(0.18, 0.4, 0.8, 1)
+rail_color = Color(1, 0.776, 0.102, 1)
+cap_color = Color(1, 0.851, 0.353, 1)
 
 [node name="Floor" type="StaticBody3D" parent="." unique_id=1080286405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.02, -28)
@@ -2589,13 +2594,14 @@ mesh = SubResource("BoxMesh_ge2qq")
 [node name="Grass" type="MultiMeshInstance3D" parent="." unique_id=1283215699]
 material_override = ExtResource("19_uut36")
 script = ExtResource("20_80m7w")
-count = 30000
+count = 3000
 band = 40.0
+height = Vector2(0.25, 0.45)
 
 [node name="Trees" type="Node3D" parent="." unique_id=192137984]
 script = ExtResource("21_0tdcw")
 models = Array[PackedScene]([ExtResource("22_beg0n"), ExtResource("23_l26a0"), ExtResource("24_sbwgr"), ExtResource("25_g0iig"), ExtResource("26_jewib")])
-count = 30
+count = 8
 height = Vector2(8, 14)
 seed_value = 21
 inside = false

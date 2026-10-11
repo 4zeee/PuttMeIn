@@ -6,6 +6,7 @@ const TOON := preload("res://shaders/toon.gdshader")
 const TOON_CUTOUT := preload("res://shaders/toon_cutout.gdshader")
 
 static var _toon_cache := {}
+static var _plain_cache := {}
 
 ## Bounds of a model in its own space. Works before it's in the tree.
 static func bounds(root: Node3D) -> AABB:
@@ -68,34 +69,37 @@ static func tint(root: Node, tint_color: Color) -> void:
 
 ## Swaps the standard materials on imported models for the game's toon look,
 ## keeping their colour and texture. Glass, water and glowing bits are left.
-static func toonify(root: Node) -> void:
+## Scenery goes without ink so it sits back behind the course.
+static func toonify(root: Node, outlined: bool = true) -> void:
 	for n in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		if mi.mesh == null:
 			continue
 		if mi.material_override != null:
-			var o := toon_material(mi.material_override as StandardMaterial3D)
+			var o := toon_material(mi.material_override as StandardMaterial3D, outlined)
 			if o != null:
 				mi.material_override = o
 			continue
 		for i in mi.mesh.get_surface_count():
-			var m := toon_material(mi.get_active_material(i) as StandardMaterial3D)
+			var m := toon_material(mi.get_active_material(i) as StandardMaterial3D, outlined)
 			if m != null:
 				mi.set_surface_override_material(i, m)
 
 
-static func toon_material(src: StandardMaterial3D) -> ShaderMaterial:
+static func toon_material(src: StandardMaterial3D, outlined: bool = true) -> ShaderMaterial:
 	if src == null or src.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or src.emission_enabled:
 		return null
 	if src.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS]:
 		return null
-	if _toon_cache.has(src):
-		return _toon_cache[src]
+	var cache := _toon_cache if outlined else _plain_cache
+	if cache.has(src):
+		return cache[src]
 	var m := ShaderMaterial.new()
 	var cut := src.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR, BaseMaterial3D.TRANSPARENCY_ALPHA_HASH]
 	m.shader = TOON_CUTOUT if cut else TOON
 	m.set_shader_parameter("base_color", src.albedo_color)
 	if src.albedo_texture != null:
 		m.set_shader_parameter("base_texture", src.albedo_texture)
-	_toon_cache[src] = m
+	m.set_shader_parameter("outlined", outlined)
+	cache[src] = m
 	return m

@@ -89,6 +89,28 @@ const AIM_RAMP_TIME := 0.6
 const MOUSE_AIM_DEG_PER_PX := 0.12
 const DOWNSWING_TIME := 0.22
 
+# The hit. All of this is only how it looks and sounds on each screen: the
+# shot itself is already decided by then.
+const HITSTOP_BASE := 0.06        # the striker and camera hold still this long...
+const HITSTOP_POWER := 0.06       # ...plus this much more at full power
+const HITSTOP_CANNON := 0.04
+const PUNCH_BASE := 0.25          # metres the camera jolts back
+const PUNCH_POWER := 0.35
+const SHAKE_POWER := 0.12
+const FOV_KICK_BASE := 3.0        # degrees
+const FOV_KICK_POWER := 7.0
+const FOV_SPEED := 8.0            # wider at speed, from FOV_SPEED_FROM m/s...
+const FOV_SPEED_FROM := 12.0
+const FOV_SPEED_RANGE := 12.0     # ...to full this much faster
+const FOV_SPEED_BALL := 4.0       # the ball's own view widens less
+const SPEED_LINES_FROM := 13.0    # m/s, a good hard hit and up
+const SPEED_LINES_FULL := 22.0
+const TRAIL_TIME := 0.45          # seconds of path behind the ball
+const TRAIL_WIDTH := 0.5
+const TRAIL_MIN_SPEED := 8.0
+const POWER_HOT := 0.9            # the meter turns orange past this
+const METER_HELP_SWINGS := 3      # the meter explains itself this many times
+
 # Brace: the ball presses right when the club hits. Timed on the ball
 # player's own machine so lag doesn't matter. Not bracing is just a normal
 # shot; bracing at the wrong moment on purpose is what wobbles it.

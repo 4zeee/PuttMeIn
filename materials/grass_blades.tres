@@ -5,3 +5,5 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_g26ss")
+shader_parameter/root_color = Color(0.498, 0.627, 0.29, 1)
+shader_parameter/tip_color = Color(0.663, 0.773, 0.4, 1)

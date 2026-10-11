@@ -26,8 +26,63 @@ const MARKER_LAYER := 2       # only the ball's camera renders this layer
 @export var kick_word := "WHACK!"              # when a prop hits a resting ball
 ## Mini golf: every shot starts as a flat putt and you raise it if you want.
 @export var putting := false
+## The hole's own colours: one flat floor, a rail that stands right off it,
+## and a cap. Every course piece is painted with the shared turf, wall and cap
+## materials; these swap them as the hole loads.
+@export_group("Palette")
+@export var floor_color := Color("17873c")
+@export var floor_color_2 := Color("1a9443")   # every other strip of turf
+@export var green_color := Color("1f9e4a")
+@export var rail_color := Color("f26b5b")
+@export var cap_color := Color("ff9a8a")
+@export var floor_shade := 0.45                # how dark the floor's shadow side goes
+@export_group("")
+
+const TURF := preload("res://materials/turf.tres")
+const PUTTING_GREEN := preload("res://materials/putting_green.tres")
+const WALL_PAINT := preload("res://materials/wall_paint.tres")
+const WALL_CAP := preload("res://materials/wall_cap.tres")
 
 var _grab_points: Array = []
+
+
+# Before the children are ready, so the turf offcuts lay down in these colours.
+func _enter_tree() -> void:
+	var swaps := {
+		TURF: _paint(TURF, floor_color, false),
+		PUTTING_GREEN: _paint(PUTTING_GREEN, green_color, false),
+		WALL_PAINT: _paint(WALL_PAINT, rail_color, false),
+		WALL_CAP: _paint(WALL_CAP, cap_color, false),
+	}
+	for n in find_children("*", "", true, false):
+		if n is CSGShape3D:
+			var csg := n as CSGShape3D
+			if "material" in csg and swaps.has(csg.get("material")):
+				csg.set("material", swaps[csg.get("material")])
+		elif n is GeometryInstance3D:
+			var g := n as GeometryInstance3D
+			if swaps.has(g.material_override):
+				g.material_override = swaps[g.material_override]
+			# turf runners laid over props carry their own copy of the turf colour
+			elif g.material_override is ShaderMaterial and g.material_override.get_shader_parameter("base_color") == TURF.get_shader_parameter("base_color"):
+				g.material_override = swaps[TURF]
+			if n is MeshInstance3D:
+				var mi := n as MeshInstance3D
+				for i in mi.get_surface_override_material_count():
+					if swaps.has(mi.get_surface_override_material(i)):
+						mi.set_surface_override_material(i, swaps[mi.get_surface_override_material(i)])
+		if "greens" in n:
+			n.set("greens", [floor_color, floor_color_2] as Array[Color])
+
+
+func _paint(src: ShaderMaterial, c: Color, outlined: bool) -> ShaderMaterial:
+	var m := src.duplicate() as ShaderMaterial
+	m.set_shader_parameter("base_color", c)
+	m.set_shader_parameter("grain", 0.0)
+	m.set_shader_parameter("outlined", outlined)
+	if src == TURF or src == PUTTING_GREEN:
+		m.set_shader_parameter("shade_strength", floor_shade)
+	return m
 
 
 func _ready() -> void:

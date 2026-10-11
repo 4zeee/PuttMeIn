@@ -57,6 +57,11 @@ var _last_drawn := Vector3.ZERO
 var _target := {}              # the current pose: model transform and bone rotations
 var _model: Bean
 var _hat := 0
+var _pop := 0.0                  # the bulge when the club hits, eases off
+var _trail: MeshInstance3D
+var _trail_mesh := ImmediateMesh.new()
+var _trail_pts: Array = []       # [position, time], oldest first
+var _trail_color := Color(0.92, 0.35, 0.48)
 
 @onready var _body: Node3D = $Body
 
@@ -68,6 +73,7 @@ func _ready() -> void:
 	set_look(0, 0)
 	set_pose(Tuning.POSE_TUCK)
 	freeze = true
+	_make_trail()
 
 
 ## Dress the ball as the ball player: their character, shrunk, and their hat.
@@ -77,6 +83,7 @@ func set_look(character: int, hat: int, color: Color = Color(0.92, 0.35, 0.48)) 
 		_model.eye_boost = 1.15
 		_body.add_child(_model)
 	_model.set_color(color)
+	_trail_color = color
 	_model.set_style(character)
 	_hat = -1
 	wear(hat)
@@ -126,6 +133,7 @@ func request_velocity(v: Vector3) -> void:
 
 
 func teleport_rest(pos: Vector3) -> void:
+	_trail_pts.clear()
 	_tick_prev = pos
 	_tick_now = pos
 	freeze = true
@@ -428,9 +436,11 @@ func _process(delta: float) -> void:
 	if absf(_lean_shown) > 0.01 and roll.length() > 0.2:
 		shown = Basis(roll.normalized(), _lean_shown * deg_to_rad(Tuning.LEAN_TILT_DEG)) * _look_basis
 	var b := global_transform.basis.orthonormalized().inverse() * shown
-	var s := Vector3(1.0 + squash * 0.4, 1.0 - squash * 0.5, 1.0 + squash * 0.4) * (1.0 - _sink * 0.8)
+	_pop = move_toward(_pop, 0.0, delta * 4.0)
+	var s := Vector3(1.0 + squash * 0.4, 1.0 - squash * 0.5, 1.0 + squash * 0.4) * (1.0 - _sink * 0.8) * (1.0 + _pop * _pop * 0.35)
 	var smooth := global_transform.basis.inverse() * (visual_position() - global_position)
 	_body.transform = Transform3D(b * Basis.from_scale(s), b * Vector3(0, -_sink * 1.2, 0) + smooth)
+	_update_trail(vis)
 	if _model == null:
 		return
 	var k := 1.0 - exp(-14.0 * delta)
@@ -439,6 +449,67 @@ func _process(delta: float) -> void:
 	var v := linear_velocity if simulate else _snap_vel
 	_model.screaming = not at_rest and not grabbing and v.length() > 7.0
 
+
+
+## The club's just hit it: a quick bulge. Only for looks.
+func pop() -> void:
+	_pop = 1.0
+
+
+func _make_trail() -> void:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.no_depth_test = false
+	_trail = MeshInstance3D.new()
+	_trail.top_level = true
+	_trail.mesh = _trail_mesh
+	_trail.material_override = m
+	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_trail.extra_cull_margin = 16384.0
+	add_child(_trail)
+
+
+## A ribbon along where the ball's just been, facing the camera, in the ball
+## player's colour. Thick at the ball, thin at the tail.
+func _update_trail(vis: Vector3) -> void:
+	var v := linear_velocity if simulate else _snap_vel
+	var moving := not at_rest and not grabbing and not sinking
+	if moving and v.length() > Tuning.TRAIL_MIN_SPEED:
+		if not _trail_pts.is_empty() and (_trail_pts[-1][0] as Vector3).distance_to(vis) > 6.0:
+			_trail_pts.clear()
+		if _trail_pts.is_empty() or (_trail_pts[-1][0] as Vector3).distance_to(vis) > 0.08:
+			_trail_pts.append([vis, _clock])
+	while not _trail_pts.is_empty() and _clock - float(_trail_pts[0][1]) > Tuning.TRAIL_TIME:
+		_trail_pts.pop_front()
+	_trail_mesh.clear_surfaces()
+	var cam := get_viewport().get_camera_3d()
+	if _trail_pts.size() < 2 or cam == null:
+		return
+	var pts: Array = _trail_pts.duplicate()
+	pts.append([vis, _clock])
+	_trail_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var n := pts.size()
+	for i in n:
+		var p: Vector3 = pts[i][0]
+		var nxt: Vector3 = pts[mini(i + 1, n - 1)][0]
+		var prv: Vector3 = pts[maxi(i - 1, 0)][0]
+		var along := (nxt - prv)
+		if along.length() < 0.001:
+			along = Vector3.FORWARD
+		var to_cam := cam.global_position - p
+		var side := along.cross(to_cam).normalized()
+		var age := clampf((_clock - float(pts[i][1])) / Tuning.TRAIL_TIME, 0.0, 1.0)
+		var k := 1.0 - age
+		var w := Tuning.TRAIL_WIDTH * 0.5 * k
+		var c := Color(_trail_color, 0.95 * k)
+		_trail_mesh.surface_set_color(c)
+		_trail_mesh.surface_add_vertex(p + side * w)
+		_trail_mesh.surface_set_color(c)
+		_trail_mesh.surface_add_vertex(p - side * w)
+	_trail_mesh.surface_end()
 
 
 ## Each pose: how the bean is turned (degrees) and where its middle is (in

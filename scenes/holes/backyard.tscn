@@ -3181,7 +3181,7 @@ mesh = SubResource("BoxMesh_ner6u")
 [node name="Trees" type="Node3D" parent="." unique_id=2083020366]
 script = ExtResource("15_mw051")
 models = Array[PackedScene]([ExtResource("16_0o4mf"), ExtResource("17_5b4l7"), ExtResource("18_lddyu"), ExtResource("19_thf8b"), ExtResource("20_rfhed")])
-count = 46
+count = 12
 height = Vector2(8, 14)
 seed_value = 7
 inside = false
@@ -3197,8 +3197,9 @@ seed_value = 8
 [node name="Grass" type="MultiMeshInstance3D" parent="." unique_id=922186227]
 material_override = ExtResource("25_pqe7w")
 script = ExtResource("26_vraj4")
-count = 52000
+count = 9000
 band = 42.0
+height = Vector2(0.25, 0.45)
 
 [node name="BumperFace" type="Node3D" parent="." unique_id=1954101442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5995374, 1.4324329, -11.332372)

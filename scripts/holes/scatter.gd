@@ -11,6 +11,8 @@ extends Node3D
 ## Give each one a box collider.
 @export var solid := false
 @export var band := 45.0
+## Ink lines round each one. Off for scenery, so the course stands out.
+@export var ink := false
 
 
 func _ready() -> void:
@@ -36,6 +38,7 @@ func _ready() -> void:
 		var yaw := rng.randf() * TAU
 		var m := Art.fit(pick, Vector3(h * 2.0, h, h * 2.0) if solid else Vector3(h * 3.0, h, h * 3.0), true, yaw)
 		m.position = p
+		Art.toonify(m, ink)
 		add_child(m)
 		if solid:
 			var real := Art.bounds(m).size * m.scale

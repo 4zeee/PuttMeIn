@@ -5,7 +5,7 @@ extends Hole
 ## zone it is with a "zone" meta; anything without one plays as fairway.
 
 @export var lawn_y := -0.8                 # ground height where nothing's built
-@export var lane_clear := 6.0              # scenery keeps this far from any lane
+@export var lane_clear := 10.0             # scenery keeps this far from any lane
 @export var clear_areas: Array[Rect2] = [] # and off these (buildings, rooms)
 ## Paddling pools and the like: x, z, radius, water height.
 @export var pools: Array[Vector4] = []
