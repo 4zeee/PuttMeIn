@@ -20,7 +20,7 @@ const STICKS := [
 	{"name": "Cannon", "blurb": "absurdly far, absurdly wild, and it kicks", "speed": 58.0, "angle": 30.0, "wobble": 2.2, "price": 120},
 ]
 const CANNON_RECOIL := 12.0
-const PUTT_SPEED_MULT := 0.4      # on the green a stick hits flat and softer
+const PUTT_SPEED_MULT := 0.65     # on the green a stick hits flat and softer
 const LOFT_RATE := 0.9            # how fast W/S raise and lower the shot (full range per second)
 const LOFT_STEP := 0.1            # one notch of the scroll wheel
 const PUTTING_LOFT_MAX := 0.5     # on putting holes you can hop a wall, not clear the lawn
@@ -74,7 +74,7 @@ const POSES := [
 ]
 
 # Ground drag per zone while the ball is touching something.
-const ZONE_DAMP := {"tee": 0.6, "fairway": 0.6, "green": 0.45, "rough": 3.0, "sand": 7.0, "ob": 2.0,
+const ZONE_DAMP := {"tee": 0.8, "fairway": 0.8, "green": 0.6, "rough": 3.0, "sand": 7.0, "ob": 2.0,
 	"jam": 12.0, "butter": 0.15, "spoon": 0.1}
 
 # Swing: hold to draw the club back (the power goes up and stops at full),
@@ -95,11 +95,11 @@ const DOWNSWING_TIME := 0.22
 const HITSTOP_BASE := 0.06        # the striker and camera hold still this long...
 const HITSTOP_POWER := 0.06       # ...plus this much more at full power
 const HITSTOP_CANNON := 0.04
-const PUNCH_BASE := 0.25          # metres the camera jolts back
-const PUNCH_POWER := 0.35
+const PUNCH_BASE := 0.4           # metres the camera jolts back
+const PUNCH_POWER := 0.6
 const SHAKE_POWER := 0.12
-const FOV_KICK_BASE := 3.0        # degrees
-const FOV_KICK_POWER := 7.0
+const FOV_KICK_BASE := 4.0        # degrees
+const FOV_KICK_POWER := 10.0
 const FOV_SPEED := 8.0            # wider at speed, from FOV_SPEED_FROM m/s...
 const FOV_SPEED_FROM := 12.0
 const FOV_SPEED_RANGE := 12.0     # ...to full this much faster
