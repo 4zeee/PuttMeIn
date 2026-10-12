@@ -228,6 +228,7 @@ func _ready() -> void:
 	camera.global_position = course.tee + Vector3(0, 6, 12)
 	_cam_base = camera.global_position
 	_base_fov = camera.fov
+	camera.environment = Art.environment(camera.environment)
 	# each match has its own arrow, so split screen players don't share a colour
 	aim_arrow.material_override = aim_arrow.material_override.duplicate()
 	_speed_lines = SpeedLines.new()
@@ -1412,7 +1413,7 @@ func _spot_near(center: Vector3, k: int, n: int, radius: float) -> Vector3:
 
 
 func _set_night(on: bool) -> void:
-	camera.environment = NIGHT if on else DAY
+	camera.environment = Art.environment(NIGHT if on else DAY)
 	sun.light_energy = 0.12 if on else 1.25
 	sun.light_color = Color(0.6, 0.7, 1.0) if on else Color(1, 0.95, 0.86)
 	ball.set_glow(on)

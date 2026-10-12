@@ -4,6 +4,9 @@ extends RefCounted
 
 const TOON := preload("res://shaders/toon.gdshader")
 const TOON_CUTOUT := preload("res://shaders/toon_cutout.gdshader")
+const WEB_EXPOSURE := 0.8
+const WEB_CONTRAST := 1.0
+const WEB_SATURATION := 0.85
 
 static var _toon_cache := {}
 static var _plain_cache := {}
@@ -103,3 +106,25 @@ static func toon_material(src: StandardMaterial3D, outlined: bool = true) -> Sha
 	m.set_shader_parameter("outlined", outlined)
 	cache[src] = m
 	return m
+
+
+## True on the Compatibility renderer (the browser build).
+static func is_web_renderer() -> bool:
+	return RenderingServer.get_current_rendering_method() == "gl_compatibility"
+
+
+static var _web_envs := {}
+
+## The Compatibility renderer has no SSAO and comes out brighter and louder,
+## so it gets a slightly darker, calmer copy of the environment.
+static func environment(env: Environment) -> Environment:
+	if not is_web_renderer() or env == null:
+		return env
+	if not _web_envs.has(env):
+		var e := env.duplicate() as Environment
+		e.tonemap_exposure *= WEB_EXPOSURE
+		e.adjustment_enabled = true
+		e.adjustment_contrast *= WEB_CONTRAST
+		e.adjustment_saturation *= WEB_SATURATION
+		_web_envs[env] = e
+	return _web_envs[env]

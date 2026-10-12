@@ -5,6 +5,7 @@ extends Node3D
 
 const STYLES := ["Classic", "Sleepy", "Grumpy", "Shocked", "Derpy", "Cool"]
 const LEG_ROOM := 0.1          # the body stands this far up, so the shoes show under it
+const OUTLINE := preload("res://materials/hull_outline.tres")
 
 ## What it's doing: idle, walk, run, fall, hold, shove, hit, cheer.
 var mode := "idle"
@@ -41,6 +42,11 @@ var _has_pos := false
 func _ready() -> void:
 	_blink_at = randf_range(1.0, 4.0)
 	set_style(_style)
+	if Art.is_web_renderer():
+		for path in ["Wobble/Body/BodyMesh", "Wobble/Body/Face/Nose", "Wobble/HandL", "Wobble/HandR", "Wobble/FootL", "Wobble/FootR"]:
+			(get_node(path) as MeshInstance3D).material_overlay = OUTLINE
+		for h in $Wobble/Body/Tuft.get_children():
+			h.material_overlay = OUTLINE
 
 
 func set_color(c: Color) -> void:

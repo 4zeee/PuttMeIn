@@ -4,7 +4,12 @@ shader_type spatial;
 render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled, shadows_disabled;
 
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
+// Forward+ only; the browser build uses hull_outline.gdshader on characters instead
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+uniform sampler2D normal_texture : filter_nearest, repeat_disable;
+#else
 uniform sampler2D normal_texture : hint_normal_roughness_texture, filter_nearest, repeat_disable;
+#endif
 uniform vec4 ink : source_color = vec4(0.2, 0.14, 0.24, 0.9);
 uniform float thickness = 1.0;
 uniform float depth_edge = 0.08;     // how big a bend in the depth counts
