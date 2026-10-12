@@ -160,7 +160,7 @@ func steer(dir: Vector3, delta: float) -> void:
 	# on the ground you can only lean into the roll and bend it a little,
 	# enough to lip out or sneak in. A ball that's stopped can't lean anywhere.
 	if get_contact_count() > 0:
-		air_stamina = maxf(0.0, air_stamina - delta * 2.0)
+		air_stamina = maxf(0.0, air_stamina - delta * Tuning.ROLL_STAMINA_DRAIN)
 		var roll := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
 		if roll.length() > Tuning.REST_SPEED:
 			var side := roll.normalized().cross(Vector3.UP)

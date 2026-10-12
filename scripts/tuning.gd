@@ -41,7 +41,7 @@ const ABILITY_USES := 2
 
 # Every ball can jump once a shot (on the ground or in the air). The shop
 # sells more.
-const JUMP_SPEED := 9.0
+const JUMP_SPEED := 5.0          # about 1.3 m up, roughly a wall
 const JUMPS_BASE := 1
 const EXTRA_JUMP := {"name": "Extra jump", "blurb": "one more jump every shot", "price": 25}
 const EXTRA_JUMPS_MAX := 2
@@ -139,7 +139,8 @@ const PING_FAR := 160.0           # ...and pitched all the way up
 
 # Flight and landing.
 const AIR_STAMINA := 2.4          # seconds of steering per shot
-const ROLL_LEAN := 0.12           # leaning bends a roll this much (per second); burns stamina twice as fast
+const ROLL_LEAN := 0.25           # leaning bends a roll this much (per second)
+const ROLL_STAMINA_DRAIN := 1.0   # leaning uses up the steering this many times as fast as flying
 const LEAN_TILT_DEG := 20.0        # how far the ball tips over while it leans
 const LEAN_SHOUT_TIME := 0.5      # lean this long on one shot and everyone hears about it
 const LEAN_SHOUT_DIST := 3.0      # ...as long as it went further than a tap-in
