@@ -47,6 +47,7 @@ const EXTRA_JUMP := {"name": "Extra jump", "blurb": "one more jump every shot", 
 const EXTRA_JUMPS_MAX := 2
 const BOING_SPEED := 14.0
 const SHOP_TIME := 20.0
+const SHOP_OPEN := false          # the itch build shows what's coming, but nothing's for sale yet
 
 # Hole modifiers. From round 2 on a round might get one.
 const MOD_NONE := 0

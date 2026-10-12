@@ -824,7 +824,7 @@ func _start_shop() -> void:
 ## kind is "stick" or "ability"
 @rpc("any_peer", "call_local", "reliable")
 func _buy(kind: String, idx: int) -> void:
-	if not is_host or phase != Phase.SHOP:
+	if not is_host or phase != Phase.SHOP or not Tuning.SHOP_OPEN:
 		return
 	var who := _sender()
 	if not inventory.has(who):
@@ -1711,11 +1711,13 @@ func _refresh_shop() -> void:
 	var pts := int(scores.get(me, 0))
 	var mine: Dictionary = inventory.get(me, {"sticks": [Tuning.STICK_WOOD], "abilities": [], "jumps": 0})
 	shop_points.text = "You have %d points" % pts
+	if not Tuning.SHOP_OPEN:
+		shop.get_node("VBox/Subtitle").text = "Work in progress: nothing's for sale yet. Hit Ready to play on."
 	for kind in ["stick", "ability"]:
 		var table: Array = Tuning.STICKS if kind == "stick" else Tuning.ABILITIES
 		var owned: Array = mine["sticks"] if kind == "stick" else mine["abilities"]
 		var head := Label.new()
-		head.text = "STICKS  (swap with Q/E)" if kind == "stick" else "BALL ABILITIES  (keys 1/2, %d uses a round when you're the ball)" % Tuning.ABILITY_USES
+		head.text = "STICKS" if kind == "stick" else "BALL ABILITIES"
 		head.add_theme_font_size_override("font_size", 20)
 		head.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 		shop_items.add_child(head)
@@ -1724,11 +1726,17 @@ func _refresh_shop() -> void:
 				continue
 			var item: ShopItem = ShopItemScene.instantiate()
 			shop_items.add_child(item)
+			if not Tuning.SHOP_OPEN:
+				item.show_coming(table[i]["name"])
+				continue
 			item.show_item(table[i], owned.has(i), pts)
 			item.buy_pressed.connect(local_buy.bind(kind, i))
 	var jumps := int(mine.get("jumps", 0))
 	var jump_item: ShopItem = ShopItemScene.instantiate()
 	shop_items.add_child(jump_item)
+	if not Tuning.SHOP_OPEN:
+		jump_item.show_coming(Tuning.EXTRA_JUMP["name"])
+		return
 	var info: Dictionary = Tuning.EXTRA_JUMP.duplicate()
 	info["name"] += "  (%d of %d)" % [jumps, Tuning.EXTRA_JUMPS_MAX]
 	jump_item.show_item(info, jumps >= Tuning.EXTRA_JUMPS_MAX, pts)

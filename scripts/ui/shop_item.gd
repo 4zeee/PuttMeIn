@@ -20,5 +20,12 @@ func show_item(item: Dictionary, owned: bool, points: int) -> void:
 		_button.text = "Buy  %d" % price
 
 
+## Something that isn't in the game yet.
+func show_coming(item_name: String) -> void:
+	_label.text = "%s  --  work in progress" % item_name
+	_button.text = "Coming soon"
+	_button.disabled = true
+
+
 func _on_buy_button_pressed() -> void:
 	buy_pressed.emit()
