@@ -31,16 +31,20 @@ const PREVIEW_AFTER_WALL := 4.0   # metres of path shown past the first wall
 const CUE_PUTT_MULT := 0.8        # the cue is already flat so it keeps more
 
 # Ball abilities, bought in the shop. ABILITY_USES uses of each per round as the ball.
-const ABILITY_HOP := 0
-const ABILITY_GLUE := 1
-const ABILITY_BOING := 2
+const ABILITY_GLUE := 0
+const ABILITY_BOING := 1
 const ABILITIES := [
-	{"name": "Hop", "blurb": "jump in mid-air", "price": 20},
 	{"name": "Glue", "blurb": "stop dead on the next touch", "price": 20},
 	{"name": "Boing", "blurb": "next landing bounces sky-high", "price": 20},
 ]
 const ABILITY_USES := 2
-const HOP_SPEED := 9.0
+
+# Every ball can jump once a shot (on the ground or in the air). The shop
+# sells more.
+const JUMP_SPEED := 9.0
+const JUMPS_BASE := 1
+const EXTRA_JUMP := {"name": "Extra jump", "blurb": "one more jump every shot", "price": 25}
+const EXTRA_JUMPS_MAX := 2
 const BOING_SPEED := 14.0
 const SHOP_TIME := 20.0
 

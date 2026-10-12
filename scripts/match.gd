@@ -33,31 +33,31 @@ const HINTS := {
 	"keyboard": {
 		"striker": "Mouse / A-D aim   SCROLL angle   Q/E stick   hold CLICK and pull the mouse back (or hold SPACE + S), let go to swing",
 		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
-		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE in the air to grab   WASD steer   R ping   CTRL+WASD crawl   1/2/3 abilities",
+		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE jump   WASD steer   R ping   CTRL+WASD crawl   1/2 abilities",
 	},
 	"shared": {
 		"striker": "MOUSE aim   SCROLL angle   RIGHT CLICK stick   hold CLICK and pull the mouse back, let go to swing",
 		"golfer": "Wait for your turn",
-		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE in the air to grab   WASD steer   ARROWS look   R ping   CTRL+WASD crawl   1/2/3 abilities",
+		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE jump   WASD steer   ARROWS look   R ping   CTRL+WASD crawl   1/2 abilities",
 	},
 	"arrows": {
 		"striker": "LEFT/RIGHT aim   UP/DOWN loft   , and . stick   hold ENTER + DOWN to pull back, let go to swing",
 		"golfer": "ARROWS walk   / sprint   right SHIFT shove the striker",
-		"ball": ", and . pose   hold ARROWS as you're hit for spin   ENTER in the air to grab   ARROWS steer   ' ping   8/9/0 abilities",
+		"ball": ", and . pose   hold ARROWS as you're hit for spin   ENTER jump   ARROWS steer   ' ping   8/9 abilities",
 	},
 	"pad": {
 		"striker": "Left stick aim   D-pad angle   LB/RB stick   hold A and pull the stick back, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
-		"ball": "LB/RB pose   hold the stick as you're hit for spin   A in the air to grab   stick steer   Y ping   d-pad abilities",
+		"ball": "LB/RB pose   hold the stick as you're hit for spin   A jump   stick steer   Y ping   d-pad abilities",
 	},
 	"playstation": {
 		"striker": "Left stick aim   D-pad angle   L1/R1 stick   hold CROSS and pull the stick back, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   SQUARE shove the striker",
-		"ball": "L1/R1 pose   hold the stick as you're hit for spin   CROSS in the air to grab   stick steer   TRIANGLE ping   d-pad abilities",
+		"ball": "L1/R1 pose   hold the stick as you're hit for spin   CROSS jump   stick steer   TRIANGLE ping   d-pad abilities",
 	},
 }
 const TIPS := {
-	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nHold a direction as the club hits you to curve the shot, or put top or backspin on it. WASD steers in the air and leans you a little as you roll, hold SPACE to grab things, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
+	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nHold a direction as the club hits you to curve the shot, or put top or backspin on it. SPACE jumps (once a shot, more from the shop), WASD steers in the air and leans you a little as you roll, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
 	"striker": "YOUR SHOT.\nAim with the mouse, scroll to lift the shot or keep it on the ground; Q/E picks a stick. Hold click and pull the mouse back to set the power, let go to swing (let go with no power to cancel). The gold dots show where it'll land.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
 	"golfer": "WAITING YOUR TURN.\nWalk up behind whoever's swinging and press F to shove them mid-swing.\nPoints are money: spend them in the shop between holes.",
 }
@@ -93,6 +93,7 @@ var ball_zone := "tee"
 var ball_air := 1.0
 var inventory := {}            # peer -> {"sticks": [ids], "abilities": [ids]}
 var ability_uses := {}         # ability id -> uses left this round
+var jumps_left := 0            # the ball's jumps left this shot
 var stick := 0
 var modifier := 0
 var wind := Vector3.ZERO
@@ -227,7 +228,7 @@ func _ready() -> void:
 	_rng.seed = _seed
 	for p in players:
 		scores[p] = 0
-		inventory[p] = {"sticks": [Tuning.STICK_WOOD], "abilities": []}
+		inventory[p] = {"sticks": [Tuning.STICK_WOOD], "abilities": [], "jumps": 0}
 		stats[p] = {}
 	_load_hole(hole_start)
 	_spawn_golfers()
@@ -304,6 +305,7 @@ func _host_tick(delta: float) -> void:
 				_sound("whack", ball.global_position, true, 0.5)
 				_shot_by = striker
 				ball.launch(kick, _random_axis() * 20.0)
+				_refill_jumps()
 				phase = Phase.FLIGHT
 				return
 			if _crawl_dir_t >= 0.0 and _t - _crawl_dir_t < 0.2:
@@ -489,6 +491,7 @@ func _launch(mishit: bool) -> void:
 		_say_all("WHIFF! %s hit the ball in the face." % _name(striker))
 		var dribble := Rules.launch_velocity(0, 0.1, false, aim_yaw + _rng.randf_range(-1.0, 1.0), 0.0, false)
 		ball.launch(dribble + Vector3.UP * 2.5, _random_axis() * 12.0)
+		_refill_jumps()
 		_launched.rpc(0.0, stick)
 	else:
 		var jitter: float = Rules.stick_jitter(stick, mishit)
@@ -496,6 +499,7 @@ func _launch(mishit: bool) -> void:
 		ball.launch(Rules.launch_velocity(stick, power, mishit, aim_yaw, jitter, on_green, loft),
 			_random_axis() * (Tuning.MISHIT_SPIN if mishit else 0.0))
 		_launched.rpc(power, stick)
+		_refill_jumps()
 		_spin_mult = Tuning.SPIN_POWER_MISHIT if mishit else Tuning.SPIN_POWER
 		_spin *= _spin_mult
 		_launch_t = _t
@@ -825,6 +829,9 @@ func _buy(kind: String, idx: int) -> void:
 	var who := _sender()
 	if not inventory.has(who):
 		return
+	if kind == "jump":
+		_buy_jump(who)
+		return
 	var table: Array = Tuning.STICKS if kind == "stick" else Tuning.ABILITIES
 	if idx < 0 or idx >= table.size():
 		return
@@ -838,6 +845,42 @@ func _buy(kind: String, idx: int) -> void:
 	owned.append(idx)
 	_economy.rpc(scores, inventory, ability_uses)
 	_say_all("%s bought the %s!" % [_name(who), table[idx]["name"]])
+
+
+func _buy_jump(who: int) -> void:
+	var have := int(inventory[who].get("jumps", 0))
+	var price: int = Tuning.EXTRA_JUMP["price"]
+	if not Rules.can_buy(int(scores.get(who, 0)), price, have >= Tuning.EXTRA_JUMPS_MAX):
+		return
+	scores[who] -= price
+	_stat(who, "spent", price)
+	inventory[who]["jumps"] = have + 1
+	_economy.rpc(scores, inventory, ability_uses)
+	_say_all("%s bought an extra jump!" % _name(who))
+
+
+## A fresh shot: the ball gets all its jumps back.
+func _refill_jumps() -> void:
+	_jumps.rpc(Tuning.JUMPS_BASE + int(inventory.get(ball_peer, {}).get("jumps", 0)))
+
+
+@rpc("authority", "call_local", "reliable")
+func _jumps(n: int) -> void:
+	jumps_left = n
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _ball_jump() -> void:
+	if not is_host or _sender() != ball_peer or phase != Phase.FLIGHT:
+		return
+	if jumps_left <= 0 or ball.grabbing or ball.at_rest:
+		return
+	_jumps.rpc(jumps_left - 1)
+	var v := ball.linear_velocity
+	ball.request_velocity(Vector3(v.x, maxf(v.y, 0.0) + Tuning.JUMP_SPEED, v.z))
+	_stat(ball_peer, "jumps")
+	_sound("bounce", ball.global_position, true, 1.4)
+	_say_all("JUMP!")
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -855,10 +898,6 @@ func _ball_ability(idx: int) -> void:
 	ability_uses[idx] -= 1
 	_stat(ball_peer, "abilities")
 	match idx:
-		Tuning.ABILITY_HOP:
-			ball.request_velocity(ball.linear_velocity + Vector3.UP * Tuning.HOP_SPEED)
-			_sound("skip", ball.global_position, true, 0.6)
-			_say_all("HOP!")
 		Tuning.ABILITY_GLUE:
 			_glue_armed = true
 			_say_all("The ball is sticky...")
@@ -1298,7 +1337,8 @@ func _tick_as_ball(move: Vector2, look: Vector2) -> void:
 		_ball_spin.rpc_id(1, Vector2(move.x, -move.y))
 	if Input.is_action_just_pressed(controls + "ping"):
 		local_ping()
-	local_grab(_primary_held() and phase == Phase.FLIGHT)
+	if _primary_just() and phase == Phase.FLIGHT and jumps_left > 0:
+		_ball_jump.rpc_id(1)
 	var basis := camera.global_transform.basis
 	var fwd := Vector3(-basis.z.x, 0, -basis.z.z).normalized()
 	var right := Vector3(basis.x.x, 0, basis.x.z).normalized()
@@ -1669,13 +1709,13 @@ func _refresh_shop() -> void:
 	for c in shop_items.get_children():
 		c.queue_free()
 	var pts := int(scores.get(me, 0))
-	var mine: Dictionary = inventory.get(me, {"sticks": [Tuning.STICK_WOOD], "abilities": []})
+	var mine: Dictionary = inventory.get(me, {"sticks": [Tuning.STICK_WOOD], "abilities": [], "jumps": 0})
 	shop_points.text = "You have %d points" % pts
 	for kind in ["stick", "ability"]:
 		var table: Array = Tuning.STICKS if kind == "stick" else Tuning.ABILITIES
 		var owned: Array = mine["sticks"] if kind == "stick" else mine["abilities"]
 		var head := Label.new()
-		head.text = "STICKS  (swap with Q/E)" if kind == "stick" else "BALL ABILITIES  (keys 1/2/3, %d uses a round when you're the ball)" % Tuning.ABILITY_USES
+		head.text = "STICKS  (swap with Q/E)" if kind == "stick" else "BALL ABILITIES  (keys 1/2, %d uses a round when you're the ball)" % Tuning.ABILITY_USES
 		head.add_theme_font_size_override("font_size", 20)
 		head.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
 		shop_items.add_child(head)
@@ -1686,6 +1726,13 @@ func _refresh_shop() -> void:
 			shop_items.add_child(item)
 			item.show_item(table[i], owned.has(i), pts)
 			item.buy_pressed.connect(local_buy.bind(kind, i))
+	var jumps := int(mine.get("jumps", 0))
+	var jump_item: ShopItem = ShopItemScene.instantiate()
+	shop_items.add_child(jump_item)
+	var info: Dictionary = Tuning.EXTRA_JUMP.duplicate()
+	info["name"] += "  (%d of %d)" % [jumps, Tuning.EXTRA_JUMPS_MAX]
+	jump_item.show_item(info, jumps >= Tuning.EXTRA_JUMPS_MAX, pts)
+	jump_item.buy_pressed.connect(local_buy.bind("jump", 0))
 
 
 func _on_ready_button_pressed() -> void:
@@ -1776,11 +1823,11 @@ func _update_hud(delta: float) -> void:
 		line3.text = "Dignity %d     Flag %d m     Lie: %s     Sink it for a friend: you get %d too" % [
 			dignity, roundi(to_flag), ball.zone if is_host else ball_zone, Tuning.POINTS_BALL]
 		hint.text = HINTS[hint_scheme]["ball"]
-		var ab := PackedStringArray()
+		var ab := PackedStringArray(["Jumps %d" % jumps_left])
 		for k in Tuning.ABILITIES.size():
 			if ability_uses.has(k):
 				ab.append("[%d] %s x%d" % [k + 1, Tuning.ABILITIES[k]["name"], int(ability_uses[k])])
-		extra.text = "   ".join(ab) if not ab.is_empty() else "No abilities (buy them in the shop)"
+		extra.text = "   ".join(ab)
 	elif me == striker and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
 		role_label.text = "YOUR SHOT" + ("   (STAGGERED!)" if _t < _stagger_local_until else "")
 		var st: Dictionary = Tuning.STICKS[_local_stick]
