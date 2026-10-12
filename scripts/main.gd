@@ -207,17 +207,17 @@ func start_match() -> void:
 	if not multiplayer.is_server() or players.size() < 2 or match_node != null:
 		return
 	var seed_value := randi()
-	_start_match.rpc(seed_value, players, 0, Settings.brace)
+	_start_match.rpc(seed_value, players, 0)
 
 
 @rpc("authority", "call_local", "reliable")
-func _start_match(seed_value: int, p: Dictionary, first_hole: int, brace: bool) -> void:
+func _start_match(seed_value: int, p: Dictionary, first_hole: int) -> void:
 	players = p
 	var stale := get_node_or_null("Match")
 	if stale != null:
 		stale.free()
 	match_node = MatchScene.instantiate()
-	match_node.setup(p, seed_value, multiplayer.is_server(), first_hole, brace)
+	match_node.setup(p, seed_value, multiplayer.is_server(), first_hole)
 	add_child(match_node)
 	move_child(match_node, settings_panel.get_index())
 	match_node.pause_requested.connect(open_pause)
@@ -361,7 +361,6 @@ func _init_settings_panel() -> void:
 	rows.get_node("SensitivityRow/Slider").set_value_no_signal(Settings.sensitivity)
 	rows.get_node("Fullscreen").set_pressed_no_signal(Settings.fullscreen)
 	rows.get_node("Tips").set_pressed_no_signal(Settings.show_tips)
-	rows.get_node("Brace").set_pressed_no_signal(Settings.brace)
 
 
 func open_settings() -> void:
@@ -406,11 +405,6 @@ func _on_fullscreen_toggled(on: bool) -> void:
 
 func _on_tips_toggled(on: bool) -> void:
 	Settings.show_tips = on
-	Settings.save_settings()
-
-
-func _on_brace_toggled(on: bool) -> void:
-	Settings.brace = on
 	Settings.save_settings()
 
 

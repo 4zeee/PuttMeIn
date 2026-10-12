@@ -75,7 +75,7 @@ func start(count: int) -> void:
 		m.use_mouse = i == 0
 		m.plays_music = i == 0
 		m.hint_scheme = _hint_scheme(i)
-		m.setup(players, seed_value, i == 0, 0, Settings.brace)
+		m.setup(players, seed_value, i == 0, 0)
 		m.pause_requested.connect(_on_pause_requested)
 		_slots[i]["branch"].add_child(m)
 		_slots[i]["match"] = m

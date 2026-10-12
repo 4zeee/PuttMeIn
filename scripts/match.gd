@@ -5,8 +5,8 @@ extends Control
 ## the ball gets to choose whose shot goes in.
 ##
 ## The host runs the rules, the ball physics, turns and scores. Each player
-## moves their own golfer. The power meter and the brace are timed on the
-## player's own machine and sent as results so lag can't mess them up.
+## moves their own golfer. The power meter and the ball's spin are read on
+## the player's own machine and sent as results so lag can't mess them up.
 
 signal finished                # host only: match over, back to the lobby
 signal pause_requested
@@ -28,7 +28,6 @@ const COLORS := [
 	Color(0.92, 0.35, 0.48), Color(0.3, 0.55, 0.95), Color(0.35, 0.8, 0.4), Color(0.95, 0.6, 0.2),
 	Color(0.7, 0.4, 0.9), Color(0.2, 0.8, 0.8), Color(0.9, 0.85, 0.3), Color(0.6, 0.6, 0.6),
 ]
-const LATENCY_GRACE := 0.2     # how long the host waits past the brace window for a late press
 const READY_TIMEOUT := 8.0
 const MATCH_OVER_PAUSE := 10.0
 
@@ -64,7 +63,6 @@ const TIPS := {
 var is_host := false
 var players := {}              # peer -> {"name", "color", "character", "hat"}
 var local_input := true
-var brace_on := false          # the ball can time a brace for power
 # split screen: each local player has their own input actions ("p2_primary")
 var controls := ""
 var use_mouse := true
@@ -95,7 +93,6 @@ var stick := 0
 var modifier := 0
 var wind := Vector3.ZERO
 var stats := {}                # host: peer -> {stat: number} for the blame screen
-var last_brace_tier := ""
 var course: Hole
 var avatars := {}              # peer -> Golfer
 
@@ -106,8 +103,6 @@ var _ball_order := []
 var _turn_idx := 0
 var _charging := false
 var _impact_at := 0.0
-var _brace_pressed := false
-var _brace_offset := 0.0
 var _shot_by := 0
 var _last_rest := Vector3.ZERO
 var _crawl_left := 0.0
@@ -128,7 +123,7 @@ var _glue_armed := false
 var _boing_armed := false
 var _shot_from := Vector3.ZERO
 var _accuracy := 0.0           # -1 slice .. 1 hook
-var _spin := Vector2.ZERO      # from the ball's brace, x = right, y = forward
+var _spin := Vector2.ZERO      # held by the ball as it's hit, x = right, y = forward
 var _curve := Vector3.ZERO     # sideways push until the ball first lands
 var _airborne := false
 var _landed := false
@@ -155,7 +150,7 @@ var _loft_shown_until := -1.0   # the path shows for a moment after changing the
 var _last_power := -1.0
 var _stagger_local_until := 0.0
 var _impact_local := -1.0
-var _braced_local := false
+var _spin_sent := false
 var _grab_held := false
 var _swallow_primary := false  # the click that captured the mouse shouldn't swing
 var _mouse_delta := Vector2.ZERO
@@ -213,8 +208,7 @@ var _has_time := false
 @onready var ready_button: Button = $HUD/Shop/VBox/ReadyButton
 
 
-func setup(player_list: Dictionary, seed_value: int, host: bool, first_hole: int, brace: bool = false) -> void:
-	brace_on = brace
+func setup(player_list: Dictionary, seed_value: int, host: bool, first_hole: int) -> void:
 	players = player_list.duplicate(true)
 	_seed = seed_value
 	is_host = host
@@ -319,11 +313,7 @@ func _host_tick(delta: float) -> void:
 			if _t >= _impact_at:
 				phase = Phase.IMPACT
 		Phase.IMPACT:
-			ball.squash = clampf((_t - _impact_at) / Tuning.BRACE_GOOD, 0.0, 1.0)
-			if not brace_on:
-				_launch("good")
-			elif _brace_pressed or _t >= _impact_at + Tuning.BRACE_GOOD + LATENCY_GRACE:
-				_launch(Rules.brace_tier(_brace_offset, _brace_pressed))
+			_launch(false)
 		Phase.FLIGHT:
 			if _steer_t >= 0.0 and _t - _steer_t < 0.25:
 				ball.steer(_steer_dir, delta)
@@ -400,7 +390,6 @@ func _start_round(i: int) -> void:
 	strokes = 0
 	dignity = Tuning.DIGNITY_START
 	skips = 0
-	last_brace_tier = ""
 	ball.reset_visual()
 	ball.set_pose(Tuning.POSE_TUCK)
 	_last_rest = course.tee + Vector3.UP * Tuning.BALL_RADIUS
@@ -419,8 +408,6 @@ func _start_turn() -> void:
 	turn_left = Tuning.TURN_TIME
 	_charging = false
 	power = 0.0
-	_brace_pressed = false
-	_brace_offset = 0.0
 	_accuracy = 0.0
 	_spin = Vector2.ZERO
 	_stagger_until = 0.0
@@ -477,8 +464,9 @@ func _begin_downswing() -> void:
 	_downswing_started.rpc(Tuning.DOWNSWING_TIME)
 
 
-func _launch(tier: String) -> void:
-	last_brace_tier = tier
+## mishit: the striker was shoved mid-swing, so it comes off weak, sprays
+## and spins.
+func _launch(mishit: bool) -> void:
 	strokes += 1
 	_shot_by = striker
 	ball.squash = 0.0
@@ -493,31 +481,22 @@ func _launch(tier: String) -> void:
 		_sound("bonk", ball.global_position, true)
 		_lose_dignity(Tuning.DIGNITY_WHIFF)
 		_say_all("WHIFF! %s hit the ball in the face." % _name(striker))
-		var dribble := Rules.launch_velocity(0, 0.1, "good", aim_yaw + _rng.randf_range(-1.0, 1.0), 0.0, false)
+		var dribble := Rules.launch_velocity(0, 0.1, false, aim_yaw + _rng.randf_range(-1.0, 1.0), 0.0, false)
 		ball.launch(dribble + Vector3.UP * 2.5, _random_axis() * 12.0)
 		_launched.rpc(0.0, stick)
 	else:
-		var jitter: float = Rules.stick_jitter(stick, tier)
-		if tier == "bad":
-			jitter *= _rng.randf_range(0.5, 1.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
-		else:
-			jitter *= _rng.randf_range(-1.0, 1.0)
-		ball.launch(Rules.launch_velocity(stick, power, tier, aim_yaw, jitter, on_green, loft),
-			_random_axis() * float(Tuning.BRACE_SPIN[tier]))
+		var jitter: float = Rules.stick_jitter(stick, mishit)
+		jitter *= _rng.randf_range(0.5, 1.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
+		ball.launch(Rules.launch_velocity(stick, power, mishit, aim_yaw, jitter, on_green, loft),
+			_random_axis() * (Tuning.MISHIT_SPIN if mishit else 0.0))
 		_sound("thwack", ball.global_position, true, 0.8 + 0.5 * power + (0.3 if stick == Tuning.STICK_CANNON else 0.0))
 		_launched.rpc(power, stick)
-		_spin *= float(Tuning.SPIN_POWER[tier])
+		_spin *= Tuning.SPIN_POWER_MISHIT if mishit else Tuning.SPIN_POWER
 		var right := Vector3(cos(aim_yaw), 0, -sin(aim_yaw))
 		var wobble := float(Tuning.STICKS[stick]["wobble"])
 		# early is a hook (left), late is a slice (right)
 		_curve = right * (-_accuracy * Tuning.CURVE_ACCEL * wobble + _spin.x * Tuning.SPIN_CURVE)
-		var shout := ""
-		match tier:
-			"perfect":
-				_sound("ding", ball.global_position, true)
-				shout = "PERFECT BRACE!"
-			"bad":
-				shout = "WOBBLE!"
+		var shout := "WOBBLE!" if mishit else ""
 		if _accuracy >= 0.5:
 			shout = (shout + "  ") if shout != "" else ""
 			shout += "HOOKED IT!"
@@ -752,21 +731,7 @@ func _ball_pose(i: int) -> void:
 		ball.set_pose(clampi(i, 0, Tuning.POSES.size() - 1))
 
 
-@rpc("any_peer", "call_local", "reliable")
-func _ball_brace(offset: float, spin: Vector2) -> void:
-	if not is_host or _sender() != ball_peer or _brace_pressed or not brace_on:
-		return
-	if phase == Phase.CHARGE:
-		# still charging, so way too early
-		_brace_pressed = true
-		_brace_offset = -99.0
-	elif phase == Phase.DOWNSWING or phase == Phase.IMPACT:
-		_brace_pressed = true
-		_brace_offset = offset
-		_spin = spin.limit_length(1.0)
-
-
-## Without the brace, the direction the ball is holding as it's hit is the spin.
+## The direction the ball is holding as it's hit is the spin.
 @rpc("any_peer", "call_local", "reliable")
 func _ball_spin(spin: Vector2) -> void:
 	if is_host and _sender() == ball_peer and phase in [Phase.DOWNSWING, Phase.IMPACT]:
@@ -903,11 +868,9 @@ func _request_shove() -> void:
 		if phase == Phase.CHARGE or phase == Phase.DOWNSWING:
 			power = (power if power > 0.15 else 0.5) * _rng.randf_range(0.5, 1.0)
 			aim_yaw += deg_to_rad(_rng.randf_range(-1.0, 1.0) * Tuning.SHOVE_MISHIT_JITTER)
-			_brace_pressed = true
-			_brace_offset = 99.0
 			_accuracy = _rng.randf_range(-1.0, 1.0)
 			_say_all("%s SHOVED %s mid-swing!" % [_name(attacker), _name(victim)])
-			_launch("bad")
+			_launch(true)
 		elif phase == Phase.AIM:
 			aim_yaw += deg_to_rad((1.0 if _rng.randf() < 0.5 else -1.0) * Tuning.SHOVE_AIM_JITTER)
 			new_aim = aim_yaw
@@ -939,7 +902,6 @@ func _round_started(i: int, bp: int, order: Array, total: int, hole: int, mod: i
 	var yaw := Hole.yaw_towards(course.tee, course.cup)
 	aim_yaw = yaw
 	strokes = 0
-	last_brace_tier = ""
 	overlay.visible = false
 	shop.visible = false
 	if local_input and use_mouse:
@@ -996,7 +958,7 @@ func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary
 	_local_power = 0.0
 	_local_loft = 0.0 if course.putting else _max_loft()
 	loft = _local_loft
-	_braced_local = false
+	_spin_sent = false
 	_impact_local = -1.0
 	_swing_anim = 0.0
 	if avatars.has(me):
@@ -1095,12 +1057,12 @@ func _snapshot() -> Array:
 	var q := ball.global_transform.basis.get_rotation_quaternion()
 	return [ball.global_position, ball.linear_velocity if not ball.freeze else Vector3.ZERO, q,
 		ball.pose, ball.at_rest, ball.grabbing, ball.squash, ball.sinking, aim_yaw,
-		phase, striker, strokes, power, turn_left, dignity, ball.air_stamina, ball.zone, last_brace_tier, _t, stick, ball.lean]
+		phase, striker, strokes, power, turn_left, dignity, ball.air_stamina, ball.zone, _t, stick, ball.lean]
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
 func _snap(d: Array) -> void:
-	var off: float = d[18] - _t
+	var off: float = d[17] - _t
 	if not _has_time or absf(off - _time_offset) > 1.0:
 		_time_offset = off
 		_has_time = true
@@ -1121,9 +1083,8 @@ func _snap(d: Array) -> void:
 	dignity = d[14]
 	ball_air = float(d[15]) / Tuning.AIR_STAMINA
 	ball_zone = d[16]
-	last_brace_tier = d[17]
-	stick = d[19]
-	ball.lean = d[20]
+	stick = d[18]
+	ball.lean = d[19]
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
@@ -1199,13 +1160,6 @@ func local_ready() -> void:
 func local_ability(idx: int) -> void:
 	if me == ball_peer:
 		_ball_ability.rpc_id(1, idx)
-
-
-func local_brace(spin: Vector2 = Vector2.ZERO) -> void:
-	if me != ball_peer or _braced_local:
-		return
-	_braced_local = true
-	_ball_brace.rpc_id(1, _t - _impact_local if _impact_local >= 0.0 else -99.0, spin)
 
 
 func local_ping() -> void:
@@ -1288,13 +1242,10 @@ func _tick_as_ball(move: Vector2, look: Vector2) -> void:
 		local_pose(ball.pose - 1)
 	if Input.is_action_just_pressed(controls + "next"):
 		local_pose(ball.pose + 1)
-	# pressing while they're still aiming doesn't count. Whatever direction is
-	# held at the time puts spin on the shot.
-	if brace_on and _primary_just() and phase in [Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
-		local_brace(Vector2(move.x, -move.y))
-	# a little before impact, so it gets to the host in time
-	if not brace_on and not _braced_local and _impact_local >= 0.0 and _t >= _impact_local - 0.12:
-		_braced_local = true
+	# whatever direction is held a little before impact (so it gets to the
+	# host in time) is the spin
+	if not _spin_sent and _impact_local >= 0.0 and _t >= _impact_local - 0.12:
+		_spin_sent = true
 		_ball_spin.rpc_id(1, Vector2(move.x, -move.y))
 	if Input.is_action_just_pressed(controls + "ping"):
 		local_ping()
@@ -1508,7 +1459,7 @@ func _update_preview() -> void:
 		return
 	var bp := ball.global_position
 	var zone := course.zone_at(bp)
-	var v := Rules.launch_velocity(stk, pwr, "good", yaw, 0.0, zone == "green", lft)
+	var v := Rules.launch_velocity(stk, pwr, false, yaw, 0.0, zone == "green", lft)
 	var pose: Dictionary = Tuning.POSES[ball.pose]
 	var damp: float = float(Tuning.ZONE_DAMP.get(zone, 2.0)) * float(pose["roll_mult"]) * ball.damp_scale
 	preview.show_path(_simulate_shot(bp, v, damp, float(pose["air_damp"]), v.y >= 0.5), 1.0 if charging else 0.0)
@@ -1759,22 +1710,14 @@ func _update_hud(delta: float) -> void:
 		var p: Dictionary = Tuning.POSES[ball.pose]
 		role_label.text = "YOU ARE THE BALL"
 		line1.text = "Pose:  < %s >  (%s)" % [p["name"], p["blurb"]]
-		var brace_text := "Brace: wait for the swing..." if brace_on else "Hold a direction as you're hit to put spin on it"
+		var spin_text := "Hold a direction as you're hit to put spin on it"
 		var fill := 0.0
-		if not brace_on:
-			if phase in [Phase.DOWNSWING, Phase.IMPACT] and _impact_local >= 0.0:
-				fill = clampf(1.0 - (_impact_local - _t) / Tuning.DOWNSWING_TIME, 0.0, 1.0)
-				brace_text = "Incoming! Hold a direction for spin"
-		elif phase == Phase.CHARGE:
-			brace_text = "Brace: get ready..." if not _braced_local else "Brace: TOO EARLY"
-		elif phase in [Phase.DOWNSWING, Phase.IMPACT] and _impact_local >= 0.0:
+		if phase in [Phase.DOWNSWING, Phase.IMPACT] and _impact_local >= 0.0:
 			fill = clampf(1.0 - (_impact_local - _t) / Tuning.DOWNSWING_TIME, 0.0, 1.0)
-			brace_text = "BRACE NOW!" if absf(_t - _impact_local) <= Tuning.BRACE_GOOD else "Brace: incoming..."
-		elif last_brace_tier != "":
-			brace_text = "Last brace: %s" % last_brace_tier.to_upper()
+			spin_text = "Incoming! Hold a direction for spin"
 		bar1.visible = true
 		bar1.value = fill
-		line2.text = brace_text
+		line2.text = spin_text
 		bar2.value = air
 		bar2.visible = true
 		line3.text = "Dignity %d     Flag %d m     Lie: %s     Sink it for a friend: you get %d too" % [

@@ -6,7 +6,7 @@ const BALL_RADIUS := 0.5
 
 # Sticks. Everyone starts with the wooden stick and can buy the rest.
 # speed = launch speed at full power (m/s), angle = launch angle (degrees),
-# wobble = how far a bad brace sprays the shot sideways.
+# wobble = how far a shoved swing sprays the shot sideways.
 const STICK_WOOD := 0
 const STICK_PAN := 1
 const STICK_BAT := 2
@@ -16,7 +16,7 @@ const STICKS := [
 	{"name": "Wooden stick", "blurb": "does a bit of everything", "speed": 30.0, "angle": 28.0, "wobble": 1.0, "price": 0},
 	{"name": "Frying pan", "blurb": "high lob over anything", "speed": 24.0, "angle": 58.0, "wobble": 1.0, "price": 40},
 	{"name": "Baseball bat", "blurb": "long and low, rolls for miles", "speed": 44.0, "angle": 11.0, "wobble": 1.4, "price": 60},
-	{"name": "Pool cue", "blurb": "dead straight: shrugs off a bad brace", "speed": 16.0, "angle": 0.0, "wobble": 0.25, "price": 30},
+	{"name": "Pool cue", "blurb": "dead straight: shrugs off a shove", "speed": 16.0, "angle": 0.0, "wobble": 0.25, "price": 30},
 	{"name": "Cannon", "blurb": "absurdly far, absurdly wild, and it kicks", "speed": 58.0, "angle": 30.0, "wobble": 2.2, "price": 120},
 ]
 const CANNON_RECOIL := 12.0
@@ -112,18 +112,15 @@ const TRAIL_MIN_SPEED := 8.0
 const POWER_HOT := 0.9            # the meter turns orange past this
 const METER_HELP_SWINGS := 3      # the meter explains itself this many times
 
-# Brace: the ball presses right when the club hits. Timed on the ball
-# player's own machine so lag doesn't matter. Not bracing is just a normal
-# shot; bracing at the wrong moment on purpose is what wobbles it.
-const BRACE_PERFECT := 0.07
-const BRACE_GOOD := 0.16
-const BRACE_MULT := {"perfect": 1.12, "good": 1.0, "bad": 0.78}
-const BRACE_YAW_JITTER := {"perfect": 0.0, "good": 0.0, "bad": 14.0}   # degrees
-const BRACE_SPIN := {"perfect": 0.0, "good": 0.0, "bad": 25.0}         # rad/s, random axis
+# A swing that gets shoved comes off weak, sprays and tumbles.
+const MISHIT_MULT := 0.78
+const MISHIT_YAW_JITTER := 14.0   # degrees, times the stick's wobble
+const MISHIT_SPIN := 25.0         # rad/s, random axis
 
-# Spin: the direction the ball holds when it braces. Left/right curves the
+# Spin: the direction the ball holds as it's hit. Left/right curves the
 # flight, forward is topspin (runs on after landing), back is backspin (checks).
-const SPIN_POWER := {"perfect": 1.0, "good": 0.7, "bad": 0.35}
+const SPIN_POWER := 0.7
+const SPIN_POWER_MISHIT := 0.35
 const SPIN_CURVE := 5.0           # m/s^2 sideways at full spin
 const TOPSPIN_KEEP := 1.4         # flat speed kept on the first bounce
 const BACKSPIN_KEEP := -0.35      # negative rolls it back towards where it came from

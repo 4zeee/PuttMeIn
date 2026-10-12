@@ -394,10 +394,6 @@ layout_mode = 2
 button_pressed = true
 text = "Show tips the first time you play each role"
 
-[node name="Brace" type="CheckBox" parent="SettingsPanel/VBox" unique_id=1184720569]
-layout_mode = 2
-text = "The ball can brace for power (timed press, host's choice)"
-
 [node name="CloseButton" type="Button" parent="SettingsPanel/VBox" unique_id=1897655655]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -487,4 +483,3 @@ autowrap_mode = 3
 [connection signal="pressed" from="PausePanel/VBox/SettingsButton" to="." method="open_settings"]
 [connection signal="pressed" from="PausePanel/VBox/LeaveButton" to="." method="_on_leave_match_pressed"]
 [connection signal="pressed" from="Menu/LocalRow/LocalButton" to="." method="_on_local_pressed"]
-[connection signal="toggled" from="SettingsPanel/VBox/Brace" to="." method="_on_brace_toggled"]

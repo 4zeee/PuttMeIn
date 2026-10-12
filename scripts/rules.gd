@@ -3,27 +3,16 @@ extends RefCounted
 ## Shot maths, scoring and turn order.
 
 
-static func brace_tier(offset: float, pressed: bool) -> String:
-	if not pressed:
-		return "good"
-	var off := absf(offset)
-	if off <= Tuning.BRACE_PERFECT:
-		return "perfect"
-	if off <= Tuning.BRACE_GOOD:
-		return "good"
-	return "bad"
-
-
 ## loft goes from 0 (a flat putt) to 1 (the stick's full angle). A flat shot
 ## is softer too. On the green every stick hits flat along the ground.
-static func launch_velocity(stick_idx: int, pwr: float, tier: String, yaw: float, jitter_deg: float, on_green: bool,
+static func launch_velocity(stick_idx: int, pwr: float, mishit: bool, yaw: float, jitter_deg: float, on_green: bool,
 		loft: float = 1.0) -> Vector3:
 	var s: Dictionary = Tuning.STICKS[clampi(stick_idx, 0, Tuning.STICKS.size() - 1)]
 	if on_green:
 		loft = 0.0
 	loft = clampf(loft, 0.0, 1.0)
 	pwr = shot_power(pwr, minf(loft * 4.0, 1.0))
-	var speed: float = float(s["speed"]) * pwr * float(Tuning.BRACE_MULT[tier])
+	var speed: float = float(s["speed"]) * pwr * (Tuning.MISHIT_MULT if mishit else 1.0)
 	var ang := deg_to_rad(float(s["angle"])) * loft
 	speed *= lerpf(Tuning.CUE_PUTT_MULT if stick_idx == Tuning.STICK_CUE else Tuning.PUTT_SPEED_MULT, 1.0, loft)
 	var y := yaw + deg_to_rad(jitter_deg)
@@ -151,9 +140,12 @@ static func hole_points(sinker: int, ball_peer: int, holed: bool) -> Dictionary:
 	return {sinker: Tuning.POINTS_SINKER, ball_peer: Tuning.POINTS_BALL}
 
 
-static func stick_jitter(stick_idx: int, tier: String) -> float:
+## How far a shoved swing sprays off line, in degrees. A clean hit goes straight.
+static func stick_jitter(stick_idx: int, mishit: bool) -> float:
+	if not mishit:
+		return 0.0
 	var s: Dictionary = Tuning.STICKS[clampi(stick_idx, 0, Tuning.STICKS.size() - 1)]
-	return float(Tuning.BRACE_YAW_JITTER[tier]) * float(s["wobble"])
+	return Tuning.MISHIT_YAW_JITTER * float(s["wobble"])
 
 
 static func usable_stick(owned: Array, wanted: int) -> int:
