@@ -33,27 +33,27 @@ const HINTS := {
 	"keyboard": {
 		"striker": "Mouse / A-D aim   SCROLL angle   Q/E stick   hold CLICK and pull the mouse back (or hold SPACE + S), let go to swing",
 		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
-		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE jump   WASD steer   R ping   CTRL+WASD crawl   1/2 abilities",
+		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE jump   WASD steer   R ping",
 	},
 	"shared": {
 		"striker": "MOUSE aim   SCROLL angle   RIGHT CLICK stick   hold CLICK and pull the mouse back, let go to swing",
 		"golfer": "Wait for your turn",
-		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE jump   WASD steer   ARROWS look   R ping   CTRL+WASD crawl   1/2 abilities",
+		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE jump   WASD steer   ARROWS look   R ping",
 	},
 	"arrows": {
 		"striker": "LEFT/RIGHT aim   UP/DOWN loft   , and . stick   hold ENTER + DOWN to pull back, let go to swing",
 		"golfer": "ARROWS walk   / sprint   right SHIFT shove the striker",
-		"ball": ", and . pose   hold ARROWS as you're hit for spin   ENTER jump   ARROWS steer   ' ping   8/9 abilities",
+		"ball": ", and . pose   hold ARROWS as you're hit for spin   ENTER jump   ARROWS steer   ' ping",
 	},
 	"pad": {
 		"striker": "Left stick aim   D-pad angle   LB/RB stick   hold A and pull the stick back, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
-		"ball": "LB/RB pose   hold the stick as you're hit for spin   A jump   stick steer   Y ping   d-pad abilities",
+		"ball": "LB/RB pose   hold the stick as you're hit for spin   A jump   stick steer   Y ping",
 	},
 	"playstation": {
 		"striker": "Left stick aim   D-pad angle   L1/R1 stick   hold CROSS and pull the stick back, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   SQUARE shove the striker",
-		"ball": "L1/R1 pose   hold the stick as you're hit for spin   CROSS jump   stick steer   TRIANGLE ping   d-pad abilities",
+		"ball": "L1/R1 pose   hold the stick as you're hit for spin   CROSS jump   stick steer   TRIANGLE ping",
 	},
 }
 const TIPS := {
@@ -1803,13 +1803,11 @@ func _update_hud(delta: float) -> void:
 		board_lines.append("%s%s   %d" % [_name(p) + (" (you)" if p == me else ""), tag, scores[p]])
 	board.text = "\n".join(board_lines)
 
-	var to_flag := Vector2(ball.global_position.x - course.cup.x, ball.global_position.z - course.cup.z).length()
 	var air := ball.air_stamina / Tuning.AIR_STAMINA if is_host else ball_air
 	crosshair.visible = me == ball_peer and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]
 	if me == ball_peer:
-		var p: Dictionary = Tuning.POSES[ball.pose]
 		role_label.text = "YOU ARE THE BALL"
-		line1.text = "Pose:  < %s >  (%s)" % [p["name"], p["blurb"]]
+		line1.text = ""
 		var spin_text := "Hold a direction as you're hit to put spin on it"
 		var fill := 0.0
 		if phase in [Phase.DOWNSWING, Phase.IMPACT] and _impact_local >= 0.0:
@@ -1820,10 +1818,11 @@ func _update_hud(delta: float) -> void:
 		line2.text = spin_text
 		bar2.value = air
 		bar2.visible = true
-		line3.text = "Dignity %d     Flag %d m     Lie: %s     Sink it for a friend: you get %d too" % [
-			dignity, roundi(to_flag), ball.zone if is_host else ball_zone, Tuning.POINTS_BALL]
+		line3.text = ""
 		hint.text = HINTS[hint_scheme]["ball"]
-		var ab := PackedStringArray(["Jumps %d" % jumps_left])
+		# before the hit, show what the next shot will have
+		var jumps := jumps_left if phase == Phase.FLIGHT else Tuning.JUMPS_BASE + int(inventory.get(me, {}).get("jumps", 0))
+		var ab := PackedStringArray(["Jumps %d" % jumps])
 		for k in Tuning.ABILITIES.size():
 			if ability_uses.has(k):
 				ab.append("[%d] %s x%d" % [k + 1, Tuning.ABILITIES[k]["name"], int(ability_uses[k])])
@@ -1832,9 +1831,7 @@ func _update_hud(delta: float) -> void:
 		role_label.text = "YOUR SHOT" + ("   (STAGGERED!)" if _t < _stagger_local_until else "")
 		var st: Dictionary = Tuning.STICKS[_local_stick]
 		var n_owned: int = inventory.get(me, {}).get("sticks", [0]).size()
-		var flat := course.zone_at(ball.global_position) == "green"
-		line1.text = "Stick: %s%s  (%s)   %s" % ["< " if n_owned > 1 else "", st["name"] + (" >" if n_owned > 1 else ""), st["blurb"],
-			"ANGLE: flat putt" if flat or _local_loft < 0.02 else "ANGLE: %d deg up" % roundi(float(st["angle"]) * _local_loft)]
+		line1.text = "Stick: %s%s" % ["< " if n_owned > 1 else "", st["name"] + (" >" if n_owned > 1 else "")]
 		bar1.visible = false
 		line2.text = ""
 		bar2.visible = false
