@@ -401,6 +401,7 @@ layout_mode = 2
 text = "Fullscreen"
 
 [node name="Tips" type="CheckBox" parent="SettingsPanel/VBox" unique_id=191868752]
+visible = false
 layout_mode = 2
 button_pressed = true
 text = "Show tips the first time you play each role"

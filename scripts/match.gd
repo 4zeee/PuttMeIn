@@ -1435,12 +1435,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouse and not use_mouse:
 		return
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	# a browser can refuse to lock the mouse, so there it works loose too
+	var web := OS.has_feature("web")
+	if event is InputEventMouseMotion and (web or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
 		_mouse_delta += event.relative
 	elif event is InputEventMouseButton and event.pressed:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			_swallow_primary = true
+			_swallow_primary = not web
 		elif me == ball_peer and event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			local_pose(ball.pose - 1)
 		elif me == ball_peer and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -1749,7 +1751,7 @@ func _on_ready_button_pressed() -> void:
 
 func _maybe_tip(role: String) -> void:
 	# the tips talk about the mouse and keyboard, so other split screen players skip them
-	if not local_input or not hint_scheme in ["keyboard", "shared"] or not Settings.show_tips or Settings.tips_seen.has(role):
+	if not Tuning.ROLE_TIPS or not local_input or not hint_scheme in ["keyboard", "shared"] or not Settings.show_tips or Settings.tips_seen.has(role):
 		return
 	Settings.tips_seen[role] = true
 	var text: String = TIPS[role]

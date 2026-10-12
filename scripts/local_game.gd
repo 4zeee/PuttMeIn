@@ -78,7 +78,7 @@ func start(count: int) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _shared and _ball_slot != _find_ball_slot():
+	if _slots.size() == 2 and _ball_slot != _find_ball_slot():
 		_update_controls()
 
 
@@ -91,6 +91,9 @@ func _update_controls() -> void:
 	var web := OS.has_feature("web") or OS.get_cmdline_user_args().has("--shared-keyboard")
 	_shared = web and _slots.size() == 2 and not Input.get_connected_joypads().has(0)
 	_ball_slot = _find_ball_slot()
+	# with two, whoever's swinging is always on the left and the ball on the right
+	if _slots.size() == 2:
+		screens.move_child(_slots[_ball_slot]["view"], 1)
 	if _shared:
 		LocalControls.follow_roles(2, _ball_slot)
 	else:
@@ -135,8 +138,8 @@ func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
 func _input(event: InputEvent) -> void:
 	if pause_panel.visible:
 		return
-	if event is InputEventMouseButton and _shared and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		# the mouse belongs to whoever's swinging, wherever it is
+	if event is InputEventMouse and _shared and not _shopping():
+		# the mouse belongs to whoever's swinging, wherever it is on screen
 		for s in _slots:
 			if s["match"] != null and s["match"].use_mouse:
 				s["viewport"].push_input(event, true)
@@ -154,6 +157,11 @@ func _input(event: InputEvent) -> void:
 	elif not (event is InputEventMouseMotion and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED):
 		for s in _slots:
 			s["viewport"].push_input(event, true)
+
+
+# in the shop everyone clicks their own buttons
+func _shopping() -> bool:
+	return _slots[0]["match"] != null and _slots[0]["match"].phase == Match.Phase.SHOP
 
 
 # where the picture actually sits inside its (letterboxed) TextureRect
