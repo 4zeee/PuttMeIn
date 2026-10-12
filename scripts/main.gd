@@ -47,8 +47,6 @@ func _ready() -> void:
 		Settings.player_name = str(args["name"])
 	name_edit.text = Settings.player_name
 	port_edit.text = str(Tuning.DEFAULT_PORT)
-	$Menu/SteamRow.visible = steam.ready_ok
-	$Menu/SteamNote.visible = steam.ready_ok
 	_init_settings_panel()
 
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)

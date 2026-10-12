@@ -5,6 +5,7 @@ extends Node
 
 const APP_ID := 480     # Spacewar, Valve's test app. TODO: our own app id
 const LOBBY_FRIENDS_ONLY := 1
+const ENABLED := false  # off for the itch build
 
 signal hosted(peer: MultiplayerPeer, lobby_id: int)
 signal joined(peer: MultiplayerPeer, lobby_id: int)
@@ -17,7 +18,7 @@ var _want_host := false
 
 
 func _ready() -> void:
-	if OS.get_cmdline_user_args().has("--no-steam"):
+	if not ENABLED or OS.get_cmdline_user_args().has("--no-steam"):
 		return
 	if not Engine.has_singleton("Steam") or not ClassDB.class_exists("SteamMultiplayerPeer"):
 		return

@@ -15,8 +15,6 @@ enum Phase { WAITING, AIM, CHARGE, DOWNSWING, IMPACT, FLIGHT, HOLED, ROUND_OVER,
 
 const HOLES := [
 	preload("res://scenes/holes/backyard.tscn"),
-	preload("res://scenes/holes/garage.tscn"),
-	preload("res://scenes/holes/roof.tscn"),
 ]
 const GolferScene := preload("res://scenes/golfer.tscn")
 const PingScene := preload("res://scenes/ping_marker.tscn")
@@ -937,7 +935,10 @@ func _round_started(i: int, bp: int, order: Array, total: int, hole: int, mod: i
 	var twist := ""
 	if mod != Tuning.MOD_NONE:
 		twist = "\n+ %s: %s" % [Tuning.MODIFIERS[mod]["name"], Tuning.MODIFIERS[mod]["blurb"]]
-	banner.text = "HOLE %d:  %s  --  %s%s\n%s" % [i + 1, course.hole_name.to_upper(), course.blurb, twist, who]
+	var title := "HOLE %d:  %s" % [i + 1, course.hole_name.to_upper()]
+	if course.blurb != "":
+		title += "  --  " + course.blurb
+	banner.text = "%s%s\n%s" % [title, twist, who]
 	_banner_timer = 2.8
 	if me == bp:
 		_maybe_tip("ball")

@@ -1384,7 +1384,6 @@ height = 3.0
 script = ExtResource("1_wm4jj")
 clear_areas = Array[Rect2]([Rect2(-32, 20, 54, 16), Rect2(5, -27, 16, 18)])
 hole_name = "The Backyard"
-blurb = "Dad built it himself."
 par = 3
 tee = Vector3(0, 0, 3)
 cup = Vector3(0.8, 0.6, -33.9)
@@ -1597,27 +1596,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, -0.16, 0.25)
 material_override = SubResource("ShaderMaterial_a7lxs")
 mesh = SubResource("SphereMesh_acxpe")
 
-[node name="ShortcutSign" type="Node3D" parent="." unique_id=595296783]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.4, 3.3, -28.7)
-
-[node name="Post" type="MeshInstance3D" parent="ShortcutSign" unique_id=489418958]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.1)
-material_override = SubResource("ShaderMaterial_8idct")
-mesh = SubResource("BoxMesh_qsdni")
-
-[node name="Board" type="MeshInstance3D" parent="ShortcutSign" unique_id=876548188]
-transform = Transform3D(0.9992001, 0.039989334, 0, -0.039989334, 0.9992001, 0, 0, 0, 1, 0, 0.95, 0)
-material_override = ExtResource("6_poqf4")
-mesh = SubResource("BoxMesh_6q61k")
-
-[node name="Label3D" type="Label3D" parent="ShortcutSign/Board" unique_id=914615910]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
-pixel_size = 0.006
-modulate = Color(0.22745098, 0.16470589, 0.1254902, 1)
-text = "DAD'S SHORTCUT
-(DON'T)"
-outline_size = 0
-
 [node name="BumperCollision" type="StaticBody3D" parent="." unique_id=1950127648]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5995374, 0.38243288, -11.332372)
 
@@ -1829,14 +1807,6 @@ shape = SubResource("BoxShape3D_wo641")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="TeeMat" unique_id=1934856668]
 material_override = SubResource("ShaderMaterial_r8b47")
 mesh = SubResource("BoxMesh_6s15f")
-
-[node name="Label3D" type="Label3D" parent="TeeMat" unique_id=2030688800]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.04, 1.4)
-pixel_size = 0.01
-modulate = Color(0.22745098, 0.14117648, 0.07058824, 1)
-text = "WELCOME"
-font_size = 72
-outline_size = 0
 
 [node name="Yard" type="Node3D" parent="." unique_id=928430394]
 
@@ -2627,14 +2597,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 6)
 material_override = SubResource("ShaderMaterial_6a63f")
 mesh = SubResource("PrismMesh_ifvi3")
 
-[node name="Help" type="Label3D" parent="Yard/Shed" unique_id=2108643813]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 9.5, 0)
-pixel_size = 0.012
-outline_modulate = Color(0.13333334, 0.13333334, 0.13333334, 1)
-text = "HELP"
-font_size = 160
-outline_size = 20
-
 [node name="Door" type="Node3D" parent="Yard/Shed" unique_id=552005436]
 transform = Transform3D(0.9945219, -0.104528464, 0, 0.098224625, 0.9345449, 0.34202012, -0.03575084, -0.3401465, 0.9396926, 0.5, 4.2, 6.1)
 
@@ -2652,15 +2614,6 @@ mesh = SubResource("BoxMesh_eub66")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.2, 6.01)
 material_override = SubResource("ShaderMaterial_m5ch8")
 mesh = SubResource("BoxMesh_hxbdr")
-
-[node name="Sign" type="Label3D" parent="Yard/Shed" unique_id=1605243149]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 4.6, 6.06)
-pixel_size = 0.01
-modulate = Color(0.70980394, 0.13725491, 0.105882354, 1)
-text = "DADS SHED
-KEEP OWT"
-font_size = 70
-outline_size = 0
 
 [node name="Hose" type="Node3D" parent="Yard/Shed" unique_id=160488138]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 7.5)
@@ -2808,29 +2761,6 @@ mesh = SubResource("BoxMesh_8md08")
 transform = Transform3D(0.9971888, 0.07492971, 0, -0.07492971, 0.9971888, 0, 0, 0, 1, -14.7, 4.3, -60)
 material_override = SubResource("ShaderMaterial_8w136")
 mesh = SubResource("BoxMesh_xmmeo")
-
-[node name="Welcome" type="Node3D" parent="Yard" unique_id=259972106]
-transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, -8.5, -0.8, 6)
-
-[node name="Post" type="MeshInstance3D" parent="Yard/Welcome" unique_id=1062952141]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.14)
-material_override = SubResource("ShaderMaterial_8idct")
-mesh = SubResource("CylinderMesh_tvoek")
-
-[node name="Board" type="MeshInstance3D" parent="Yard/Welcome" unique_id=31375080]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
-material_override = ExtResource("12_w18oj")
-mesh = SubResource("BoxMesh_qee5f")
-
-[node name="Label3D" type="Label3D" parent="Yard/Welcome" unique_id=1467411030]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.06)
-pixel_size = 0.01
-modulate = Color(0.12, 0.1, 0.08, 1)
-text = "DAD'S GOLF
-NO REFUNDS"
-font_size = 44
-outline_size = 0
-line_spacing = -8.0
 
 [node name="PaddlingPool" type="Node3D" parent="Yard" unique_id=1704326722]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -0.8, -6)
@@ -3291,33 +3221,6 @@ mesh = SubResource("CylinderMesh_ri1sr")
 transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 4.3, -2.25)
 material_override = SubResource("ShaderMaterial_vehi2")
 mesh = SubResource("CapsuleMesh_5hkra")
-
-[node name="Belly" type="Node3D" parent="InflatableDad" unique_id=37016493]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
-
-[node name="Letter" type="Label3D" parent="InflatableDad/Belly" unique_id=914318580]
-transform = Transform3D(-0.8910065, 0, -0.45399055, 0, 1, 0, 0.45399055, 0, -0.8910065, -1.0714176, 0, -2.1027753)
-pixel_size = 0.012
-outline_modulate = Color(0.13333334, 0.13333334, 0.13333334, 1)
-text = "D"
-font_size = 150
-outline_size = 24
-
-[node name="Letter2" type="Label3D" parent="InflatableDad/Belly" unique_id=1964687986]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -2.36)
-pixel_size = 0.012
-outline_modulate = Color(0.13333334, 0.13333334, 0.13333334, 1)
-text = "A"
-font_size = 150
-outline_size = 24
-
-[node name="Letter3" type="Label3D" parent="InflatableDad/Belly" unique_id=166794353]
-transform = Transform3D(-0.89100647, 0, 0.45399058, 0, 1, 0, -0.45399058, 0, -0.89100647, 1.0714176, 0, -2.1027753)
-pixel_size = 0.012
-outline_modulate = Color(0.13333334, 0.13333334, 0.13333334, 1)
-text = "D"
-font_size = 150
-outline_size = 24
 
 [node name="RubberDuck" type="Node3D" parent="." unique_id=1134120177]
 transform = Transform3D(-0.666276, 0, 0.74570525, 0, 1, 0, -0.74570525, 0, -0.666276, 3, 1.9, -26.800001)
