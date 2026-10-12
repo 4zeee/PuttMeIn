@@ -65,6 +65,7 @@ var local_input := true
 var controls := ""
 var use_mouse := true
 var plays_music := true        # only one screen plays the music and the flat sounds
+var _last_bounce_ms := 0
 var hint_scheme := "keyboard"   # which key hints to show (see HINTS)
 var hole_start := 0
 var me := 0
@@ -337,7 +338,7 @@ func _host_tick(delta: float) -> void:
 				_apply_spin()
 			var touching := ball.get_contact_count() > 0
 			if touching and not _was_touching and _last_vy < -4.0:
-				_sound("thud", ball.global_position, true, clampf(1.4 - absf(_last_vy) / 30.0, 0.7, 1.3))
+				_bounce_sound(absf(_last_vy))
 			_was_touching = touching
 			_last_vy = ball.linear_velocity.y
 			_check_rules()
@@ -520,7 +521,7 @@ func _launched(pwr: float, stk: int) -> void:
 	if pwr > 0.0:
 		# harder is louder and a touch deeper, never smaller
 		var pitch := 1.06 - 0.12 * pwr - (0.15 if stk == Tuning.STICK_CANNON else 0.0) + randf_range(-0.03, 0.03)
-		Sfx.play_at("thwack", ball.global_position, world, pitch, lerpf(-7.0, 2.0, pwr))
+		Sfx.play_at("hit", ball.global_position, world, pitch, lerpf(-16.0, -6.0, pwr))
 	var hold := Tuning.HITSTOP_BASE + Tuning.HITSTOP_POWER * pwr
 	if stk == Tuning.STICK_CANNON:
 		hold += Tuning.HITSTOP_CANNON
@@ -613,6 +614,22 @@ func _on_ball_came_to_rest() -> void:
 		_stat(_shot_by, "longest", carry, true)
 	_last_rest = p
 	_shot_resolved()
+
+
+func _on_ball_bounced(speed: float) -> void:
+	if is_host and phase == Phase.FLIGHT:
+		_bounce_sound(speed)
+
+
+## A soft knock, louder the harder the ball comes in. Rolling along a wall
+## would rattle, so they're spaced out a little.
+func _bounce_sound(speed: float) -> void:
+	var now := Time.get_ticks_msec()
+	if speed < 1.5 or now - _last_bounce_ms < 90:
+		return
+	_last_bounce_ms = now
+	var pitch := clampf(1.25 - speed / 40.0, 0.85, 1.2) + randf_range(-0.04, 0.04)
+	_sound("bounce", ball.global_position, true, pitch, lerpf(-20.0, -8.0, clampf(speed / 20.0, 0.0, 1.0)))
 
 
 func _on_ball_hard_hit(_dv: float) -> void:
@@ -711,14 +728,16 @@ func _crawl(dir: Vector3, delta: float) -> void:
 
 
 ## Plays a sound for everyone, at a spot in the world if spatial.
-func _sound(sound: String, where: Vector3 = Vector3.ZERO, spatial: bool = false, pitch: float = 1.0) -> void:
-	_sfx_rpc.rpc(sound, where, spatial, pitch)
+func _sound(sound: String, where: Vector3 = Vector3.ZERO, spatial: bool = false, pitch: float = 1.0, volume_db: float = 0.0) -> void:
+	if not Sfx.SOUNDS.has(sound):
+		return
+	_sfx_rpc.rpc(sound, where, spatial, pitch, volume_db)
 
 
 @rpc("authority", "call_local", "reliable")
-func _sfx_rpc(sound: String, where: Vector3, spatial: bool, pitch: float) -> void:
+func _sfx_rpc(sound: String, where: Vector3, spatial: bool, pitch: float, volume_db: float) -> void:
 	if spatial:
-		Sfx.play_at(sound, where, world, pitch)
+		Sfx.play_at(sound, where, world, pitch, volume_db)
 	elif plays_music:
 		Sfx.play(sound, pitch)
 
@@ -1429,7 +1448,6 @@ func _process(delta: float) -> void:
 	_update_camera(delta)
 	_update_preview()
 	_update_hud(delta)
-	_update_scream()
 	# hear things from where you are (your golfer or the ball), not the camera
 	var ear := ball.global_position
 	if me != ball_peer and avatars.has(me):

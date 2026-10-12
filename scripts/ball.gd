@@ -9,6 +9,7 @@ extends RigidBody3D
 
 signal came_to_rest
 signal hard_hit(dv: float)
+signal bounced(speed: float)   # off a wall
 
 const BeanScene := preload("res://scenes/bean.tscn")
 const MODEL_SCALE := 0.55      # a mini version of the player's bean
@@ -270,6 +271,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			if into < -0.5 and not walled:
 				v = _last_velocity - n * into * (1.0 + Tuning.WALL_BOUNCE)
 				walled = true
+				bounced.emit.call_deferred(-into)
 		else:
 			floor_n += n
 	if not walled and floor_n != Vector3.ZERO and _last_velocity.y > -2.0:

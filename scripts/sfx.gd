@@ -1,21 +1,11 @@
 extends Node
 ## Sound effects. Autoloaded as Sfx.
 
+## The itch build only has the ball being hit and bouncing. Anything else
+## the game asks for is just skipped.
 const SOUNDS := {
-	"boing": preload("res://assets/sounds/boing.wav"),
-	"bonk": preload("res://assets/sounds/bonk.wav"),
-	"coin": preload("res://assets/sounds/coin.wav"),
-	"cup": preload("res://assets/sounds/cup.wav"),
-	"ding": preload("res://assets/sounds/ding.wav"),
-	"fanfare": preload("res://assets/sounds/fanfare.wav"),
-	"oof": preload("res://assets/sounds/oof.wav"),
-	"sad": preload("res://assets/sounds/sad.wav"),
-	"skip": preload("res://assets/sounds/skip.wav"),
-	"splash": preload("res://assets/sounds/splash.wav"),
-	"swing": preload("res://assets/sounds/swing.wav"),
-	"thud": preload("res://assets/sounds/thud.wav"),
-	"thwack": preload("res://assets/sounds/thwack.wav"),
-	"whack": preload("res://assets/sounds/whack.wav"),
+	"hit": preload("res://assets/sounds/hit_soft.wav"),
+	"bounce": preload("res://assets/sounds/bounce_soft.wav"),
 }
 
 var _players: Array[AudioStreamPlayer] = []
@@ -31,6 +21,8 @@ func _ready() -> void:
 
 
 func play(sound: String, pitch: float = 1.0) -> void:
+	if not SOUNDS.has(sound):
+		return
 	var p := _players[_next % _players.size()]
 	_next += 1
 	p.stream = SOUNDS[sound]
@@ -39,6 +31,8 @@ func play(sound: String, pitch: float = 1.0) -> void:
 
 
 func play_at(sound: String, pos: Vector3, parent: Node, pitch: float = 1.0, volume_db: float = 0.0, from: float = 0.0) -> void:
+	if not SOUNDS.has(sound):
+		return
 	var p := AudioStreamPlayer3D.new()
 	p.stream = SOUNDS[sound]
 	p.bus = "SFX"

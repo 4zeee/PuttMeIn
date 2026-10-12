@@ -112,7 +112,6 @@ far = 1000.0
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1351876666]
 stream = ExtResource("7_7i3ei")
 volume_db = -10.0
-autoplay = true
 bus = &"Music"
 
 [node name="HUD" type="Control" parent="." unique_id=1461594651]
@@ -370,4 +369,5 @@ text = "Ready"
 
 [connection signal="came_to_rest" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_came_to_rest"]
 [connection signal="hard_hit" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_hard_hit"]
+[connection signal="bounced" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_bounced"]
 [connection signal="pressed" from="HUD/Shop/VBox/ReadyButton" to="." method="_on_ready_button_pressed"]

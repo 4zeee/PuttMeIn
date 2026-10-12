@@ -350,6 +350,7 @@ step = 0.01
 value = 1.0
 
 [node name="MusicRow" type="HBoxContainer" parent="SettingsPanel/VBox" unique_id=585351273]
+visible = false
 layout_mode = 2
 
 [node name="Label" type="Label" parent="SettingsPanel/VBox/MusicRow" unique_id=269952176]
