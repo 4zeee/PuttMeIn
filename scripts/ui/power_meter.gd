@@ -29,8 +29,7 @@ func _process(_delta: float) -> void:
 
 
 func effective(p: float) -> float:
-	p = clampf(p, 0.0, 1.0)
-	return lerpf(p * p, p, shape)
+	return Rules.shot_power(p, shape)
 
 
 func _draw() -> void:

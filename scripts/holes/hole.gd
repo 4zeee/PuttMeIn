@@ -30,9 +30,9 @@ const MARKER_LAYER := 2       # only the ball's camera renders this layer
 ## and a cap. Every course piece is painted with the shared turf, wall and cap
 ## materials; these swap them as the hole loads.
 @export_group("Palette")
-@export var floor_color := Color("17873c")
-@export var floor_color_2 := Color("1a9443")   # every other strip of turf
-@export var green_color := Color("1f9e4a")
+@export var floor_color := Color("186133")
+@export var floor_color_2 := Color("1b6a39")   # every other strip of turf
+@export var green_color := Color("20723f")
 @export var rail_color := Color("f26b5b")
 @export var cap_color := Color("ff9a8a")
 @export var floor_shade := 0.45                # how dark the floor's shadow side goes

@@ -1012,9 +1012,9 @@ tee_box = Rect2(-2.5, 0.5, 5, 5)
 green = Vector3(0, -60, 6)
 fall_y = -4.0
 putting = true
-floor_color = Color(0.13, 0.33, 0.7, 1)
-floor_color_2 = Color(0.15, 0.36, 0.74, 1)
-green_color = Color(0.18, 0.4, 0.8, 1)
+floor_color = Color(0.116, 0.239, 0.579, 1)
+floor_color_2 = Color(0.134, 0.261, 0.612, 1)
+green_color = Color(0.161, 0.290, 0.661, 1)
 rail_color = Color(1, 0.776, 0.102, 1)
 cap_color = Color(1, 0.851, 0.353, 1)
 

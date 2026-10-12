@@ -83,6 +83,7 @@ const POWER_RATE := 0.8           # meter per second, pulling back with keys or 
 const PULL_PER_PX := 0.0035       # pulling back with the mouse
 const CURVE_ACCEL := 6.0          # m/s^2 sideways when a shove or a rushed swing hooks it
 const WHIFF_POWER := 0.08         # below this you just hit the ball in the face
+const ROLL_CURVE := 1.5           # rolled shots ease in (power^this) so short putts aren't a twitch
 const AIM_SPEED_SLOW := 18.0      # keys start slow for fine aiming...
 const AIM_SPEED_DEG := 80.0       # ...and speed up the longer you hold them
 const AIM_RAMP_TIME := 0.6
