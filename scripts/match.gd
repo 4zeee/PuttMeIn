@@ -350,7 +350,7 @@ func _host_tick(delta: float) -> void:
 			_check_rules()
 		Phase.ROUND_OVER:
 			if _t - _phase_t >= Tuning.ROUND_END_PAUSE:
-				if round_idx + 1 < rounds_total and players.size() >= 2:
+				if Tuning.SHOP_OPEN and round_idx + 1 < rounds_total and players.size() >= 2:
 					_start_shop()
 				else:
 					_start_round(round_idx + 1)

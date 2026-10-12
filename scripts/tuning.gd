@@ -48,7 +48,7 @@ const EXTRA_JUMPS_MAX := 2
 const BOING_SPEED := 14.0
 const SHOP_TIME := 20.0
 const ROLE_TIPS := false          # the how-to popups at the start of a round, off for the itch build
-const SHOP_OPEN := false          # the itch build shows what's coming, but nothing's for sale yet
+const SHOP_OPEN := false          # no shop in the itch build: straight on to the next round
 
 # Hole modifiers. From round 2 on a round might get one.
 const MOD_NONE := 0
