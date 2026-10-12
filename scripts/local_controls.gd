@@ -21,6 +21,9 @@ const P2_KEYS := {
 	"prev": [KEY_COMMA], "next": [KEY_PERIOD], "ability_1": [KEY_8], "ability_2": [KEY_9], "ability_3": [KEY_0],
 	"ping": [KEY_APOSTROPHE], "release_mouse": [KEY_BACKSPACE], "loft_up": [KEY_PAGEUP], "loft_down": [KEY_PAGEDOWN],
 }
+const BALL_LOOK_KEYS := {
+	"look_left": [KEY_LEFT], "look_right": [KEY_RIGHT], "look_up": [KEY_UP], "look_down": [KEY_DOWN],
+}
 const PAD_BUTTONS := {
 	"primary": JOY_BUTTON_A, "shove": JOY_BUTTON_X, "crawl": JOY_BUTTON_B, "sprint": JOY_BUTTON_LEFT_STICK,
 	"prev": JOY_BUTTON_LEFT_SHOULDER, "next": JOY_BUTTON_RIGHT_SHOULDER, "release_mouse": JOY_BUTTON_START, "ping": JOY_BUTTON_Y,
@@ -59,6 +62,29 @@ static func install(players: int) -> void:
 	_mouse(prefix(0) + "ping", MOUSE_BUTTON_MIDDLE)
 	_mouse(prefix(0) + "loft_up", MOUSE_BUTTON_WHEEL_UP)
 	_mouse(prefix(0) + "loft_down", MOUSE_BUTTON_WHEEL_DOWN)
+
+
+## Two players on one keyboard and mouse (the browser, with no gamepad):
+## the controls follow the role instead of the player. Whoever's the ball has
+## the keyboard (WASD, arrows to look round), whoever's swinging has the mouse.
+static func follow_roles(players: int, ball_player: int) -> void:
+	install(players)
+	for player in players:
+		for a in ACTIONS:
+			var action: String = prefix(player) + a
+			for ev in InputMap.action_get_events(action):
+				if ev is InputEventKey or ev is InputEventMouseButton:
+					InputMap.action_erase_event(action, ev)
+			if player == ball_player:
+				for k in P1_KEYS.get(a, []) + BALL_LOOK_KEYS.get(a, []):
+					_key(action, k, KEY_LOCATION_UNSPECIFIED)
+		if player != ball_player:
+			_mouse(prefix(player) + "primary", MOUSE_BUTTON_LEFT)
+			_mouse(prefix(player) + "next", MOUSE_BUTTON_RIGHT)
+			_mouse(prefix(player) + "prev", MOUSE_BUTTON_XBUTTON1)
+			_mouse(prefix(player) + "loft_up", MOUSE_BUTTON_WHEEL_UP)
+			_mouse(prefix(player) + "loft_down", MOUSE_BUTTON_WHEEL_DOWN)
+			_key(prefix(player) + "release_mouse", KEY_ESCAPE, KEY_LOCATION_UNSPECIFIED)
 
 
 static func _key(action: String, keycode: Key, side: KeyLocation) -> void:

@@ -12,6 +12,8 @@ var screen_size := Vector2i(1280, 720)
 
 var _slots := []        # [{"branch", "viewport", "view", "match"}]
 var _closing := false
+var _shared := false    # one keyboard and mouse between two (LocalControls.follow_roles)
+var _ball_slot := -1
 
 @onready var screens: GridContainer = $Screens
 @onready var pause_panel: Control = $PausePanel
@@ -67,17 +69,51 @@ func start(count: int) -> void:
 		m.controls = LocalControls.prefix(i)
 		m.use_mouse = i == 0
 		m.plays_music = i == 0
-		m.hint_scheme = _hint_scheme(i)
 		m.setup(players, seed_value, i == 0, 0)
 		m.pause_requested.connect(_on_pause_requested)
 		_slots[i]["branch"].add_child(m)
 		_slots[i]["match"] = m
 	_slots[0]["match"].finished.connect(close)
+	_update_controls()
+
+
+func _process(_delta: float) -> void:
+	if _shared and _ball_slot != _find_ball_slot():
+		_update_controls()
+
+
+## In the browser two players share the keyboard and mouse unless player 2
+## has a gamepad. Then the ball gets the keyboard and the striker the mouse,
+## which swap every round.
+func _update_controls() -> void:
+	if _slots.is_empty() or _slots[0]["match"] == null:
+		return
+	var web := OS.has_feature("web") or OS.get_cmdline_user_args().has("--shared-keyboard")
+	_shared = web and _slots.size() == 2 and not Input.get_connected_joypads().has(0)
+	_ball_slot = _find_ball_slot()
+	if _shared:
+		LocalControls.follow_roles(2, _ball_slot)
+	else:
+		LocalControls.install(_slots.size())
+	for i in _slots.size():
+		var m: Match = _slots[i]["match"]
+		m.use_mouse = i != _ball_slot if _shared else i == 0
+		m.hint_scheme = _hint_scheme(i)
+
+
+func _find_ball_slot() -> int:
+	for i in _slots.size():
+		var m: Match = _slots[i]["match"]
+		if m != null and m.ball_peer != 0 and m.me == m.ball_peer:
+			return i
+	return 1
 
 
 ## Player 2 shows gamepad hints if a pad is plugged in, and PlayStation
 ## button names if it's a Sony pad.
 func _hint_scheme(player: int) -> String:
+	if _shared:
+		return "shared"
 	if player == 0:
 		return "keyboard"
 	var device := player - 1
@@ -91,9 +127,7 @@ func _hint_scheme(player: int) -> String:
 
 
 func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
-	for i in _slots.size():
-		if _slots[i]["match"] != null:
-			_slots[i]["match"].hint_scheme = _hint_scheme(i)
+	_update_controls()
 
 
 ## Input doesn't reach the screens by itself because they're drawn as
@@ -101,7 +135,13 @@ func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
 func _input(event: InputEvent) -> void:
 	if pause_panel.visible:
 		return
-	if event is InputEventMouseButton:
+	if event is InputEventMouseButton and _shared and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		# the mouse belongs to whoever's swinging, wherever it is
+		for s in _slots:
+			if s["match"] != null and s["match"].use_mouse:
+				s["viewport"].push_input(event, true)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton:
 		for s in _slots:
 			var view: TextureRect = s["view"]
 			var rect := _picture_rect(view)

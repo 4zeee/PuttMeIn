@@ -35,6 +35,11 @@ const HINTS := {
 		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
 		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE in the air to grab   WASD steer   R ping   CTRL+WASD crawl   1/2/3 abilities",
 	},
+	"shared": {
+		"striker": "MOUSE aim   SCROLL angle   RIGHT CLICK stick   hold CLICK and pull the mouse back, let go to swing",
+		"golfer": "Wait for your turn",
+		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE in the air to grab   WASD steer   ARROWS look   R ping   CTRL+WASD crawl   1/2/3 abilities",
+	},
 	"arrows": {
 		"striker": "LEFT/RIGHT aim   UP/DOWN loft   , and . stick   hold ENTER + DOWN to pull back, let go to swing",
 		"golfer": "ARROWS walk   / sprint   right SHIFT shove the striker",
@@ -1689,10 +1694,13 @@ func _on_ready_button_pressed() -> void:
 
 func _maybe_tip(role: String) -> void:
 	# the tips talk about the mouse and keyboard, so other split screen players skip them
-	if not local_input or hint_scheme != "keyboard" or not Settings.show_tips or Settings.tips_seen.has(role):
+	if not local_input or not hint_scheme in ["keyboard", "shared"] or not Settings.show_tips or Settings.tips_seen.has(role):
 		return
 	Settings.tips_seen[role] = true
-	tip.get_node("Text").text = TIPS[role]
+	var text: String = TIPS[role]
+	if hint_scheme == "shared":
+		text = text.replace("Q/E picks a stick", "right click picks a stick").replace("Look around", "Look around with the arrows")
+	tip.get_node("Text").text = text
 	tip.visible = true
 	_tip_timer = 9.0
 

@@ -48,6 +48,9 @@ func _ready() -> void:
 	name_edit.text = Settings.player_name
 	port_edit.text = str(Tuning.DEFAULT_PORT)
 	_init_settings_panel()
+	if OS.has_feature("web"):
+		$Menu/LocalHelp.text = "One keyboard and mouse: whoever's swinging uses the mouse, the ball uses WASD (arrows to look round), ESC pause.
+Plug in a gamepad and player 2 gets it instead (press a button on it first)."
 
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
