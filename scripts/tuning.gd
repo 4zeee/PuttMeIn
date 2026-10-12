@@ -142,9 +142,9 @@ const PING_FAR := 160.0           # ...and pitched all the way up
 # Flight and landing.
 const AIR_STAMINA := 2.4          # seconds of steering per shot
 const ROLL_LEAN := 0.7            # leaning turns a roll this much (per second), the whole way
-const ROLL_LEAN_MIN_SPEED := 1.0  # ...and turns it like it's still going this fast near the end
+const ROLL_LEAN_MIN_SPEED := 3.0  # ...and turns it like it's still going this fast near the end
 const LEAN_TILT_DEG := 20.0        # how far the ball tips over while it leans
-const LEAN_SHOUT_TIME := 0.5      # lean this long on one shot and everyone hears about it
+const LEAN_SHOUT_TIME := 0.5      # lean this long on one shot and it counts in the stats
 const LEAN_SHOUT_DIST := 3.0      # ...as long as it went further than a tap-in
 const GRAB_MAX_TIME := 3.0
 const REST_SPEED := 0.35

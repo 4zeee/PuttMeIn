@@ -330,7 +330,6 @@ func _host_tick(delta: float) -> void:
 				if not _leaned and ball.lean_time >= Tuning.LEAN_SHOUT_TIME and gone >= Tuning.LEAN_SHOUT_DIST:
 					_leaned = true
 					_stat(ball_peer, "leans")
-					_say_all("LEANED! %s is steering it" % _name(ball_peer))
 			var in_air := not ball.grabbing and not ball.freeze and ball.get_contact_count() == 0
 			if wind != Vector3.ZERO and in_air:
 				ball.apply_central_force(wind * ball.mass)
