@@ -1,7 +1,7 @@
 extends Control
 ## Split screen on one PC. Each player is their own peer (with their own
-## SceneMultiplayer) and they all talk to player 1 over localhost, so the
-## match code is exactly the same as online.
+## SceneMultiplayer) and they all talk to player 1 through a LocalPeer, so
+## the match code is exactly the same as online.
 
 signal closed
 
@@ -22,12 +22,7 @@ func start(count: int) -> void:
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	if count == 2:
 		screen_size = Vector2i(960, 1080)
-	var host_peer := ENetMultiplayerPeer.new()
-	var port := 0
-	for attempt in 20:
-		port = randi_range(20000, 50000)
-		if host_peer.create_server(port, count) == OK:
-			break
+	var host_peer := LocalPeer.new()
 	for i in count:
 		var vp := SubViewport.new()
 		vp.size = screen_size
@@ -47,9 +42,7 @@ func start(count: int) -> void:
 		if i == 0:
 			branch.multiplayer.multiplayer_peer = host_peer
 		else:
-			var client := ENetMultiplayerPeer.new()
-			client.create_client("127.0.0.1", port)
-			branch.multiplayer.multiplayer_peer = client
+			branch.multiplayer.multiplayer_peer = LocalPeer.new(host_peer)
 		_slots.append({"branch": branch, "viewport": vp, "view": view, "match": null})
 	if count == 3:
 		var spare := ColorRect.new()
