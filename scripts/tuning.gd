@@ -88,7 +88,8 @@ const AIM_SPEED_SLOW := 18.0      # keys start slow for fine aiming...
 const AIM_SPEED_DEG := 80.0       # ...and speed up the longer you hold them
 const AIM_RAMP_TIME := 0.6
 const MOUSE_AIM_DEG_PER_PX := 0.12
-const DOWNSWING_TIME := 0.22
+const DOWNSWING_TIME := 0.12      # let go to contact
+const SWING_SOUND_PEAK := 0.158   # seconds into swing.wav where the whoosh is loudest
 
 # The hit. All of this is only how it looks and sounds on each screen: the
 # shot itself is already decided by then.
@@ -121,6 +122,7 @@ const MISHIT_SPIN := 25.0         # rad/s, random axis
 # flight, forward is topspin (runs on after landing), back is backspin (checks).
 const SPIN_POWER := 0.7
 const SPIN_POWER_MISHIT := 0.35
+const SPIN_LATE := 0.2            # seconds after the hit a slow connection's spin still counts
 const SPIN_CURVE := 5.0           # m/s^2 sideways at full spin
 const TOPSPIN_KEEP := 1.4         # flat speed kept on the first bounce
 const BACKSPIN_KEEP := -0.35      # negative rolls it back towards where it came from

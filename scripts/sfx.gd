@@ -38,14 +38,15 @@ func play(sound: String, pitch: float = 1.0) -> void:
 	p.play()
 
 
-func play_at(sound: String, pos: Vector3, parent: Node, pitch: float = 1.0) -> void:
+func play_at(sound: String, pos: Vector3, parent: Node, pitch: float = 1.0, volume_db: float = 0.0, from: float = 0.0) -> void:
 	var p := AudioStreamPlayer3D.new()
 	p.stream = SOUNDS[sound]
 	p.bus = "SFX"
 	p.unit_size = 14.0
 	p.max_distance = 140.0
 	p.pitch_scale = pitch
+	p.volume_db = volume_db
 	parent.add_child(p)
 	p.global_position = pos
 	p.finished.connect(p.queue_free)
-	p.play()
+	p.play(from)

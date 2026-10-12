@@ -125,6 +125,9 @@ var _shot_from := Vector3.ZERO
 var _accuracy := 0.0           # -1 slice .. 1 hook
 var _spin := Vector2.ZERO      # held by the ball as it's hit, x = right, y = forward
 var _curve := Vector3.ZERO     # sideways push until the ball first lands
+var _hook := Vector3.ZERO      # the part of it from a rushed or shoved swing
+var _spin_mult := 0.0
+var _launch_t := -1.0
 var _airborne := false
 var _landed := false
 var _ping_ready_at := 0.0
@@ -150,7 +153,7 @@ var _loft_shown_until := -1.0   # the path shows for a moment after changing the
 var _last_power := -1.0
 var _stagger_local_until := 0.0
 var _impact_local := -1.0
-var _spin_sent := false
+var _spin_send_t := -1.0       # the ball tells the host what it's holding this often
 var _grab_held := false
 var _swallow_primary := false  # the click that captured the mouse shouldn't swing
 var _mouse_delta := Vector2.ZERO
@@ -309,11 +312,9 @@ func _host_tick(delta: float) -> void:
 					_say_all("%s took too long. Next!" % _name(striker))
 					_turn_idx += 1
 					_start_turn()
-		Phase.DOWNSWING:
+		Phase.DOWNSWING, Phase.IMPACT:
 			if _t >= _impact_at:
-				phase = Phase.IMPACT
-		Phase.IMPACT:
-			_launch(false)
+				_launch(false)
 		Phase.FLIGHT:
 			if _steer_t >= 0.0 and _t - _steer_t < 0.25:
 				ball.steer(_steer_dir, delta)
@@ -489,13 +490,15 @@ func _launch(mishit: bool) -> void:
 		jitter *= _rng.randf_range(0.5, 1.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
 		ball.launch(Rules.launch_velocity(stick, power, mishit, aim_yaw, jitter, on_green, loft),
 			_random_axis() * (Tuning.MISHIT_SPIN if mishit else 0.0))
-		_sound("thwack", ball.global_position, true, 0.8 + 0.5 * power + (0.3 if stick == Tuning.STICK_CANNON else 0.0))
 		_launched.rpc(power, stick)
-		_spin *= Tuning.SPIN_POWER_MISHIT if mishit else Tuning.SPIN_POWER
+		_spin_mult = Tuning.SPIN_POWER_MISHIT if mishit else Tuning.SPIN_POWER
+		_spin *= _spin_mult
+		_launch_t = _t
 		var right := Vector3(cos(aim_yaw), 0, -sin(aim_yaw))
 		var wobble := float(Tuning.STICKS[stick]["wobble"])
 		# early is a hook (left), late is a slice (right)
-		_curve = right * (-_accuracy * Tuning.CURVE_ACCEL * wobble + _spin.x * Tuning.SPIN_CURVE)
+		_hook = right * (-_accuracy * Tuning.CURVE_ACCEL * wobble)
+		_curve = _hook + right * _spin.x * Tuning.SPIN_CURVE
 		var shout := "WOBBLE!" if mishit else ""
 		if _accuracy >= 0.5:
 			shout = (shout + "  ") if shout != "" else ""
@@ -515,6 +518,10 @@ func _launched(pwr: float, stk: int) -> void:
 	if not is_host:
 		await get_tree().create_timer(Tuning.SNAPSHOT_DELAY).timeout
 	ball.pop()
+	if pwr > 0.0:
+		# harder is louder and a touch deeper, never smaller
+		var pitch := 1.06 - 0.12 * pwr - (0.15 if stk == Tuning.STICK_CANNON else 0.0) + randf_range(-0.03, 0.03)
+		Sfx.play_at("thwack", ball.global_position, world, pitch, lerpf(-7.0, 2.0, pwr))
 	var hold := Tuning.HITSTOP_BASE + Tuning.HITSTOP_POWER * pwr
 	if stk == Tuning.STICK_CANNON:
 		hold += Tuning.HITSTOP_CANNON
@@ -731,11 +738,18 @@ func _ball_pose(i: int) -> void:
 		ball.set_pose(clampi(i, 0, Tuning.POSES.size() - 1))
 
 
-## The direction the ball is holding as it's hit is the spin.
-@rpc("any_peer", "call_local", "reliable")
+## The direction the ball is holding as it's hit is the spin. The ball sends
+## it all through the downswing; over a slow connection the last word can
+## land just after the hit, and still counts.
+@rpc("any_peer", "call_local", "unreliable_ordered", 1)    # its own channel, so it never holds up anything else
 func _ball_spin(spin: Vector2) -> void:
-	if is_host and _sender() == ball_peer and phase in [Phase.DOWNSWING, Phase.IMPACT]:
+	if not is_host or _sender() != ball_peer:
+		return
+	if phase in [Phase.DOWNSWING, Phase.IMPACT]:
 		_spin = spin.limit_length(1.0)
+	elif phase == Phase.FLIGHT and _launch_t >= 0.0 and _t - _launch_t <= Tuning.SPIN_LATE and not _landed:
+		_spin = spin.limit_length(1.0) * _spin_mult
+		_curve = _hook + Vector3(cos(aim_yaw), 0, -sin(aim_yaw)) * _spin.x * Tuning.SPIN_CURVE
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -958,7 +972,6 @@ func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary
 	_local_power = 0.0
 	_local_loft = 0.0 if course.putting else _max_loft()
 	loft = _local_loft
-	_spin_sent = false
 	_impact_local = -1.0
 	_swing_anim = 0.0
 	if avatars.has(me):
@@ -992,9 +1005,16 @@ func _pinged(pos: Vector3) -> void:
 @rpc("authority", "call_local", "reliable")
 func _downswing_started(impact_in: float) -> void:
 	phase = Phase.DOWNSWING
+	if me == striker and _swing_anim > 0.0:
+		return    # already swinging on this screen
 	if avatars.has(striker):
-		Sfx.play_at("swing", avatars[striker].global_position + Vector3.UP, world)
+		_whoosh(avatars[striker].global_position)
 	_impact_local = _t + impact_in
+
+
+## The whoosh peaks a moment before the club meets the ball.
+func _whoosh(at: Vector3) -> void:
+	Sfx.play_at("swing", at + Vector3.UP, world, 1.0, 0.0, maxf(0.0, Tuning.SWING_SOUND_PEAK - Tuning.DOWNSWING_TIME + 0.02))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1136,6 +1156,10 @@ func local_swing(yaw: float, pwr: float, accuracy: float = 0.0) -> void:
 		avatars[me].knock(Vector3(sin(yaw), 0, cos(yaw)) * Tuning.CANNON_RECOIL)
 	_meter_stage = 0
 	_swing_anim = 0.001
+	# the club comes down right away here; the host's word only confirms it
+	_impact_local = _t + Tuning.DOWNSWING_TIME
+	if avatars.has(me):
+		_whoosh(avatars[me].global_position)
 	_swing.rpc_id(1, yaw, pwr, _local_stick, accuracy, _local_loft)
 
 
@@ -1242,10 +1266,9 @@ func _tick_as_ball(move: Vector2, look: Vector2) -> void:
 		local_pose(ball.pose - 1)
 	if Input.is_action_just_pressed(controls + "next"):
 		local_pose(ball.pose + 1)
-	# whatever direction is held a little before impact (so it gets to the
-	# host in time) is the spin
-	if not _spin_sent and _impact_local >= 0.0 and _t >= _impact_local - 0.12:
-		_spin_sent = true
+	# whatever direction is held as the club hits is the spin
+	if _impact_local >= 0.0 and _t <= _impact_local + Tuning.SPIN_LATE and _t - _spin_send_t >= 1.0 / Tuning.SNAPSHOT_HZ:
+		_spin_send_t = _t
 		_ball_spin.rpc_id(1, Vector2(move.x, -move.y))
 	if Input.is_action_just_pressed(controls + "ping"):
 		local_ping()
@@ -1310,7 +1333,9 @@ func _tick_as_golfer(delta: float, move: Vector2, look: Vector2, mine: Golfer) -
 	mine.cam_yaw = _cam_yaw
 	# The striker's downswing is timed to meet the ball at the moment of
 	# impact, speeding up on the way down, then follows through.
-	if me == striker and phase in [Phase.DOWNSWING, Phase.IMPACT, Phase.FLIGHT, Phase.HOLED]:
+	# (it starts here on release, before the host has heard about it)
+	if me == striker and (phase in [Phase.DOWNSWING, Phase.IMPACT, Phase.FLIGHT, Phase.HOLED]
+			or (_swing_anim > 0.0 and phase in [Phase.AIM, Phase.CHARGE])):
 		_swing_anim += delta
 		if _t < _hitstop_until:
 			pass    # frozen at the moment of contact
