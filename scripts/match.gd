@@ -57,7 +57,7 @@ const HINTS := {
 	},
 }
 const TIPS := {
-	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nHold a direction as the club hits you to curve the shot, or put top or backspin on it. SPACE jumps (once a shot, more from the shop), WASD steers in the air and leans you a little as you roll, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
+	"ball": "YOU ARE THE BALL.\nOnly you can see the flag. Look around and press R to ping a spot for the golfers (the right one, or not).\nHold a direction as the club hits you to curve the shot, or put top or backspin on it. SPACE jumps (once a shot, more from the shop), WASD steers in the air and turns you for as long as you roll, Q/E picks a pose.\nYou score when you go in, so YOU decide whose shot that is.",
 	"striker": "YOUR SHOT.\nAim with the mouse, scroll to lift the shot or keep it on the ground; Q/E picks a stick. Hold click and pull the mouse back to set the power, let go to swing (let go with no power to cancel). The gold dots show where it'll land.\nYou can't see the flag. Watch for the ball's ping (it might be lying).",
 	"golfer": "WAITING YOUR TURN.\nWalk up behind whoever's swinging and press F to shove them mid-swing.\nPoints are money: spend them in the shop between holes.",
 }

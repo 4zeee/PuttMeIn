@@ -155,19 +155,22 @@ func crawl_to(pos: Vector3) -> void:
 func steer(dir: Vector3, delta: float) -> void:
 	if freeze or at_rest:
 		return
-	if air_stamina <= 0.0 or dir.length_squared() < 0.01:
+	if dir.length_squared() < 0.01:
 		return
-	# on the ground you can only lean into the roll and bend it a little,
-	# enough to lip out or sneak in. A ball that's stopped can't lean anywhere.
+	# on the ground you lean into the roll and turn it, for as long as it's
+	# rolling. A ball that's stopped can't lean anywhere.
 	if get_contact_count() > 0:
-		air_stamina = maxf(0.0, air_stamina - delta * Tuning.ROLL_STAMINA_DRAIN)
 		var roll := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
 		if roll.length() > Tuning.REST_SPEED:
 			var side := roll.normalized().cross(Vector3.UP)
 			lean = clampf(dir.dot(side), -1.0, 1.0)
 			_lean_age = 0.0
 			lean_time += delta * absf(lean)
-			apply_central_force(side * lean * Tuning.ROLL_LEAN * roll.length() * mass)
+			# a slow ball still turns, or the end of every roll would be dead
+			var speed := maxf(roll.length(), Tuning.ROLL_LEAN_MIN_SPEED)
+			apply_central_force(side * lean * Tuning.ROLL_LEAN * speed * mass)
+		return
+	if air_stamina <= 0.0:
 		return
 	air_stamina = maxf(0.0, air_stamina - delta)
 	var p: Dictionary = Tuning.POSES[pose]
