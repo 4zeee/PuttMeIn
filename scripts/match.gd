@@ -699,8 +699,8 @@ func _end_round(holed: bool) -> void:
 			scores[p] += pts[p]
 	var text: String
 	if holed:
-		text = "%s SANK IT in %d  (%s)\n%s +%d     %s (the ball) +%d" % [
-			_name(_shot_by), strokes, Rules.score_name(strokes, course.par),
+		text = "%s SANK IT in %d %s\n%s +%d     %s (the ball) +%d" % [
+			_name(_shot_by), strokes, "shot" if strokes == 1 else "shots",
 			_name(_shot_by), Tuning.POINTS_SINKER, _name(ball_peer), Tuning.POINTS_BALL]
 	else:
 		text = "Nobody sank %s. No points." % _name(ball_peer)
