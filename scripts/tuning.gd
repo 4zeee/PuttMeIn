@@ -49,6 +49,8 @@ const BOING_SPEED := 14.0
 const SHOP_TIME := 20.0
 const ROLE_TIPS := false          # the how-to popups at the start of a round, off for the itch build
 const SHOP_OPEN := false          # no shop in the itch build: straight on to the next round
+const BALL_SPIN := false          # holding a direction as you're hit puts spin on it, off for the itch build
+const BALL_POSES := false         # the ball's Q/E poses, off for the itch build
 
 # Hole modifiers. From round 2 on a round might get one.
 const MOD_NONE := 0

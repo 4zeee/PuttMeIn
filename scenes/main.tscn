@@ -163,6 +163,7 @@ size_flags_horizontal = 3
 text = "Play  (2 players, split screen)"
 
 [node name="LocalHelp" type="Label" parent="Menu" unique_id=846201377]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text = "P1: WASD + mouse, SPACE / click, F shove, Q/E, ESC pause

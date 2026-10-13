@@ -31,29 +31,29 @@ const MATCH_OVER_PAUSE := 10.0
 
 const HINTS := {
 	"keyboard": {
-		"striker": "Mouse / A-D aim   SCROLL angle   Q/E stick   hold CLICK and pull the mouse back (or hold SPACE + S), let go to swing",
+		"striker": "MOUSE aim   SCROLL loft   hold CLICK, pull the mouse back, let go to swing",
 		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
-		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE jump   WASD steer   R ping",
+		"ball": "WASD steer   SPACE jump   R ping",
 	},
 	"shared": {
-		"striker": "MOUSE aim   SCROLL angle   RIGHT CLICK stick   hold CLICK and pull the mouse back, let go to swing",
+		"striker": "MOUSE aim   SCROLL loft   hold CLICK, pull the mouse back, let go to swing",
 		"golfer": "Wait for your turn",
-		"ball": "Q/E pose   hold WASD as you're hit for spin   SPACE jump   WASD steer   ARROWS look   R ping",
+		"ball": "WASD steer   SPACE jump   ARROWS look   R ping",
 	},
 	"arrows": {
-		"striker": "LEFT/RIGHT aim   UP/DOWN loft   , and . stick   hold ENTER + DOWN to pull back, let go to swing",
+		"striker": "LEFT/RIGHT aim   UP/DOWN loft   hold ENTER + DOWN to pull back, let go to swing",
 		"golfer": "ARROWS walk   / sprint   right SHIFT shove the striker",
-		"ball": ", and . pose   hold ARROWS as you're hit for spin   ENTER jump   ARROWS steer   ' ping",
+		"ball": "ARROWS steer   ENTER jump   ' ping",
 	},
 	"pad": {
-		"striker": "Left stick aim   D-pad angle   LB/RB stick   hold A and pull the stick back, let go to swing",
+		"striker": "Left stick aim   D-pad loft   hold A and pull the stick back, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
-		"ball": "LB/RB pose   hold the stick as you're hit for spin   A jump   stick steer   Y ping",
+		"ball": "Stick steer   A jump   Y ping",
 	},
 	"playstation": {
-		"striker": "Left stick aim   D-pad angle   L1/R1 stick   hold CROSS and pull the stick back, let go to swing",
+		"striker": "Left stick aim   D-pad loft   hold CROSS and pull the stick back, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   SQUARE shove the striker",
-		"ball": "L1/R1 pose   hold the stick as you're hit for spin   CROSS jump   stick steer   TRIANGLE ping",
+		"ball": "Stick steer   CROSS jump   TRIANGLE ping",
 	},
 }
 const TIPS := {
@@ -1109,7 +1109,7 @@ func _celebrate(peer: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _match_over(final_scores: Dictionary, blame: String) -> void:
+func _match_over(final_scores: Dictionary, _blame: String) -> void:
 	phase = Phase.MATCH_OVER
 	scores = final_scores
 	var best := -1
@@ -1123,8 +1123,8 @@ func _match_over(final_scores: Dictionary, blame: String) -> void:
 	var names := PackedStringArray()
 	for p in winners:
 		names.append(_name(p))
-	overlay_text.text = "MATCH OVER\n\n%s WIN%s\n\n%s\n\nTHE BLAME SCREEN\n%s\n\nBack to the lobby in a few seconds..." % [
-		" & ".join(names), "" if winners.size() > 1 else "S", _score_lines(), blame if blame != "" else "Everyone behaved. Suspicious."]
+	overlay_text.text = "MATCH OVER\n\n%s WIN%s\n\n%s\n\nBack to the menu in a few seconds..." % [
+		" & ".join(names), "" if winners.size() > 1 else "S", _score_lines()]
 	overlay.visible = true
 
 
@@ -1326,12 +1326,12 @@ func _tick_as_ball(move: Vector2, look: Vector2) -> void:
 	_cam_pitch = clampf(_cam_pitch - look.y * 0.003, -1.3, 0.3)
 	if not local_input:
 		return
-	if Input.is_action_just_pressed(controls + "prev"):
+	if Tuning.BALL_POSES and Input.is_action_just_pressed(controls + "prev"):
 		local_pose(ball.pose - 1)
-	if Input.is_action_just_pressed(controls + "next"):
+	if Tuning.BALL_POSES and Input.is_action_just_pressed(controls + "next"):
 		local_pose(ball.pose + 1)
 	# whatever direction is held as the club hits is the spin
-	if _impact_local >= 0.0 and _t <= _impact_local + Tuning.SPIN_LATE and _t - _spin_send_t >= 1.0 / Tuning.SNAPSHOT_HZ:
+	if Tuning.BALL_SPIN and _impact_local >= 0.0 and _t <= _impact_local + Tuning.SPIN_LATE and _t - _spin_send_t >= 1.0 / Tuning.SNAPSHOT_HZ:
 		_spin_send_t = _t
 		_ball_spin.rpc_id(1, Vector2(move.x, -move.y))
 	if Input.is_action_just_pressed(controls + "ping"):
@@ -1795,38 +1795,22 @@ func _update_hud(delta: float) -> void:
 		shop_timer.text = "Next hole in %ds" % ceili(turn_left)
 		top_label.text = "SHOP   --   round %d of %d next   --   %ds" % [round_idx + 2, rounds_total, ceili(turn_left)]
 	else:
-		top_label.text = "ROUND %d/%d   --   BALL: %s   --   SHOT %d/%d   --   STRIKER: %s   --   %ds" % [
-			round_idx + 1, rounds_total, _name(ball_peer), mini(strokes + 1, Tuning.STROKE_CAP), Tuning.STROKE_CAP,
-			_name(striker), ceili(turn_left)]
+		top_label.text = "ROUND %d/%d   --   SHOT %d/%d   --   %ds" % [
+			round_idx + 1, rounds_total, mini(strokes + 1, Tuning.STROKE_CAP), Tuning.STROKE_CAP, ceili(turn_left)]
 		if wind != Vector3.ZERO and phase != Phase.MATCH_OVER:
 			var cb := camera.global_transform.basis
 			var side := wind.dot(Vector3(cb.x.x, 0, cb.x.z).normalized())
 			var ahead := wind.dot(Vector3(-cb.z.x, 0, -cb.z.z).normalized())
 			var dir_text := ("blowing right" if side > 0.0 else "blowing left") if absf(side) > absf(ahead) else ("at your back" if ahead > 0.0 else "in your face")
 			top_label.text += "   --   WIND %s" % dir_text
-	var board_lines := PackedStringArray()
-	var ids := scores.keys()
-	ids.sort_custom(func(a, b): return scores[a] > scores[b])
-	for p in ids:
-		var tag := "  (ball)" if p == ball_peer else ("  (swinging)" if p == striker else "")
-		board_lines.append("%s%s   %d" % [_name(p) + (" (you)" if p == me else ""), tag, scores[p]])
-	board.text = "\n".join(board_lines)
 
-	var air := ball.air_stamina / Tuning.AIR_STAMINA if is_host else ball_air
 	crosshair.visible = me == ball_peer and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]
 	if me == ball_peer:
 		role_label.text = "YOU ARE THE BALL"
 		line1.text = ""
-		var spin_text := "Hold a direction as you're hit to put spin on it"
-		var fill := 0.0
-		if phase in [Phase.DOWNSWING, Phase.IMPACT] and _impact_local >= 0.0:
-			fill = clampf(1.0 - (_impact_local - _t) / Tuning.DOWNSWING_TIME, 0.0, 1.0)
-			spin_text = "Incoming! Hold a direction for spin"
-		bar1.visible = true
-		bar1.value = fill
-		line2.text = spin_text
-		bar2.value = air
-		bar2.visible = true
+		bar1.visible = false
+		line2.text = ""
+		bar2.visible = false
 		line3.text = ""
 		hint.text = HINTS[hint_scheme]["ball"]
 		# before the hit, show what the next shot will have
@@ -1838,15 +1822,13 @@ func _update_hud(delta: float) -> void:
 		extra.text = "   ".join(ab)
 	elif me == striker and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
 		role_label.text = "YOUR SHOT" + ("   (STAGGERED!)" if _t < _stagger_local_until else "")
-		var st: Dictionary = Tuning.STICKS[_local_stick]
-		var n_owned: int = inventory.get(me, {}).get("sticks", [0]).size()
-		line1.text = "Stick: %s%s" % ["< " if n_owned > 1 else "", st["name"] + (" >" if n_owned > 1 else "")]
+		line1.text = ""
 		bar1.visible = false
 		line2.text = ""
 		bar2.visible = false
 		line3.text = ""
 		hint.text = HINTS[hint_scheme]["striker"]
-		extra.text = "Your points: %d" % int(scores.get(me, 0))
+		extra.text = ""
 	else:
 		role_label.text = "GOLFER"
 		line1.text = "Waiting for %s to swing" % _name(striker) if phase in [Phase.AIM, Phase.CHARGE] else ""
@@ -1856,9 +1838,6 @@ func _update_hud(delta: float) -> void:
 		bar2.visible = false
 		line3.text = "Get close to the striker and shove them to ruin their swing."
 		hint.text = HINTS[hint_scheme]["golfer"]
-		if phase in [Phase.AIM, Phase.CHARGE]:
-			extra.text = "Your points: %d   (%s has the %s)" % [int(scores.get(me, 0)), _name(striker), Tuning.STICKS[stick]["name"]]
-		else:
-			extra.text = "Your points: %d" % int(scores.get(me, 0))
+		extra.text = ""
 
 #endregion
