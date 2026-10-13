@@ -95,19 +95,6 @@ static func awards(stats: Dictionary) -> Array:
 	return out
 
 
-static func score_name(n: int, par: int) -> String:
-	if n == 1:
-		return "HOLE IN ONE"
-	match n - par:
-		-3: return "albatross"
-		-2: return "eagle"
-		-1: return "birdie"
-		0: return "par"
-		1: return "bogey"
-		2: return "double bogey"
-	return "+%d" % (n - par)
-
-
 ## Who's the ball each round. Everyone goes once before anyone goes twice.
 static func ball_order(peer_ids: Array, seed_value: int) -> Array:
 	var ids := peer_ids.duplicate()
