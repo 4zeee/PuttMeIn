@@ -23,6 +23,8 @@ const CANNON_RECOIL := 12.0
 const PUTT_SPEED_MULT := 0.65     # on the green a stick hits flat and softer
 const LOFT_RATE := 0.9            # how fast W/S raise and lower the shot (full range per second)
 const LOFT_STEP := 0.1            # one notch of the scroll wheel
+const WHEEL_POWER := true         # the itch build: the wheel sets the power instead of the loft
+const WHEEL_POWER_STEP := 0.05    # ...this much a notch
 const PUTTING_LOFT_MAX := 0.5     # on putting holes you can hop a wall, not clear the lawn
 # Walls give a proper mini golf rebound. Anything steeper than this counts as a wall.
 const WALL_BOUNCE := 0.75

@@ -9,6 +9,7 @@ var stage := 0
 var last_power := -1.0
 var shape := 1.0          # 0 for a roll, 1 for a full lofted hit (Rules.launch_velocity)
 var show_help := true
+var wheel := false        # the scroll wheel sets the power, a click swings
 
 const HEIGHT := 6.0
 const WIDTH := 0.3        # of the screen, so it fits split screen too
@@ -49,7 +50,9 @@ func _draw() -> void:
 		return
 	var font := get_theme_default_font()
 	var label := "HOLD AND PULL BACK"
-	if stage == 1:
+	if wheel and stage == 0:
+		label = "CLICK TO SWING" if power >= Tuning.WHIFF_POWER else "SCROLL FOR POWER, OR HOLD AND PULL BACK"
+	elif stage == 1:
 		label = "let go to swing" if power >= Tuning.WHIFF_POWER else "PULL BACK FOR POWER"
 	draw_string_outline(font, Vector2(0, 28), label, HORIZONTAL_ALIGNMENT_CENTER, w, 18, 6, Color(0, 0, 0, 0.8))
 	draw_string(font, Vector2(0, 28), label, HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color.WHITE)

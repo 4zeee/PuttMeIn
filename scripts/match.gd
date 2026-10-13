@@ -31,12 +31,12 @@ const MATCH_OVER_PAUSE := 10.0
 
 const HINTS := {
 	"keyboard": {
-		"striker": "MOUSE aim   SCROLL loft   hold CLICK, pull the mouse back, let go to swing",
+		"striker": "MOUSE aim   SCROLL power   CLICK swing   (or hold CLICK, pull back, let go)",
 		"golfer": "WASD walk   SHIFT sprint   F / RIGHT CLICK shove the striker",
 		"ball": "WASD steer   SPACE jump   R ping",
 	},
 	"shared": {
-		"striker": "MOUSE aim   SCROLL loft   hold CLICK, pull the mouse back, let go to swing",
+		"striker": "MOUSE aim   SCROLL power   CLICK swing   (or hold CLICK, pull back, let go)",
 		"golfer": "Wait for your turn",
 		"ball": "WASD steer   SPACE jump   ARROWS look   R ping",
 	},
@@ -46,12 +46,12 @@ const HINTS := {
 		"ball": "ARROWS steer   ENTER jump   ' ping",
 	},
 	"pad": {
-		"striker": "Left stick aim   D-pad loft   hold A and pull the stick back, let go to swing",
+		"striker": "Left stick aim   D-pad power   hold A and pull the stick back, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   X shove the striker",
 		"ball": "Stick steer   A jump   Y ping",
 	},
 	"playstation": {
-		"striker": "Left stick aim   D-pad loft   hold CROSS and pull the stick back, let go to swing",
+		"striker": "Left stick aim   D-pad power   hold CROSS and pull the stick back, let go to swing",
 		"golfer": "Left stick walk   right stick look   L3 sprint   SQUARE shove the striker",
 		"ball": "Stick steer   CROSS jump   TRIANGLE ping",
 	},
@@ -105,6 +105,7 @@ var avatars := {}              # peer -> Golfer
 var skips := 0
 var _ready_peers := {}
 var _ball_order := []
+var host_swings_first := false  # two on one screen: player 1 (left) swings the first hole
 var _turn_idx := 0
 var _charging := false
 var _impact_at := 0.0
@@ -246,6 +247,9 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_left)
 	if is_host:
 		_ball_order = Rules.ball_order(players.keys(), _seed)
+		if host_swings_first:
+			_ball_order.erase(me)
+			_ball_order.append(me)
 		rounds_total = _ball_order.size()
 	_match_ready.rpc_id(1)
 	if not plays_music:
@@ -1358,10 +1362,11 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 			_cycle_stick(1)
 		# the scroll wheel (or W/S) lifts the shot off the ground or keeps it rolling
 		var lift := -move.y * Tuning.LOFT_RATE * delta
-		if local_input and Input.is_action_just_pressed(controls + "loft_up"):
-			lift += Tuning.LOFT_STEP
-		if local_input and Input.is_action_just_pressed(controls + "loft_down"):
-			lift -= Tuning.LOFT_STEP
+		if not Tuning.WHEEL_POWER:
+			if local_input and Input.is_action_just_pressed(controls + "loft_up"):
+				lift += Tuning.LOFT_STEP
+			if local_input and Input.is_action_just_pressed(controls + "loft_down"):
+				lift -= Tuning.LOFT_STEP
 		if not is_zero_approx(lift):
 			_local_loft = clampf(_local_loft + lift, 0.0, _max_loft())
 			_loft_shown_until = _t + 1.2
@@ -1370,7 +1375,9 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 	if local_input and _t >= _stagger_local_until:
 		if _meter_stage == 0 and _primary_just():
 			_meter_stage = 1
-			_local_power = 0.0
+			# the wheel may have set the power already, then a click is enough
+			if not Tuning.WHEEL_POWER:
+				_local_power = 0.0
 		elif _meter_stage == 1 and not _primary_held():
 			if _local_power >= Tuning.WHIFF_POWER:
 				local_swing(_local_aim, _local_power)
@@ -1387,11 +1394,20 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 	if _meter_stage == 1:
 		var pull := look.y * Tuning.PULL_PER_PX + move.y * Tuning.POWER_RATE * delta
 		_local_power = clampf(_local_power + pull, 0.0, 1.0)
+	# scroll up for more, down for less, then click to swing
+	if Tuning.WHEEL_POWER and local_input and _t >= _stagger_local_until:
+		var notch := 0.0
+		if Input.is_action_just_pressed(controls + "loft_up"):
+			notch += Tuning.WHEEL_POWER_STEP
+		if Input.is_action_just_pressed(controls + "loft_down"):
+			notch -= Tuning.WHEEL_POWER_STEP
+		_local_power = clampf(_local_power + notch, 0.0, 1.0)
+	var winding := _meter_stage > 0 or _local_power > 0.0
 	_striker_lefty = _needs_lefty(ball.global_position, _local_aim)
 	var spot := Golfer.stance_spot(ball.global_position, _local_aim, _striker_lefty)
 	mine.take_stance(ball.global_position, _local_aim, course.ground_y(spot), _striker_lefty)
-	mine.set_swing(lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, _local_power) if _meter_stage > 0 else Golfer.ADDRESS_DEG)
-	_striker_update.rpc_id(1, _local_aim, _local_power, _meter_stage > 0, _local_stick, _local_loft)
+	mine.set_swing(lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, _local_power) if winding else Golfer.ADDRESS_DEG)
+	_striker_update.rpc_id(1, _local_aim, _local_power, winding, _local_stick, _local_loft)
 
 
 func _tick_as_golfer(delta: float, move: Vector2, look: Vector2, mine: Golfer) -> void:
@@ -1524,6 +1540,7 @@ func _update_preview() -> void:
 		if phase in [Phase.AIM, Phase.CHARGE]:
 			meter.power = _local_power
 		meter.stage = _meter_stage
+		meter.wheel = Tuning.WHEEL_POWER
 		meter.last_power = _last_power
 		meter.show_help = _my_swings < Tuning.METER_HELP_SWINGS
 		var flat := course.zone_at(ball.global_position) == "green"
@@ -1539,7 +1556,7 @@ func _update_preview() -> void:
 	if me == striker:
 		yaw = _local_aim
 		stk = _local_stick
-		charging = _meter_stage > 0
+		charging = _meter_stage > 0 or _local_power > 0.0
 		lft = _local_loft
 		pwr = _local_power
 	# only while the club is going back (or just after the angle changed), so
@@ -1575,7 +1592,7 @@ func _update_camera(delta: float) -> void:
 		var stk := _local_stick if me == striker else stick
 		lift = deg_to_rad(float(Tuning.STICKS[stk]["angle"])) * (_local_loft if me == striker else loft)
 	# and stretches out and warms up as the club goes back
-	var pull := _local_power if me == striker and _meter_stage > 0 else (power if phase == Phase.CHARGE else 0.0)
+	var pull := _local_power if me == striker else (power if phase == Phase.CHARGE else 0.0)
 	var stretch := lerpf(0.55, 1.0, pull)
 	aim_arrow.global_position = Vector3(bp.x, bp.y - Tuning.BALL_RADIUS + 0.06, bp.z) + (fwd * cos(lift) + Vector3.UP * sin(lift)) * (0.6 + 3.0 * stretch)
 	aim_arrow.rotation = Vector3(lift, yaw, 0)

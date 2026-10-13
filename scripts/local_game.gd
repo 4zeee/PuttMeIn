@@ -69,6 +69,7 @@ func start(count: int) -> void:
 		m.controls = LocalControls.prefix(i)
 		m.use_mouse = i == 0
 		m.plays_music = i == 0
+		m.host_swings_first = count == 2
 		m.setup(players, seed_value, i == 0, 0)
 		m.pause_requested.connect(_on_pause_requested)
 		_slots[i]["branch"].add_child(m)
@@ -91,9 +92,6 @@ func _update_controls() -> void:
 	var web := OS.has_feature("web") or OS.get_cmdline_user_args().has("--shared-keyboard")
 	_shared = web and _slots.size() == 2 and not Input.get_connected_joypads().has(0)
 	_ball_slot = _find_ball_slot()
-	# with two, whoever's swinging is always on the left and the ball on the right
-	if _slots.size() == 2:
-		screens.move_child(_slots[_ball_slot]["view"], 1)
 	if _shared:
 		LocalControls.follow_roles(2, _ball_slot)
 	else:
