@@ -1832,14 +1832,16 @@ func _update_hud(delta: float) -> void:
 		hint.text = HINTS[hint_scheme]["striker"]
 		extra.text = ""
 	else:
-		role_label.text = "GOLFER"
+		# with two players nobody's around to shove the striker
+		var shoving := players.size() > 2
+		role_label.text = "GOLFER" if shoving else ""
 		line1.text = "Waiting for %s to swing" % _name(striker) if phase in [Phase.AIM, Phase.CHARGE] else ""
-		bar1.visible = true
+		bar1.visible = shoving
 		bar1.value = clampf(1.0 - (_shove_ready_at - _t) / Tuning.SHOVE_COOLDOWN, 0.0, 1.0)
-		line2.text = "Shove ready" if _t >= _shove_ready_at else "Shove recharging..."
+		line2.text = ("Shove ready" if _t >= _shove_ready_at else "Shove recharging...") if shoving else ""
 		bar2.visible = false
-		line3.text = "Get close to the striker and shove them to ruin their swing."
-		hint.text = HINTS[hint_scheme]["golfer"]
+		line3.text = "Get close to the striker and shove them to ruin their swing." if shoving else ""
+		hint.text = HINTS[hint_scheme]["golfer"] if shoving else ""
 		extra.text = ""
 
 #endregion
