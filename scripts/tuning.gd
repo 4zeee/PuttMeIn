@@ -96,6 +96,7 @@ const AIM_SPEED_SLOW := 18.0      # keys start slow for fine aiming...
 const AIM_SPEED_DEG := 80.0       # ...and speed up the longer you hold them
 const AIM_RAMP_TIME := 0.6
 const MOUSE_AIM_DEG_PER_PX := 0.12
+const CHARGE_AIM_SCALE := 0.3     # while pulling back, sideways only nudges the aim this much
 const DOWNSWING_TIME := 0.12      # let go to contact
 const SWING_SOUND_PEAK := 0.158   # seconds into swing.wav where the whoosh is loudest
 

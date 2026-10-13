@@ -1356,11 +1356,6 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 			_cycle_stick(-1)
 		if local_input and Input.is_action_just_pressed(controls + "next"):
 			_cycle_stick(1)
-		_local_aim -= look.x * deg_to_rad(Tuning.MOUSE_AIM_DEG_PER_PX)
-		# keys start slow for small corrections and speed up if you hold them
-		_aim_hold = _aim_hold + delta if absf(move.x) > 0.1 else 0.0
-		var speed := lerpf(Tuning.AIM_SPEED_SLOW, Tuning.AIM_SPEED_DEG, clampf(_aim_hold / Tuning.AIM_RAMP_TIME, 0.0, 1.0))
-		_local_aim -= move.x * deg_to_rad(speed) * delta
 		# the scroll wheel (or W/S) lifts the shot off the ground or keeps it rolling
 		var lift := -move.y * Tuning.LOFT_RATE * delta
 		if local_input and Input.is_action_just_pressed(controls + "loft_up"):
@@ -1382,6 +1377,13 @@ func _tick_as_striker(delta: float, move: Vector2, look: Vector2, mine: Golfer) 
 			else:
 				_meter_stage = 0
 				_local_power = 0.0
+	# while pulling back, up and down is the power and sideways fine tunes the aim
+	var fine := Tuning.CHARGE_AIM_SCALE if _meter_stage == 1 else 1.0
+	_local_aim -= look.x * deg_to_rad(Tuning.MOUSE_AIM_DEG_PER_PX) * fine
+	# keys start slow for small corrections and speed up if you hold them
+	_aim_hold = _aim_hold + delta if absf(move.x) > 0.1 else 0.0
+	var speed := lerpf(Tuning.AIM_SPEED_SLOW, Tuning.AIM_SPEED_DEG, clampf(_aim_hold / Tuning.AIM_RAMP_TIME, 0.0, 1.0))
+	_local_aim -= move.x * deg_to_rad(speed) * delta * fine
 	if _meter_stage == 1:
 		var pull := look.y * Tuning.PULL_PER_PX + move.y * Tuning.POWER_RATE * delta
 		_local_power = clampf(_local_power + pull, 0.0, 1.0)
