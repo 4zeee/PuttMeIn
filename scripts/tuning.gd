@@ -67,7 +67,7 @@ const MODIFIERS := [
 	{"name": "ICE", "blurb": "the whole course has frozen over"},
 	{"name": "NIGHT GOLF", "blurb": "bring a torch"},
 ]
-const MODIFIER_CHANCE := 0.5
+const MODIFIER_CHANCE := 0.0      # no twists (night golf, ice...) in the itch build
 const LOW_GRAVITY_SCALE := 0.45
 const GALE_ACCEL := 3.5            # m/s^2 on the ball in the air
 const ICE_DAMP_SCALE := 0.3
