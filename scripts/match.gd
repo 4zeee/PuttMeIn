@@ -1450,16 +1450,23 @@ func _primary_held() -> bool:
 	return not _swallow_primary and Input.is_action_pressed(controls + "primary")
 
 
+# Mouse movement is read before the UI sees it. Holding a button down gives the
+# screen's viewport container the mouse, and it would keep every pull-back.
+func _input(event: InputEvent) -> void:
+	if not local_input or phase == Phase.SHOP or not use_mouse:
+		return
+	# a browser can refuse to lock the mouse, so there it works loose too
+	if event is InputEventMouseMotion and (OS.has_feature("web") or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
+		_mouse_delta += event.relative
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not local_input or phase == Phase.SHOP:
 		return
 	if event is InputEventMouse and not use_mouse:
 		return
-	# a browser can refuse to lock the mouse, so there it works loose too
 	var web := OS.has_feature("web")
-	if event is InputEventMouseMotion and (web or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
-		_mouse_delta += event.relative
-	elif event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton and event.pressed:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			_swallow_primary = not web
