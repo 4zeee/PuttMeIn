@@ -54,7 +54,6 @@ const SHOP_OPEN := false          # no shop in the itch build: straight on to th
 const BALL_SPIN := false          # holding a direction as you're hit puts spin on it, off for the itch build
 const BALL_POSES := false         # the ball's Q/E poses, off for the itch build
 const SHARED_KEYBOARD := true     # the itch build: the ball always has WASD and the swing the mouse, not just in the browser
-const BALL_AUTO_CAMERA := true    # the itch build: the ball's camera follows the shot on its own, no looking round
 
 # Hole modifiers. From round 2 on a round might get one.
 const MOD_NONE := 0
