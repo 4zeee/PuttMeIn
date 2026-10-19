@@ -175,9 +175,10 @@ const DIGNITY_WHIFF := 15
 const DIGNITY_CRAWL := 8
 
 # Party rules.
-const STROKE_CAP := 8             # nobody scores if it isn't in by then
-const POINTS_SINKER := 50
-const POINTS_BALL := 30
+const STROKE_CAP := 8             # the round's over if it isn't in by then
+const POINTS_HOLE_IN_ONE := 80   # the sinker's best, less POINTS_PER_MISS for every shot before it went in
+const POINTS_PER_MISS := 10
+const POINTS_BALL_PER_SHOT := 5  # the ball scores for every shot it takes, so at most STROKE_CAP of them
 const TURN_TIME := 20.0
 const ROUND_END_PAUSE := 4.0
 const REGROUP_DISTANCE := 25.0    # golfers further away than this get moved up

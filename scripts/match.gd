@@ -674,7 +674,7 @@ func _penalty(msg: String, dignity_cost: int) -> void:
 
 func _shot_resolved() -> void:
 	if strokes >= Tuning.STROKE_CAP:
-		_say_all("Out of strokes! Nobody scores.")
+		_say_all("Out of strokes! The ball kept it out.")
 		_end_round(false)
 		return
 	_turn_idx += 1
@@ -690,7 +690,7 @@ func _holed() -> void:
 
 
 func _end_round(holed: bool) -> void:
-	var pts := Rules.hole_points(_shot_by, ball_peer, holed)
+	var pts := Rules.hole_points(_shot_by, ball_peer, holed, strokes)
 	if holed:
 		_stat(_shot_by, "sunk")
 	elif players.has(ball_peer):
@@ -703,7 +703,9 @@ func _end_round(holed: bool) -> void:
 	if holed:
 		text = "%s SANK IT in %d %s\n%s +%d     %s (the ball) +%d" % [
 			_name(_shot_by), strokes, "shot" if strokes == 1 else "shots",
-			_name(_shot_by), Tuning.POINTS_SINKER, _name(ball_peer), Tuning.POINTS_BALL]
+			_name(_shot_by), pts.get(_shot_by, 0), _name(ball_peer), pts.get(ball_peer, 0)]
+	elif pts.get(ball_peer, 0) > 0:
+		text = "Nobody sank %s.\n%s (the ball) +%d" % [_name(ball_peer), _name(ball_peer), pts[ball_peer]]
 	else:
 		text = "Nobody sank %s. No points." % _name(ball_peer)
 	_round_over.rpc(round_idx, text, scores)

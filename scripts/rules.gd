@@ -120,11 +120,15 @@ static func golfer_order(peer_ids: Array, ball_peer: int, round_idx: int) -> Arr
 	return ids.slice(shift) + ids.slice(0, shift)
 
 
-## Sinker and ball both score.
-static func hole_points(sinker: int, ball_peer: int, holed: bool) -> Dictionary:
-	if not holed or sinker == 0:
-		return {}
-	return {sinker: Tuning.POINTS_SINKER, ball_peer: Tuning.POINTS_BALL}
+## The sinker scores more the fewer shots it took. The ball scores for every
+## shot it held out, sunk or not.
+static func hole_points(sinker: int, ball_peer: int, holed: bool, strokes: int) -> Dictionary:
+	var pts := {}
+	if ball_peer != 0:
+		pts[ball_peer] = clampi(strokes, 0, Tuning.STROKE_CAP) * Tuning.POINTS_BALL_PER_SHOT
+	if holed and sinker != 0:
+		pts[sinker] = maxi(Tuning.POINTS_HOLE_IN_ONE - (strokes - 1) * Tuning.POINTS_PER_MISS, 0)
+	return pts
 
 
 ## How far a shoved swing sprays off line, in degrees. A clean hit goes straight.
