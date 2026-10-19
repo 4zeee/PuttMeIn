@@ -15,6 +15,7 @@ enum Phase { WAITING, AIM, CHARGE, DOWNSWING, IMPACT, FLIGHT, HOLED, ROUND_OVER,
 
 const HOLES := [
 	preload("res://scenes/holes/backyard.tscn"),
+	preload("res://scenes/holes/garage.tscn"),
 ]
 const GolferScene := preload("res://scenes/golfer.tscn")
 const PingScene := preload("res://scenes/ping_marker.tscn")

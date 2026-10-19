@@ -848,19 +848,6 @@ size = Vector3(0.2, 5, 0.2)
 [sub_resource type="BoxMesh" id="BoxMesh_aqa7w"]
 size = Vector3(0.2, 5, 0.2)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ow75n"]
-render_priority = 0
-shader = ExtResource("3_k0d8q")
-shader_parameter/base_color = Color(0.45, 0.32, 0.2, 1)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_tld2i"]
-top_radius = 0.08
-bottom_radius = 0.08
-height = 2.4
-
-[sub_resource type="BoxMesh" id="BoxMesh_xkiym"]
-size = Vector3(3.4, 1.4, 0.1)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_ym8ay"]
 size = Vector3(480, 2.95, 500)
 
@@ -1003,7 +990,6 @@ lawn_y = -0.05
 clear_areas = Array[Rect2]([Rect2(-12, -71, 24, 86)])
 roughs = Array[Rect2]([Rect2(-9.7, -46.5, 3, 2.5)])
 hole_name = "The Garage"
-blurb = "It rained. Dad moved the course inside."
 par = 3
 tee = Vector3(0, 0, 3)
 cup = Vector3(1.6, 0.8, -62)
@@ -1483,15 +1469,6 @@ shape = SubResource("BoxShape3D_2pibv")
 material_override = SubResource("ShaderMaterial_ycy6n")
 mesh = SubResource("BoxMesh_fwh1e")
 
-[node name="Label3D" type="Label3D" parent="TeeMat" unique_id=2099121038]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.04, 1.15)
-pixel_size = 0.01
-modulate = Color(0.22745098, 0.14117648, 0.07058824, 1)
-text = "WIPE YOUR
-WHEELS"
-font_size = 44
-outline_size = 0
-
 [node name="IroningBoard" type="StaticBody3D" parent="." unique_id=1412500570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, -49.25)
 metadata/zone = "fairway"
@@ -1707,30 +1684,6 @@ transform = Transform3D(0.9689124, -0.24740396, 0, 0.24740396, 0.9689124, 0, 0, 
 material_override = SubResource("ShaderMaterial_tkv8e")
 mesh = SubResource("BoxMesh_4ajjw")
 
-[node name="Heart" type="Label3D" parent="Flag/Pants" unique_id=1311328588]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, -0.25, 0.07)
-pixel_size = 0.006
-modulate = Color(1, 0.30980393, 0.6392157, 1)
-text = "<3"
-font_size = 64
-outline_size = 0
-
-[node name="Heart2" type="Label3D" parent="Flag/Pants" unique_id=178332152]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.4, 0.07)
-pixel_size = 0.006
-modulate = Color(1, 0.30980393, 0.6392157, 1)
-text = "<3"
-font_size = 64
-outline_size = 0
-
-[node name="Heart3" type="Label3D" parent="Flag/Pants" unique_id=1843047087]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, -0.6, -0.07)
-pixel_size = 0.006
-modulate = Color(1, 0.30980393, 0.6392157, 1)
-text = "<3"
-font_size = 64
-outline_size = 0
-
 [node name="Arrow" type="Node3D" parent="Flag" unique_id=1970201878]
 transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0.45, 3.1, 0.05)
 
@@ -1872,26 +1825,10 @@ transform = Transform3D(1, 0, 0, 0, 0.9738412, 0.22722962, 0, -0.22722962, 0.973
 material_override = SubResource("ShaderMaterial_qnycx")
 mesh = SubResource("BoxMesh_x86ef")
 
-[node name="WashMe" type="Label3D" parent="MumsCar" unique_id=824773368]
-transform = Transform3D(-1, 0, 0, 0, 0.22722961, 0.97384125, 0, 0.97384125, -0.22722961, 0, 2.18, -25.5)
-pixel_size = 0.01
-modulate = Color(0.5411765, 0.56078434, 0.5803922, 1)
-text = "WASH ME"
-font_size = 120
-outline_size = 0
-
 [node name="Plate" type="MeshInstance3D" parent="MumsCar" unique_id=370977871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -30.06)
 material_override = SubResource("ShaderMaterial_62q1x")
 mesh = SubResource("BoxMesh_qqc5s")
-
-[node name="PlateText" type="Label3D" parent="MumsCar" unique_id=422662617]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.75, -30.12)
-pixel_size = 0.006
-modulate = Color(0.101960786, 0.101960786, 0.101960786, 1)
-text = "MUM 1"
-font_size = 64
-outline_size = 0
 
 [node name="Runner" type="MeshInstance3D" parent="MumsCar" unique_id=76945350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.83, -13)
@@ -2034,16 +1971,6 @@ mesh = SubResource("BoxMesh_syhfe")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0, 0.85)
 material_override = SubResource("ShaderMaterial_o0gyd")
 mesh = SubResource("BoxMesh_pccar")
-
-[node name="Sticker" type="Label3D" parent="BeerFridge" unique_id=645765112]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, -0.5, 0.82)
-pixel_size = 0.008
-modulate = Color(0.70980394, 0.13725491, 0.105882354, 1)
-text = "DAD'S
-DO NOT
-TOUCH"
-font_size = 36
-outline_size = 0
 
 [node name="FridgeFace" type="Node3D" parent="." unique_id=1098357335]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 3.5, -41.5)
@@ -2377,14 +2304,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.06)
 material_override = SubResource("ShaderMaterial_62q1x")
 mesh = SubResource("BoxMesh_qcul8")
 
-[node name="Label3D" type="Label3D" parent="Clutter/Pegboard" unique_id=1220966900]
-transform = Transform3D(0.99680173, -0.07991469, 0, 0.07991469, 0.99680173, 0, 0, 0, 1, 2.6, -1.4, 0.08)
-pixel_size = 0.008
-modulate = Color(0.11764706, 0.11764706, 0.13333334, 1)
-text = "WHO TOOK IT"
-font_size = 56
-outline_size = 0
-
 [node name="ChestFreezer" type="Node3D" parent="Clutter" unique_id=782871846]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, -2)
 
@@ -2397,15 +2316,6 @@ mesh = SubResource("BoxMesh_6bcrc")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
 material_override = SubResource("ShaderMaterial_d17g1")
 mesh = SubResource("BoxMesh_81yn2")
-
-[node name="Label3D" type="Label3D" parent="Clutter/ChestFreezer" unique_id=930687865]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -3.02, 2.2, 0)
-pixel_size = 0.008
-modulate = Color(0.18431373, 0.43529412, 0.8784314, 1)
-text = "ICE LOLLIES
-(DAD ONLY)"
-font_size = 56
-outline_size = 0
 
 [node name="PaintTins" type="Node3D" parent="Clutter" unique_id=1534710679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0, -50)
@@ -2556,29 +2466,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 2.5, 3.9)
 material_override = SubResource("ShaderMaterial_m1toh")
 mesh = SubResource("BoxMesh_aqa7w")
 
-[node name="Rules" type="Node3D" parent="Clutter" unique_id=1657034023]
-transform = Transform3D(0.9393727, 0, 0.3428978, 0, 1, 0, -0.3428978, 0, 0.9393727, -8, 0, 9)
-
-[node name="Post" type="MeshInstance3D" parent="Clutter/Rules" unique_id=1683842144]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.14)
-material_override = SubResource("ShaderMaterial_ow75n")
-mesh = SubResource("CylinderMesh_tld2i")
-
-[node name="Board" type="MeshInstance3D" parent="Clutter/Rules" unique_id=1203813259]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
-material_override = ExtResource("17_3u7lv")
-mesh = SubResource("BoxMesh_xkiym")
-
-[node name="Label3D" type="Label3D" parent="Clutter/Rules" unique_id=1252176132]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.06)
-pixel_size = 0.01
-modulate = Color(0.12, 0.1, 0.08, 1)
-text = "GARAGE RULES
-NO MUM"
-font_size = 44
-outline_size = 0
-line_spacing = -8.0
-
 [node name="Lawn" type="StaticBody3D" parent="." unique_id=1133230789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.525, -10)
 metadata/zone = "ob"
@@ -2710,14 +2597,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0.816, -44.15)
 material_override = SubResource("ShaderMaterial_4tlgj")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_4odur")
-
-[node name="CarpetLabel" type="Label3D" parent="." unique_id=1628959980]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -8.2, 0.83, -45.25)
-pixel_size = 0.006
-modulate = Color(0.9490196, 0.84313726, 0.627451, 1)
-text = "DAD'S OLD CARPET"
-font_size = 40
-outline_size = 0
 
 [node name="FlagMarker" type="Node3D" parent="." unique_id=293922913]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.8, -62)
