@@ -1330,6 +1330,7 @@ func _tick_as_ball(move: Vector2, look: Vector2) -> void:
 	if Tuning.BALL_AUTO_CAMERA:
 		# looks down the shot, and chases the ball once it's hit
 		_cam_yaw = aim_yaw
+		_cam_pitch = -0.3
 	else:
 		_cam_yaw -= look.x * 0.004
 		_cam_pitch = clampf(_cam_pitch - look.y * 0.003, -1.3, 0.3)
