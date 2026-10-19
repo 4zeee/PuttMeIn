@@ -39,7 +39,7 @@ const HINTS := {
 	"shared": {
 		"striker": "MOUSE aim   SCROLL power   CLICK swing   (or hold CLICK, pull back, let go)",
 		"golfer": "Wait for your turn",
-		"ball": "WASD steer   SPACE jump   ARROWS look   R ping",
+		"ball": "WASD steer   SPACE jump   R ping" if Tuning.BALL_AUTO_CAMERA else "WASD steer   SPACE jump   ARROWS look   R ping",
 	},
 	"arrows": {
 		"striker": "LEFT/RIGHT aim   UP/DOWN loft   hold ENTER + DOWN to pull back, let go to swing",
@@ -1327,8 +1327,12 @@ func _local_tick(delta: float) -> void:
 
 
 func _tick_as_ball(move: Vector2, look: Vector2) -> void:
-	_cam_yaw -= look.x * 0.004
-	_cam_pitch = clampf(_cam_pitch - look.y * 0.003, -1.3, 0.3)
+	if Tuning.BALL_AUTO_CAMERA:
+		# looks down the shot, and chases the ball once it's hit
+		_cam_yaw = aim_yaw
+	else:
+		_cam_yaw -= look.x * 0.004
+		_cam_pitch = clampf(_cam_pitch - look.y * 0.003, -1.3, 0.3)
 	if not local_input:
 		return
 	if Tuning.BALL_POSES and Input.is_action_just_pressed(controls + "prev"):

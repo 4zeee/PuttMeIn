@@ -76,7 +76,8 @@ static func follow_roles(players: int, ball_player: int) -> void:
 				if ev is InputEventKey or ev is InputEventMouseButton:
 					InputMap.action_erase_event(action, ev)
 			if player == ball_player:
-				for k in P1_KEYS.get(a, []) + BALL_LOOK_KEYS.get(a, []):
+				var look: Array = [] if Tuning.BALL_AUTO_CAMERA else BALL_LOOK_KEYS.get(a, [])
+				for k in P1_KEYS.get(a, []) + look:
 					_key(action, k, KEY_LOCATION_UNSPECIFIED)
 		if player != ball_player:
 			_mouse(prefix(player) + "primary", MOUSE_BUTTON_LEFT)

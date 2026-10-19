@@ -90,7 +90,7 @@ func _update_controls() -> void:
 	if _slots.is_empty() or _slots[0]["match"] == null:
 		return
 	var web := OS.has_feature("web") or OS.get_cmdline_user_args().has("--shared-keyboard")
-	_shared = web and _slots.size() == 2 and not Input.get_connected_joypads().has(0)
+	_shared = _slots.size() == 2 and (Tuning.SHARED_KEYBOARD or (web and not Input.get_connected_joypads().has(0)))
 	_ball_slot = _find_ball_slot()
 	if _shared:
 		LocalControls.follow_roles(2, _ball_slot)
