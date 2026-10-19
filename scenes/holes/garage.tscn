@@ -72,7 +72,7 @@ size = Vector3(22, 0.01, 3.96)
 [sub_resource type="Curve3D" id="Curve3D_q4hba"]
 bake_interval = 0.25
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, -1, 0, -0.35, 2, 0, 0.35, -2, 0, 0, -4, 0, 0, 0, 0, 0, 0, 0, 1.75, -11),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 2, 0, 0.35, -2, 0, 0, -4, 0, 0, 0, 0, 0, 0, 0, 1.75, -11),
 "tilts": PackedFloat32Array(0, 0, 0)
 }
 point_count = 3
