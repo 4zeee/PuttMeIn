@@ -500,7 +500,8 @@ func _launch(mishit: bool) -> void:
 	else:
 		var jitter: float = Rules.stick_jitter(stick, mishit)
 		jitter *= _rng.randf_range(0.5, 1.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
-		ball.launch(Rules.launch_velocity(stick, power, mishit, aim_yaw, jitter, on_green, loft),
+		var boost := 1.0 if on_green else course.shot_boost
+		ball.launch(Rules.launch_velocity(stick, power, mishit, aim_yaw, jitter, on_green, loft) * boost,
 			_random_axis() * (Tuning.MISHIT_SPIN if mishit else 0.0))
 		_launched.rpc(power, stick)
 		_refill_jumps()
@@ -1571,7 +1572,7 @@ func _update_preview() -> void:
 		return
 	var bp := ball.global_position
 	var zone := course.zone_at(bp)
-	var v := Rules.launch_velocity(stk, pwr, false, yaw, 0.0, zone == "green", lft)
+	var v := Rules.launch_velocity(stk, pwr, false, yaw, 0.0, zone == "green", lft) * (1.0 if zone == "green" else course.shot_boost)
 	var pose: Dictionary = Tuning.POSES[ball.pose]
 	var damp: float = float(Tuning.ZONE_DAMP.get(zone, 2.0)) * float(pose["roll_mult"]) * ball.damp_scale
 	preview.show_path(_simulate_shot(bp, v, damp, float(pose["air_damp"]), v.y >= 0.5), 1.0 if charging else 0.0)

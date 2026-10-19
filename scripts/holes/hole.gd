@@ -26,6 +26,8 @@ const MARKER_LAYER := 2       # only the ball's camera renders this layer
 @export var kick_word := "WHACK!"              # when a prop hits a resting ball
 ## Mini golf: every shot starts as a flat putt and you raise it if you want.
 @export var putting := false
+## Shots off the green go this much faster, for a long hole.
+@export var shot_boost := 1.0
 ## The hole's own colours: one flat floor, a rail that stands right off it,
 ## and a cap. Every course piece is painted with the shared turf, wall and cap
 ## materials; these swap them as the hole loads.

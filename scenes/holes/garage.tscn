@@ -72,7 +72,7 @@ size = Vector3(22, 0.01, 3.96)
 [sub_resource type="Curve3D" id="Curve3D_q4hba"]
 bake_interval = 0.25
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 2, 0, 0.35, -2, 0, 0, -4, 0, 0, 0, 0, 0, 0, 0, 1.75, -11),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 2, 0, 0.2, -2, 0, 0, -4, 0, 0, 0, 0, 0, 0, 0, 1, -11),
 "tilts": PackedFloat32Array(0, 0, 0)
 }
 point_count = 3
@@ -80,7 +80,7 @@ point_count = 3
 [sub_resource type="Curve3D" id="Curve3D_2c5fm"]
 bake_interval = 0.25
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 1.75, -30, 0, 0.19, 2.9, 0, -0.19, -2.9, 0, 0.8, -35, 0, 0, 0, 0, 0, 0, 0, 0.8, -44.5),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 1, -30, 0, 0.04, 2.9, 0, -0.04, -2.9, 0, 0.8, -35, 0, 0, 0, 0, 0, 0, 0, 0.8, -44.5),
 "tilts": PackedFloat32Array(0, 0, 0)
 }
 point_count = 3
@@ -260,7 +260,7 @@ shader = ExtResource("3_k0d8q")
 shader_parameter/base_color = Color(0.16470589, 0.22745098, 0.2901961, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_khskb"]
-size = Vector3(0.05, 0.5, 5.6)
+size = Vector3(0.05, 0.25, 5.6)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_s7jfq"]
 render_priority = 0
@@ -276,23 +276,23 @@ shader = ExtResource("3_k0d8q")
 shader_parameter/base_color = Color(0.13333334, 0.13333334, 0.13333334, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_vpchx"]
-top_radius = 0.95
-bottom_radius = 0.95
+top_radius = 0.475
+bottom_radius = 0.475
 height = 0.8
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_hh1ja"]
-top_radius = 0.45
-bottom_radius = 0.45
+top_radius = 0.225
+bottom_radius = 0.225
 height = 0.85
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_6dv7s"]
-top_radius = 0.95
-bottom_radius = 0.95
+top_radius = 0.475
+bottom_radius = 0.475
 height = 0.8
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_lkkge"]
-top_radius = 0.45
-bottom_radius = 0.45
+top_radius = 0.225
+bottom_radius = 0.225
 height = 0.85
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_04wj5"]
@@ -301,42 +301,42 @@ shader = ExtResource("3_k0d8q")
 shader_parameter/base_color = Color(1, 0.9529412, 0.76862746, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_p87dj"]
-size = Vector3(1.4, 0.4, 0.1)
+size = Vector3(1.4, 0.28, 0.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ms2ku"]
-size = Vector3(1.2, 0.4, 0.1)
+size = Vector3(1.2, 0.28, 0.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ssvvh"]
-size = Vector3(0.05, 0.5, 5.6)
+size = Vector3(0.05, 0.25, 5.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_w43qv"]
 size = Vector3(0.05, 0.12, 18)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_4i3aq"]
-top_radius = 0.95
-bottom_radius = 0.95
+top_radius = 0.475
+bottom_radius = 0.475
 height = 0.8
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_cpnpq"]
-top_radius = 0.45
-bottom_radius = 0.45
+top_radius = 0.225
+bottom_radius = 0.225
 height = 0.85
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_om2ux"]
-top_radius = 0.95
-bottom_radius = 0.95
+top_radius = 0.475
+bottom_radius = 0.475
 height = 0.8
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_0nmvd"]
-top_radius = 0.45
-bottom_radius = 0.45
+top_radius = 0.225
+bottom_radius = 0.225
 height = 0.85
 
 [sub_resource type="BoxMesh" id="BoxMesh_uh2og"]
-size = Vector3(1.4, 0.4, 0.1)
+size = Vector3(1.4, 0.28, 0.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_fw5lv"]
-size = Vector3(1.2, 0.4, 0.1)
+size = Vector3(1.2, 0.28, 0.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gfhv4"]
 size = Vector3(8.2, 0.35, 0.3)
@@ -356,7 +356,7 @@ shader = ExtResource("3_k0d8q")
 shader_parameter/base_color = Color(0.9607843, 0.827451, 0.22745098, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_qqc5s"]
-size = Vector3(2.2, 0.5, 0.1)
+size = Vector3(2.2, 0.35, 0.1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pcgyw"]
 render_priority = 0
@@ -380,13 +380,13 @@ shader_parameter/base_color = Color(0.43529412, 0.8235294, 0.47843137, 1)
 shader_parameter/outlined = false
 
 [sub_resource type="BoxMesh" id="BoxMesh_dye51"]
-size = Vector3(5, 0.03, 3.1205842)
+size = Vector3(5, 0.03, 3.06035)
 
 [sub_resource type="BoxMesh" id="BoxMesh_bmb1c"]
-size = Vector3(0.14, 0.08, 3.1205842)
+size = Vector3(0.14, 0.08, 3.06035)
 
 [sub_resource type="BoxMesh" id="BoxMesh_hwtgd"]
-size = Vector3(0.14, 0.08, 3.1205842)
+size = Vector3(0.14, 0.08, 3.06035)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_er8dc"]
 render_priority = 0
@@ -424,10 +424,10 @@ shader = ExtResource("3_k0d8q")
 shader_parameter/base_color = Color(0.78431374, 0.60784316, 0.38431373, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_a1dlb"]
-size = Vector3(5, 0.425, 1.4)
+size = Vector3(5, 0.2429, 1.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_2dj0e"]
-size = Vector3(5, 0.825, 1.4)
+size = Vector3(5, 0.4714, 1.4)
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_mk36y"]
 height = 0.36
@@ -998,6 +998,7 @@ tee_box = Rect2(-2.5, 0.5, 5, 5)
 green = Vector3(0, -60, 6)
 fall_y = -4.0
 putting = true
+shot_boost = 1.3
 floor_color = Color(0.116, 0.239, 0.579, 1)
 floor_color_2 = Color(0.134, 0.261, 0.612, 1)
 green_color = Color(0.161, 0.290, 0.661, 1)
@@ -1721,186 +1722,186 @@ metadata/zone = "fairway"
 
 [node name="Shape" type="CSGPolygon3D" parent="MumsCar/Body" unique_id=1226854495]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -4, 0, 0)
-polygon = PackedVector2Array(-11, 0.25, -11, 1.75, -15, 1.75, -18, 2.45, -24, 2.45, -27, 1.75, -30, 1.75, -30, 0.25)
+polygon = PackedVector2Array(-11, 0.25, -11, 1, -15, 1, -18, 1.35, -24, 1.35, -27, 1, -30, 1, -30, 0.25)
 depth = 8.0
 material = SubResource("ShaderMaterial_mltjv")
 
 [node name="SideWindow" type="MeshInstance3D" parent="MumsCar" unique_id=2017409059]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.02, 2.12, -21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.02, 1.02, -21)
 material_override = SubResource("ShaderMaterial_qnycx")
 mesh = SubResource("BoxMesh_khskb")
 
 [node name="Trim" type="MeshInstance3D" parent="MumsCar" unique_id=1966946853]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.02, 1, -20.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.02, 0.625, -20.5)
 material_override = SubResource("ShaderMaterial_s7jfq")
 mesh = SubResource("BoxMesh_ki5oy")
 
 [node name="Wheel" type="MeshInstance3D" parent="MumsCar" unique_id=81476955]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -3.8, 0.75, -14)
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -3.8, 0.5, -14)
 material_override = SubResource("ShaderMaterial_e71cg")
 mesh = SubResource("CylinderMesh_vpchx")
 
 [node name="Hub" type="MeshInstance3D" parent="MumsCar" unique_id=253739946]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -3.8, 0.75, -14)
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -3.8, 0.5, -14)
 material_override = SubResource("ShaderMaterial_s7jfq")
 mesh = SubResource("CylinderMesh_hh1ja")
 
 [node name="Wheel2" type="MeshInstance3D" parent="MumsCar" unique_id=1027101542]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -3.8, 0.75, -27)
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -3.8, 0.5, -27)
 material_override = SubResource("ShaderMaterial_e71cg")
 mesh = SubResource("CylinderMesh_6dv7s")
 
 [node name="Hub2" type="MeshInstance3D" parent="MumsCar" unique_id=1893529643]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -3.8, 0.75, -27)
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, -3.8, 0.5, -27)
 material_override = SubResource("ShaderMaterial_s7jfq")
 mesh = SubResource("CylinderMesh_lkkge")
 
 [node name="Headlight" type="MeshInstance3D" parent="MumsCar" unique_id=789393975]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 1.2, -10.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.725, -10.95)
 material_override = SubResource("ShaderMaterial_04wj5")
 mesh = SubResource("BoxMesh_p87dj")
 
 [node name="TailLight" type="MeshInstance3D" parent="MumsCar" unique_id=1121685772]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 1.2, -30.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0.725, -30.05)
 material_override = SubResource("ShaderMaterial_pg1oq")
 mesh = SubResource("BoxMesh_ms2ku")
 
 [node name="SideWindow2" type="MeshInstance3D" parent="MumsCar" unique_id=408945076]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.02, 2.12, -21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.02, 1.02, -21)
 material_override = SubResource("ShaderMaterial_qnycx")
 mesh = SubResource("BoxMesh_ssvvh")
 
 [node name="Trim2" type="MeshInstance3D" parent="MumsCar" unique_id=1204779630]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.02, 1, -20.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.02, 0.625, -20.5)
 material_override = SubResource("ShaderMaterial_s7jfq")
 mesh = SubResource("BoxMesh_w43qv")
 
 [node name="Wheel3" type="MeshInstance3D" parent="MumsCar" unique_id=1585446574]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 3.8, 0.75, -14)
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 3.8, 0.5, -14)
 material_override = SubResource("ShaderMaterial_e71cg")
 mesh = SubResource("CylinderMesh_4i3aq")
 
 [node name="Hub3" type="MeshInstance3D" parent="MumsCar" unique_id=582525111]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 3.8, 0.75, -14)
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 3.8, 0.5, -14)
 material_override = SubResource("ShaderMaterial_s7jfq")
 mesh = SubResource("CylinderMesh_cpnpq")
 
 [node name="Wheel4" type="MeshInstance3D" parent="MumsCar" unique_id=1424534610]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 3.8, 0.75, -27)
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 3.8, 0.5, -27)
 material_override = SubResource("ShaderMaterial_e71cg")
 mesh = SubResource("CylinderMesh_om2ux")
 
 [node name="Hub4" type="MeshInstance3D" parent="MumsCar" unique_id=1406260269]
-transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 3.8, 0.75, -27)
+transform = Transform3D(-4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0, 1, 3.8, 0.5, -27)
 material_override = SubResource("ShaderMaterial_s7jfq")
 mesh = SubResource("CylinderMesh_0nmvd")
 
 [node name="Headlight2" type="MeshInstance3D" parent="MumsCar" unique_id=1524660301]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.2, -10.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.725, -10.95)
 material_override = SubResource("ShaderMaterial_04wj5")
 mesh = SubResource("BoxMesh_uh2og")
 
 [node name="TailLight2" type="MeshInstance3D" parent="MumsCar" unique_id=736300050]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 1.2, -30.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.725, -30.05)
 material_override = SubResource("ShaderMaterial_pg1oq")
 mesh = SubResource("BoxMesh_fw5lv")
 
 [node name="Bumper" type="MeshInstance3D" parent="MumsCar" unique_id=887355048]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -10.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -10.85)
 material_override = SubResource("ShaderMaterial_s7jfq")
 mesh = SubResource("BoxMesh_gfhv4")
 
 [node name="Bumper2" type="MeshInstance3D" parent="MumsCar" unique_id=381714240]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -30.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -30.15)
 material_override = SubResource("ShaderMaterial_s7jfq")
 mesh = SubResource("BoxMesh_xws3r")
 
 [node name="Screen" type="MeshInstance3D" parent="MumsCar" unique_id=1057795303]
-transform = Transform3D(1, 0, 0, 0, 0.9738412, -0.22722962, 0, 0.22722962, 0.9738412, 0, 2.13, -16.5)
+transform = Transform3D(1, 0, 0, 0, 0.993263, -0.115881, 0, 0.115881, 0.993263, 0, 1.205, -16.5)
 material_override = SubResource("ShaderMaterial_qnycx")
 mesh = SubResource("BoxMesh_equq7")
 
 [node name="Screen2" type="MeshInstance3D" parent="MumsCar" unique_id=2088572209]
-transform = Transform3D(1, 0, 0, 0, 0.9738412, 0.22722962, 0, -0.22722962, 0.9738412, 0, 2.13, -25.5)
+transform = Transform3D(1, 0, 0, 0, 0.993263, 0.115881, 0, -0.115881, 0.993263, 0, 1.205, -25.5)
 material_override = SubResource("ShaderMaterial_qnycx")
 mesh = SubResource("BoxMesh_x86ef")
 
 [node name="Plate" type="MeshInstance3D" parent="MumsCar" unique_id=370977871]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -30.06)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -30.06)
 material_override = SubResource("ShaderMaterial_62q1x")
 mesh = SubResource("BoxMesh_qqc5s")
 
 [node name="Runner" type="MeshInstance3D" parent="MumsCar" unique_id=76945350]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.83, -13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -13)
 material_override = SubResource("ShaderMaterial_pcgyw")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_12a4d")
 
 [node name="RunnerLip" type="MeshInstance3D" parent="MumsCar" unique_id=19876782]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.57, 1.86, -13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.57, 1.11, -13)
 material_override = ExtResource("7_oocpr")
 mesh = SubResource("BoxMesh_3w25o")
 
 [node name="RunnerLip2" type="MeshInstance3D" parent="MumsCar" unique_id=2099068354]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.57, 1.86, -13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.57, 1.11, -13)
 material_override = ExtResource("7_oocpr")
 mesh = SubResource("BoxMesh_2wq13")
 
 [node name="Runner2" type="MeshInstance3D" parent="MumsCar" unique_id=2025696744]
-transform = Transform3D(1, 0, 0, 0, 0.97384125, -0.22722964, 0, 0.22722964, 0.97384125, 0, 2.1779072, -16.481821)
+transform = Transform3D(1, 0, 0, 0, 0.993263, -0.115881, 0, 0.115881, 0.993263, 0, 1.255, -16.4818)
 material_override = SubResource("ShaderMaterial_3rt4s")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_dye51")
 
 [node name="RunnerLip3" type="MeshInstance3D" parent="MumsCar" unique_id=905272903]
-transform = Transform3D(1, 0, 0, 0, 0.97384125, -0.22722964, 0, 0.22722964, 0.97384125, -2.57, 2.2071226, -16.475004)
+transform = Transform3D(1, 0, 0, 0, 0.993263, -0.115881, 0, 0.115881, 0.993263, -2.57, 1.285, -16.475)
 material_override = ExtResource("7_oocpr")
 mesh = SubResource("BoxMesh_bmb1c")
 
 [node name="RunnerLip4" type="MeshInstance3D" parent="MumsCar" unique_id=2039147973]
-transform = Transform3D(1, 0, 0, 0, 0.97384125, -0.22722964, 0, 0.22722964, 0.97384125, 2.57, 2.2071226, -16.475004)
+transform = Transform3D(1, 0, 0, 0, 0.993263, -0.115881, 0, 0.115881, 0.993263, 2.57, 1.285, -16.475)
 material_override = ExtResource("7_oocpr")
 mesh = SubResource("BoxMesh_hwtgd")
 
 [node name="Runner3" type="MeshInstance3D" parent="MumsCar" unique_id=563776395]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.53, -21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.43, -21)
 material_override = SubResource("ShaderMaterial_er8dc")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_18g2x")
 
 [node name="RunnerLip5" type="MeshInstance3D" parent="MumsCar" unique_id=910732224]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.57, 2.56, -21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.57, 1.46, -21)
 material_override = ExtResource("7_oocpr")
 mesh = SubResource("BoxMesh_hh42y")
 
 [node name="RunnerLip6" type="MeshInstance3D" parent="MumsCar" unique_id=885228905]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.57, 2.56, -21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.57, 1.46, -21)
 material_override = ExtResource("7_oocpr")
 mesh = SubResource("BoxMesh_tvveg")
 
 [node name="Runner4" type="MeshInstance3D" parent="MumsCar" unique_id=222659658]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.83, -28.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, -28.5)
 material_override = SubResource("ShaderMaterial_npyqa")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_vqwpx")
 
 [node name="RunnerLip7" type="MeshInstance3D" parent="MumsCar" unique_id=2029131622]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.57, 1.86, -28.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.57, 1.11, -28.5)
 material_override = ExtResource("7_oocpr")
 mesh = SubResource("BoxMesh_fbmwe")
 
 [node name="RunnerLip8" type="MeshInstance3D" parent="MumsCar" unique_id=1182450493]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.57, 1.86, -28.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.57, 1.11, -28.5)
 material_override = ExtResource("7_oocpr")
 mesh = SubResource("BoxMesh_1s52n")
 
 [node name="RampCrate" type="MeshInstance3D" parent="." unique_id=914669441]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2125, -7.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1214, -7.1)
 material_override = SubResource("ShaderMaterial_sy0kk")
 mesh = SubResource("BoxMesh_a1dlb")
 
 [node name="RampCrate2" type="MeshInstance3D" parent="." unique_id=1126043868]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4125, -8.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2357, -8.7)
 material_override = SubResource("ShaderMaterial_sy0kk")
 mesh = SubResource("BoxMesh_2dj0e")
 
