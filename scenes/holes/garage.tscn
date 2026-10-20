@@ -13,7 +13,6 @@
 [ext_resource type="Material" uid="uid://b5d727eryw4yv" path="res://materials/putting_green.tres" id="11_h3ts7"]
 [ext_resource type="Script" uid="uid://bvs5mpeygl1ta" path="res://scripts/holes/sway.gd" id="12_bd4c8"]
 [ext_resource type="Script" uid="uid://c4kptxi2a7ps8" path="res://scripts/holes/grab_point.gd" id="13_yyij1"]
-[ext_resource type="Script" uid="uid://vacdr6hh5qtn" path="res://scripts/holes/spectator.gd" id="14_o6a4c"]
 [ext_resource type="Material" uid="uid://bvwakwjuon58e" path="res://materials/breeze_block.tres" id="15_77fhh"]
 [ext_resource type="Material" uid="uid://4r0wwgpvpb2" path="res://materials/garage_wall.tres" id="16_x3e0y"]
 [ext_resource type="Material" uid="uid://dnitq63fkd40o" path="res://materials/fence_paint.tres" id="17_3u7lv"]
@@ -504,22 +503,6 @@ size = Vector3(2.2, 2.6, 1.6)
 [sub_resource type="BoxMesh" id="BoxMesh_pccar"]
 size = Vector3(0.12, 1.2, 0.12)
 
-[sub_resource type="SphereMesh" id="SphereMesh_lp7vs"]
-radius = 0.3
-height = 0.6
-
-[sub_resource type="SphereMesh" id="SphereMesh_xv58o"]
-radius = 0.15
-height = 0.3
-
-[sub_resource type="SphereMesh" id="SphereMesh_syt1q"]
-radius = 0.22
-height = 0.44
-
-[sub_resource type="SphereMesh" id="SphereMesh_wgtg5"]
-radius = 0.11
-height = 0.22
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_5g3cd"]
 size = Vector3(0.5, 1.2, 84.5)
 
@@ -657,42 +640,6 @@ shader_parameter/base_color = Color(1, 0.94509804, 0.6901961, 1)
 [sub_resource type="SphereMesh" id="SphereMesh_ntnpn"]
 radius = 0.3
 height = 0.6
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_e4on3"]
-render_priority = 0
-shader = ExtResource("3_k0d8q")
-shader_parameter/base_color = Color(0.90588236, 0.7882353, 0.2901961, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_kys6g"]
-size = Vector3(0.3, 2.4, 0.02)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_71jhj"]
-render_priority = 0
-shader = ExtResource("3_k0d8q")
-shader_parameter/base_color = Color(0.25, 0.45, 0.8, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_f5xy3"]
-radius = 0.55
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3uc3o"]
-render_priority = 0
-shader = ExtResource("3_k0d8q")
-shader_parameter/base_color = Color(1, 0.8, 0.65, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_8x6s0"]
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_qhp8w"]
-top_radius = 0.0
-bottom_radius = 0.45
-height = 1.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yb3qg"]
-render_priority = 0
-shader = ExtResource("3_k0d8q")
-shader_parameter/base_color = Color(0.97, 0.97, 0.97, 1)
-
-[sub_resource type="PrismMesh" id="PrismMesh_e6efq"]
-size = Vector3(0.7, 0.6, 0.3)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_oe5fj"]
 render_priority = 0
@@ -1973,34 +1920,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0, 0.85)
 material_override = SubResource("ShaderMaterial_o0gyd")
 mesh = SubResource("BoxMesh_pccar")
 
-[node name="FridgeFace" type="Node3D" parent="." unique_id=1098357335]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 3.5, -41.5)
-script = ExtResource("14_o6a4c")
-
-[node name="EyeL" type="Node3D" parent="FridgeFace" unique_id=1013473344]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, -0.85)
-
-[node name="White" type="MeshInstance3D" parent="FridgeFace/EyeL" unique_id=1389272699]
-material_override = SubResource("ShaderMaterial_3qdc4")
-mesh = SubResource("SphereMesh_lp7vs")
-
-[node name="Pupil" type="MeshInstance3D" parent="FridgeFace/EyeL" unique_id=972727495]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.017654527, 0.015471999, -0.186)
-material_override = SubResource("ShaderMaterial_lca7v")
-mesh = SubResource("SphereMesh_xv58o")
-
-[node name="EyeR" type="Node3D" parent="FridgeFace" unique_id=991816555]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.06, -0.85)
-
-[node name="White" type="MeshInstance3D" parent="FridgeFace/EyeR" unique_id=460188128]
-material_override = SubResource("ShaderMaterial_3qdc4")
-mesh = SubResource("SphereMesh_syt1q")
-
-[node name="Pupil" type="MeshInstance3D" parent="FridgeFace/EyeR" unique_id=1322638918]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.015882941, 0.013112048, -0.1364)
-material_override = SubResource("ShaderMaterial_lca7v")
-mesh = SubResource("SphereMesh_wgtg5")
-
 [node name="Room" type="Node3D" parent="." unique_id=171535843]
 
 [node name="WallLow" type="StaticBody3D" parent="Room" unique_id=562622270]
@@ -2184,9 +2103,6 @@ mesh = SubResource("BoxMesh_rlxuc")
 
 [node name="Bulb" type="Node3D" parent="Room" unique_id=665135025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.2, -40)
-script = ExtResource("12_bd4c8")
-swing_deg = 8.0
-period = 3.2
 
 [node name="Flex" type="MeshInstance3D" parent="Room/Bulb" unique_id=275154671]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
@@ -2203,43 +2119,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.9, 0)
 light_color = Color(1, 0.7647059, 0.41960785, 1)
 light_energy = 2.5
 omni_range = 34.0
-
-[node name="FlyStrip" type="Node3D" parent="Room" unique_id=209501895]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 9.2, -36)
-
-[node name="Strip" type="MeshInstance3D" parent="Room/FlyStrip" unique_id=1404393193]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
-material_override = SubResource("ShaderMaterial_e4on3")
-mesh = SubResource("BoxMesh_kys6g")
-
-[node name="Kicking" type="Node3D" parent="Room/FlyStrip" unique_id=2071550141]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7, 0.25)
-script = ExtResource("12_bd4c8")
-swing_deg = 15.0
-period = 0.9
-
-[node name="StuckGnome" type="Node3D" parent="Room/FlyStrip/Kicking" unique_id=465373035]
-transform = Transform3D(-2.6226834e-08, 0.6, 0, -0.6, -2.6226834e-08, 0, 0, 0, 0.6, -0.6, 0, 0)
-
-[node name="Belly" type="MeshInstance3D" parent="Room/FlyStrip/Kicking/StuckGnome" unique_id=444773619]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
-material_override = SubResource("ShaderMaterial_71jhj")
-mesh = SubResource("SphereMesh_f5xy3")
-
-[node name="Face" type="MeshInstance3D" parent="Room/FlyStrip/Kicking/StuckGnome" unique_id=2011874656]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
-material_override = SubResource("ShaderMaterial_3uc3o")
-mesh = SubResource("SphereMesh_8x6s0")
-
-[node name="Hat" type="MeshInstance3D" parent="Room/FlyStrip/Kicking/StuckGnome" unique_id=1947158301]
-transform = Transform3D(1, 0, 0, 0, 0.9689124, -0.24740396, 0, 0.24740396, 0.9689124, 0, 2, 0.05)
-material_override = SubResource("ShaderMaterial_pg1oq")
-mesh = SubResource("CylinderMesh_qhp8w")
-
-[node name="Beard" type="MeshInstance3D" parent="Room/FlyStrip/Kicking/StuckGnome" unique_id=570015632]
-transform = Transform3D(1, 0, 0, 0, -1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 1, -0.35)
-material_override = SubResource("ShaderMaterial_yb3qg")
-mesh = SubResource("PrismMesh_e6efq")
 
 [node name="Clutter" type="Node3D" parent="." unique_id=841288745]
 
