@@ -127,7 +127,7 @@ static func hole_points(sinker: int, ball_peer: int, holed: bool, strokes: int) 
 	if ball_peer != 0:
 		pts[ball_peer] = clampi(strokes, 0, Tuning.STROKE_CAP) * Tuning.POINTS_BALL_PER_SHOT
 	if holed and sinker != 0:
-		pts[sinker] = maxi(Tuning.POINTS_HOLE_IN_ONE - (strokes - 1) * Tuning.POINTS_PER_MISS, 0)
+		pts[sinker] = maxi(Tuning.POINTS_HOLE_IN_ONE - (maxi(strokes, 1) - 1) * Tuning.POINTS_PER_MISS, 0)
 	return pts
 
 

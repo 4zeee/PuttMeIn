@@ -53,6 +53,27 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready"]
+bg_color = Color(0.247, 0.749, 0.353, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready_hover"]
+bg_color = Color(0.33, 0.83, 0.44, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready_done"]
+bg_color = Color(0.2, 0.42, 0.25, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [node name="Match" type="Control" unique_id=329439300]
 layout_mode = 3
 anchors_preset = 15
@@ -364,9 +385,18 @@ theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 
 [node name="ReadyButton" type="Button" parent="HUD/Shop/VBox" unique_id=1754579510]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-text = "Ready"
+theme_override_colors/font_color = Color(0.08, 0.16, 0.1, 1)
+theme_override_colors/font_hover_color = Color(0.08, 0.16, 0.1, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.16, 0.1, 1)
+theme_override_colors/font_disabled_color = Color(0.85, 0.95, 0.87, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_ready")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ready_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ready_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_ready_done")
+text = "READY"
 
 [connection signal="came_to_rest" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_came_to_rest"]
 [connection signal="hard_hit" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_hard_hit"]

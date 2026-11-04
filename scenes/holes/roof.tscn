@@ -1097,18 +1097,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
 material_override = SubResource("ShaderMaterial_riwya")
 mesh = SubResource("BoxMesh_i3je2")
 
-[node name="SatelliteDish" type="Node3D" parent="House" unique_id=1881408323]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.5, 6.4, -14)
-
-[node name="Stub" type="MeshInstance3D" parent="House/SatelliteDish" unique_id=1371481465]
-material_override = SubResource("ShaderMaterial_negls")
-mesh = SubResource("BoxMesh_q5mxk")
-
-[node name="Dish" type="MeshInstance3D" parent="House/SatelliteDish" unique_id=1723199452]
-transform = Transform3D(1, 0, 0, 0, -0.76604444, -0.64278764, 0, 0.64278764, -0.76604444, 0, 0.7, -0.4)
-material_override = SubResource("ShaderMaterial_ghljx")
-mesh = SubResource("CylinderMesh_8eimo")
-
 [node name="Route" type="Path3D" parent="." unique_id=300881313]
 curve = SubResource("Curve3D_45ea0")
 

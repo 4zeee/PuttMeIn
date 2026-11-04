@@ -27,9 +27,13 @@ func show_item(item: Dictionary, owned: bool, points: int, key: String = "") -> 
 	_label.text = "%s  --  %s" % [name_text, item["blurb"]]
 	var price: int = item["price"]
 	if owned:
-		_button.text = "Owned"
+		_button.text = "OWNED"
 		_button.disabled = true
-		modulate = Color(1, 1, 1, 0.7)
+		_button.add_theme_color_override("font_disabled_color", _stripe.color)
+		var tint := StyleBoxFlat.new()
+		tint.bg_color = Color(_stripe.color, 0.25)
+		tint.set_corner_radius_all(4)
+		_button.add_theme_stylebox_override("disabled", tint)
 	elif points < price:
 		_button.text = "%d (need %d)" % [price, price - points]
 		_button.disabled = true

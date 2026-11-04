@@ -768,7 +768,7 @@ func _end_round(holed: bool) -> void:
 	var text: String
 	if holed:
 		text = "%s SANK IT in %d %s\n%s +%d     %s (the ball) +%d" % [
-			_name(_shot_by), strokes, "shot" if strokes == 1 else "shots",
+			_name(_shot_by), maxi(strokes, 1), "shot" if strokes <= 1 else "shots",
 			_name(_shot_by), pts.get(_shot_by, 0), _name(ball_peer), pts.get(ball_peer, 0)]
 	elif pts.get(ball_peer, 0) > 0:
 		text = "Nobody sank %s.\n%s (the ball) +%d" % [_name(ball_peer), _name(ball_peer), pts[ball_peer]]
@@ -974,6 +974,9 @@ func _ball_ability(idx: int) -> void:
 	if idx == Tuning.ABILITY_GLUE and _flat_to_cup() <= Tuning.GLUE_CUP_CLEAR:
 		_say_all("Too close to the cup for glue")
 		return
+	if idx == Tuning.ABILITY_TURBO and _t < _lockdown_until:
+		_say_all("Locked down: no steering yet")
+		return
 	ability_uses[idx] -= 1
 	_stat(ball_peer, "abilities")
 	match idx:
@@ -1104,11 +1107,14 @@ func _economy(new_scores: Dictionary, inv: Dictionary, uses: Dictionary, cues: D
 func _shop_opened(seconds: float, next_ball: int) -> void:
 	phase = Phase.SHOP
 	shop_ball = next_ball
+	_banner_timer = 0.0
+	banner.modulate.a = 0.0
+	camera.set_cull_mask_value(Hole.MARKER_LAYER, false)
 	turn_left = seconds
 	overlay.visible = false
 	shop.visible = true
 	ready_button.disabled = false
-	ready_button.text = "Ready"
+	ready_button.text = "READY"
 	_refresh_shop()
 	if local_input and use_mouse:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -1342,7 +1348,7 @@ func local_buy(kind: String, idx: int) -> void:
 
 func local_ready() -> void:
 	ready_button.disabled = true
-	ready_button.text = "Waiting for the others..."
+	ready_button.text = "READY - waiting for the others"
 	_ready_up.rpc_id(1)
 
 
@@ -1947,6 +1953,8 @@ func _update_hud(delta: float) -> void:
 			top_label.text += "   --   WIND %s" % dir_text
 
 	crosshair.visible = me == ball_peer and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]
+	$HUD/Info.visible = phase != Phase.SHOP
+	extra.add_theme_color_override("font_color", ShopItem.BALL_COLOR if me == ball_peer else ShopItem.CUE_COLOR)
 	if me == ball_peer:
 		role_label.text = "YOU ARE THE BALL"
 		line1.text = ""
