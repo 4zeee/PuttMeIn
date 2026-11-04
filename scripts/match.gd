@@ -27,6 +27,14 @@ const COLORS := [
 	Color(0.92, 0.35, 0.48), Color(0.3, 0.55, 0.95), Color(0.35, 0.8, 0.4), Color(0.95, 0.6, 0.2),
 	Color(0.7, 0.4, 0.9), Color(0.2, 0.8, 0.8), Color(0.9, 0.85, 0.3), Color(0.6, 0.6, 0.6),
 ]
+const SHOP_TABLES := {"stick": Tuning.STICKS, "ability": Tuning.ABILITIES, "cue": Tuning.CUE_ABILITIES}
+const SHOP_KEYS := {"stick": "sticks", "ability": "abilities", "cue": "cues"}
+const CUE_SHOUTS := [
+	"LOCKDOWN! The ball can't steer for 2 seconds",
+	"MAGNET CUP!",
+	"BIG SWING!",
+	"FREE SHOT! This one doesn't count",
+]
 const READY_TIMEOUT := 8.0
 const MATCH_OVER_PAUSE := 10.0
 
@@ -94,6 +102,8 @@ var ball_zone := "tee"
 var ball_air := 1.0
 var inventory := {}            # peer -> {"sticks": [ids], "abilities": [ids]}
 var ability_uses := {}         # ability id -> uses left this round
+var cue_uses := {}             # peer -> {cue ability id -> uses left this round}
+var shop_ball := 0             # who's the ball next round, so the shop sells them ball things
 var jumps_left := 0            # the ball's jumps left this shot
 var stick := 0
 var modifier := 0
@@ -128,6 +138,11 @@ var _rng := RandomNumberGenerator.new()
 var _shop_ready := {}
 var _glue_armed := false
 var _boing_armed := false
+var _turbo_until := -1.0
+var _lockdown_until := -1.0
+var _magnet := false           # this shot's cup is a Magnet cup
+var _cue_shot := -1            # the cue ability on the swing that's coming
+var _local_cue := -1           # the cue ability you've picked for your next swing, -1 none
 var _shot_from := Vector3.ZERO
 var _accuracy := 0.0           # -1 slice .. 1 hook
 var _spin := Vector2.ZERO      # held by the ball as it's hit, x = right, y = forward
@@ -230,7 +245,7 @@ func _ready() -> void:
 	_rng.seed = _seed
 	for p in players:
 		scores[p] = 0
-		inventory[p] = {"sticks": [Tuning.STICK_WOOD], "abilities": [], "jumps": 0}
+		inventory[p] = {"sticks": [Tuning.STICK_WOOD], "abilities": [], "cues": [], "jumps": 0}
 		stats[p] = {}
 	_load_hole(hole_start)
 	_spawn_golfers()
@@ -378,14 +393,26 @@ func _host_tick(delta: float) -> void:
 		_snap.rpc(_snapshot())
 
 
+## Who's the ball in round i. Everyone has a go first; in any rounds after
+## that the leader is the ball, so whoever's behind gets the swings.
+func _ball_for(i: int) -> int:
+	if i < _ball_order.size():
+		return _ball_order[i]
+	var best: int = _ball_order[i % _ball_order.size()]
+	for p in players:
+		if int(scores.get(p, 0)) > int(scores.get(best, 0)):
+			best = p
+	return best
+
+
 func _start_round(i: int) -> void:
 	# skip rounds where the ball player has left
-	while i < rounds_total and not players.has(_ball_order[i]):
+	while i < rounds_total and not players.has(_ball_for(i)):
 		i += 1
 	if i >= rounds_total or players.size() < 2:
 		_end_match()
 		return
-	var bp: int = _ball_order[i]
+	var bp: int = _ball_for(i)
 	var order := Rules.golfer_order(players.keys(), bp, i)
 	var mod := Tuning.MOD_NONE
 	if i > 0 and _rng.randf() < Tuning.MODIFIER_CHANCE:
@@ -396,9 +423,18 @@ func _start_round(i: int) -> void:
 	ability_uses = {}
 	for a in inventory.get(bp, {}).get("abilities", []):
 		ability_uses[a] = Tuning.ABILITY_USES
+	cue_uses = {}
+	for p in players:
+		if p != bp:
+			cue_uses[p] = {}
+			for c in inventory.get(p, {}).get("cues", []):
+				cue_uses[p][c] = 1
 	_glue_armed = false
 	_boing_armed = false
-	_economy.rpc(scores, inventory, ability_uses)
+	_turbo_until = -1.0
+	_lockdown_until = -1.0
+	_magnet = false
+	_economy.rpc(scores, inventory, ability_uses, cue_uses)
 	strokes = 0
 	dignity = Tuning.DIGNITY_START
 	skips = 0
@@ -456,11 +492,12 @@ func _striker_update(yaw: float, pwr: float, charging: bool, stk: int, lft: floa
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _swing(yaw: float, pwr: float, stk: int, accuracy: float, lft: float = 1.0) -> void:
+func _swing(yaw: float, pwr: float, stk: int, accuracy: float, lft: float = 1.0, cue: int = -1) -> void:
 	if not is_host or _sender() != striker or phase not in [Phase.AIM, Phase.CHARGE]:
 		return
 	if _t < _stagger_until:
 		return
+	_cue_shot = cue if int(cue_uses.get(striker, {}).get(cue, 0)) > 0 else -1
 	stick = Rules.usable_stick(inventory.get(striker, {}).get("sticks", []), stk)
 	aim_yaw = yaw
 	power = clampf(pwr, 0.0, 1.0)
@@ -479,7 +516,18 @@ func _begin_downswing() -> void:
 ## mishit: the striker was shoved mid-swing, so it comes off weak, sprays
 ## and spins.
 func _launch(mishit: bool) -> void:
-	strokes += 1
+	var cue := _cue_shot
+	_cue_shot = -1
+	_magnet = cue == Tuning.CUE_MAGNET
+	_turbo_until = -1.0
+	_lockdown_until = _t + Tuning.LOCKDOWN_TIME if cue == Tuning.CUE_LOCKDOWN else -1.0
+	if cue >= 0:
+		cue_uses[striker][cue] -= 1
+		_stat(striker, "cues")
+		_economy.rpc(scores, inventory, ability_uses, cue_uses)
+		_say_all(CUE_SHOUTS[cue])
+	if cue != Tuning.CUE_FREE:
+		strokes += 1
 	_shot_by = striker
 	ball.squash = 0.0
 	_airborne = false
@@ -501,6 +549,8 @@ func _launch(mishit: bool) -> void:
 		var jitter: float = Rules.stick_jitter(stick, mishit)
 		jitter *= _rng.randf_range(0.5, 1.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
 		var boost := 1.0 if on_green else course.shot_boost
+		if cue == Tuning.CUE_BIG:
+			boost *= Tuning.BIG_SWING_MULT
 		ball.launch(Rules.launch_velocity(stick, power, mishit, aim_yaw, jitter, on_green, loft) * boost,
 			_random_axis() * (Tuning.MISHIT_SPIN if mishit else 0.0))
 		_launched.rpc(power, stick)
@@ -557,30 +607,39 @@ func _apply_spin() -> void:
 	_say_all("TOPSPIN!" if _spin.y > 0.0 else "BACKSPIN!")
 
 
-## Glue and Boing go off when the ball touches down (or is about to).
+## Boing and Glue wait on the ball for its next wall. Glue comes off near the
+## cup so it can't park the ball in the way of the hole.
 func _armed_abilities() -> void:
-	if not (_glue_armed or _boing_armed) or ball.grabbing:
-		return
+	var trick := -1
+	if _boing_armed:
+		trick = Tuning.ABILITY_BOING
+	elif _glue_armed and _flat_to_cup() > Tuning.GLUE_CUP_CLEAR:
+		trick = Tuning.ABILITY_GLUE
+	ball.wall_trick = trick
+	ball.lean_mult = Tuning.TURBO_LEAN_MULT if _t < _turbo_until else 1.0
+	ball.steer_locked = _t < _lockdown_until
+
+
+func _flat_to_cup() -> float:
 	var p := ball.global_position
-	var v := ball.linear_velocity
-	var landing := p.y - course.ground_y(p) < Tuning.BALL_RADIUS + 0.4 and v.y < -1.0
-	if not (landing or ball.get_contact_count() > 0):
-		return
-	if _glue_armed:
-		_glue_armed = false
-		ball.request_velocity(Vector3.ZERO)
-		_sound("thud", ball.global_position, true, 0.7)
-		_say_all("GLUED!")
-	elif _boing_armed:
+	return Vector2(p.x - course.cup.x, p.z - course.cup.z).length()
+
+
+func _on_ball_wall_trick(kind: int) -> void:
+	if kind == Tuning.ABILITY_BOING:
 		_boing_armed = false
-		ball.request_velocity(Vector3(v.x * 0.9, Tuning.BOING_SPEED, v.z * 0.9))
-		_sound("boing", p, true, 0.8)
+		_sound("bounce", ball.global_position, true, 0.7)
 		_say_all("BOING!")
+	else:
+		_glue_armed = false
+		_sound("bounce", ball.global_position, true, 0.5, -6.0)
+		_say_all("GLUED to the wall!")
 
 
 func _check_rules() -> void:
 	var p := ball.global_position
-	if course.is_holed(p, ball.linear_velocity):
+	if course.is_holed(p, ball.linear_velocity, Tuning.MAGNET_RADIUS if _magnet else Tuning.HOLE_RADIUS,
+			Tuning.MAGNET_MAX_SPEED if _magnet else Tuning.HOLE_MAX_SPEED):
 		_holed()
 		return
 	if not ball.grabbing and _t >= _skip_until:
@@ -824,46 +883,49 @@ func _start_shop() -> void:
 	_phase_t = _t
 	turn_left = Tuning.SHOP_TIME
 	_shop_ready = {}
-	_economy.rpc(scores, inventory, ability_uses)
-	_shop_opened.rpc(Tuning.SHOP_TIME)
+	for p in players:
+		scores[p] += Tuning.SHOP_ALLOWANCE
+		inventory[p]["bought"] = 0
+	_economy.rpc(scores, inventory, ability_uses, cue_uses)
+	_shop_opened.rpc(Tuning.SHOP_TIME, _ball_for(round_idx + 1))
 
 
-## kind is "stick" or "ability"
+## kind is "stick", "ability" (the ball's), "cue" or "jump". You can only buy
+## for the role you're about to play.
 @rpc("any_peer", "call_local", "reliable")
 func _buy(kind: String, idx: int) -> void:
 	if not is_host or phase != Phase.SHOP or not Tuning.SHOP_OPEN:
 		return
 	var who := _sender()
-	if not inventory.has(who):
+	if not inventory.has(who) or int(inventory[who].get("bought", 0)) >= Tuning.SHOP_BUYS:
 		return
+	if (kind in ["ability", "jump"]) != (who == _ball_for(round_idx + 1)):
+		return
+	if kind == "stick" and not Tuning.STICKS_FOR_SALE:
+		return
+	var item: Dictionary
 	if kind == "jump":
-		_buy_jump(who)
-		return
-	var table: Array = Tuning.STICKS if kind == "stick" else Tuning.ABILITIES
-	if idx < 0 or idx >= table.size():
-		return
-	var owned: Array = inventory[who]["sticks" if kind == "stick" else "abilities"]
-	var price: int = table[idx]["price"]
-	if not Rules.can_buy(int(scores.get(who, 0)), price, owned.has(idx)):
-		return
-	scores[who] -= price
-	_stat(who, "spent", price)
+		item = Tuning.EXTRA_JUMP
+		if not Rules.can_buy(int(scores.get(who, 0)), item["price"], int(inventory[who]["jumps"]) >= Tuning.EXTRA_JUMPS_MAX):
+			return
+		inventory[who]["jumps"] += 1
+	else:
+		if not SHOP_TABLES.has(kind):
+			return
+		var table: Array = SHOP_TABLES[kind]
+		if idx < 0 or idx >= table.size():
+			return
+		item = table[idx]
+		var owned: Array = inventory[who][SHOP_KEYS[kind]]
+		if not Rules.can_buy(int(scores.get(who, 0)), item["price"], owned.has(idx)):
+			return
+		owned.append(idx)
+	scores[who] -= int(item["price"])
+	inventory[who]["bought"] = int(inventory[who].get("bought", 0)) + 1
+	_stat(who, "spent", item["price"])
 	_sound("coin")
-	owned.append(idx)
-	_economy.rpc(scores, inventory, ability_uses)
-	_say_all("%s bought the %s!" % [_name(who), table[idx]["name"]])
-
-
-func _buy_jump(who: int) -> void:
-	var have := int(inventory[who].get("jumps", 0))
-	var price: int = Tuning.EXTRA_JUMP["price"]
-	if not Rules.can_buy(int(scores.get(who, 0)), price, have >= Tuning.EXTRA_JUMPS_MAX):
-		return
-	scores[who] -= price
-	_stat(who, "spent", price)
-	inventory[who]["jumps"] = have + 1
-	_economy.rpc(scores, inventory, ability_uses)
-	_say_all("%s bought an extra jump!" % _name(who))
+	_economy.rpc(scores, inventory, ability_uses, cue_uses)
+	_say_all("%s bought %s!" % [_name(who), item["name"]])
 
 
 ## A fresh shot: the ball gets all its jumps back.
@@ -902,6 +964,9 @@ func _ball_ability(idx: int) -> void:
 		return
 	if int(ability_uses.get(idx, 0)) <= 0 or ball.grabbing:
 		return
+	if idx == Tuning.ABILITY_GLUE and _flat_to_cup() <= Tuning.GLUE_CUP_CLEAR:
+		_say_all("Too close to the cup for glue")
+		return
 	ability_uses[idx] -= 1
 	_stat(ball_peer, "abilities")
 	match idx:
@@ -911,7 +976,10 @@ func _ball_ability(idx: int) -> void:
 		Tuning.ABILITY_BOING:
 			_boing_armed = true
 			_say_all("The ball is springy...")
-	_economy.rpc(scores, inventory, ability_uses)
+		Tuning.ABILITY_TURBO:
+			_turbo_until = _t + Tuning.TURBO_TIME
+			_say_all("TURBO LEAN!")
+	_economy.rpc(scores, inventory, ability_uses, cue_uses)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -1017,16 +1085,18 @@ func _round_started(i: int, bp: int, order: Array, total: int, hole: int, mod: i
 
 
 @rpc("authority", "call_local", "reliable")
-func _economy(new_scores: Dictionary, inv: Dictionary, uses: Dictionary) -> void:
+func _economy(new_scores: Dictionary, inv: Dictionary, uses: Dictionary, cues: Dictionary) -> void:
 	scores = new_scores
 	inventory = inv
 	ability_uses = uses
+	cue_uses = cues
 	_refresh_shop()
 
 
 @rpc("authority", "call_local", "reliable")
-func _shop_opened(seconds: float) -> void:
+func _shop_opened(seconds: float, next_ball: int) -> void:
 	phase = Phase.SHOP
+	shop_ball = next_ball
 	turn_left = seconds
 	overlay.visible = false
 	shop.visible = true
@@ -1233,15 +1303,30 @@ func local_swing(yaw: float, pwr: float, accuracy: float = 0.0) -> void:
 	_impact_local = _t + Tuning.DOWNSWING_TIME
 	if avatars.has(me):
 		_whoosh(avatars[me].global_position)
-	_swing.rpc_id(1, yaw, pwr, _local_stick, accuracy, _local_loft)
+	_swing.rpc_id(1, yaw, pwr, _local_stick, accuracy, _local_loft, _local_cue)
+	_local_cue = -1
 
 
 
 func _cycle_stick(step: int) -> void:
+	if not Tuning.STICKS_FOR_SALE:
+		_cycle_cue(step)
+		return
 	var owned: Array = inventory.get(me, {}).get("sticks", [Tuning.STICK_WOOD]).duplicate()
 	owned.sort()
 	var at := owned.find(_local_stick)
 	_local_stick = owned[wrapi(at + step, 0, owned.size())]
+
+
+## Steps through the cue abilities you've got left this hole, and none.
+func _cycle_cue(step: int) -> void:
+	var left := [-1]
+	var mine: Dictionary = cue_uses.get(me, {})
+	for c in Tuning.CUE_ABILITIES.size():
+		if int(mine.get(c, 0)) > 0:
+			left.append(c)
+	var at := maxi(0, left.find(_local_cue))
+	_local_cue = left[wrapi(at + step, 0, left.size())]
 
 
 func local_buy(kind: String, idx: int) -> void:
@@ -1582,6 +1667,8 @@ func _update_preview() -> void:
 	var bp := ball.global_position
 	var zone := course.zone_at(bp)
 	var v := Rules.launch_velocity(stk, pwr, false, yaw, 0.0, zone == "green", lft) * (1.0 if zone == "green" else course.shot_boost)
+	if me == striker and _local_cue == Tuning.CUE_BIG and zone != "green":
+		v *= Tuning.BIG_SWING_MULT
 	var pose: Dictionary = Tuning.POSES[ball.pose]
 	var damp: float = float(Tuning.ZONE_DAMP.get(zone, 2.0)) * float(pose["roll_mult"]) * ball.damp_scale
 	preview.show_path(_simulate_shot(bp, v, damp, float(pose["air_damp"]), v.y >= 0.5), 1.0 if charging else 0.0)
@@ -1741,38 +1828,55 @@ func _refresh_shop() -> void:
 	for c in shop_items.get_children():
 		c.queue_free()
 	var pts := int(scores.get(me, 0))
-	var mine: Dictionary = inventory.get(me, {"sticks": [Tuning.STICK_WOOD], "abilities": [], "jumps": 0})
+	var mine: Dictionary = inventory.get(me, {"sticks": [Tuning.STICK_WOOD], "abilities": [], "cues": [], "jumps": 0})
+	var as_ball := me == shop_ball
+	var bought := int(mine.get("bought", 0))
 	shop_points.text = "You have %d points" % pts
 	if not Tuning.SHOP_OPEN:
 		shop.get_node("VBox/Subtitle").text = "Work in progress: nothing's for sale yet. Hit Ready to play on."
-	for kind in ["stick", "ability"]:
-		var table: Array = Tuning.STICKS if kind == "stick" else Tuning.ABILITIES
-		var owned: Array = mine["sticks"] if kind == "stick" else mine["abilities"]
-		var head := Label.new()
-		head.text = "STICKS" if kind == "stick" else "BALL ABILITIES"
-		head.add_theme_font_size_override("font_size", 20)
-		head.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
-		shop_items.add_child(head)
-		for i in table.size():
-			if kind == "stick" and i == Tuning.STICK_WOOD:
-				continue
-			var item: ShopItem = ShopItemScene.instantiate()
-			shop_items.add_child(item)
-			if not Tuning.SHOP_OPEN:
-				item.show_coming(table[i]["name"])
-				continue
-			item.show_item(table[i], owned.has(i), pts)
-			item.buy_pressed.connect(local_buy.bind(kind, i))
-	var jumps := int(mine.get("jumps", 0))
-	var jump_item: ShopItem = ShopItemScene.instantiate()
-	shop_items.add_child(jump_item)
-	if not Tuning.SHOP_OPEN:
-		jump_item.show_coming(Tuning.EXTRA_JUMP["name"])
 		return
-	var info: Dictionary = Tuning.EXTRA_JUMP.duplicate()
-	info["name"] += "  (%d of %d)" % [jumps, Tuning.EXTRA_JUMPS_MAX]
-	jump_item.show_item(info, jumps >= Tuning.EXTRA_JUMPS_MAX, pts)
-	jump_item.buy_pressed.connect(local_buy.bind("jump", 0))
+	shop.get_node("VBox/Subtitle").text = "You're the %s next hole. Points are your score, so spending them costs you the lead." % ("BALL" if as_ball else "SHOOTER")
+	var kind := "ability" if as_ball else "cue"
+	var table: Array = SHOP_TABLES[kind]
+	var owned: Array = mine.get(SHOP_KEYS[kind], [])
+	for i in table.size():
+		var item: ShopItem = ShopItemScene.instantiate()
+		shop_items.add_child(item)
+		item.set_side(as_ball)
+		item.show_item(table[i], owned.has(i), pts, "%d" % (i + 1) if as_ball else "")
+		item.buy_pressed.connect(local_buy.bind(kind, i))
+	if as_ball:
+		var jumps := int(mine.get("jumps", 0))
+		var jump_item: ShopItem = ShopItemScene.instantiate()
+		shop_items.add_child(jump_item)
+		jump_item.set_side(true)
+		var info: Dictionary = Tuning.EXTRA_JUMP.duplicate()
+		info["name"] += "  (%d of %d)" % [jumps, Tuning.EXTRA_JUMPS_MAX]
+		jump_item.show_item(info, jumps >= Tuning.EXTRA_JUMPS_MAX, pts, "")
+		jump_item.buy_pressed.connect(local_buy.bind("jump", 0))
+	if bought >= Tuning.SHOP_BUYS:
+		for c in shop_items.get_children():
+			if c is ShopItem:
+				c.sold_out()
+
+
+## The shooter's cue abilities for this hole, with the picked one in arrows.
+func _cue_line() -> String:
+	var mine: Dictionary = cue_uses.get(me, {})
+	if mine.is_empty():
+		return ""
+	var bits := PackedStringArray()
+	for c in Tuning.CUE_ABILITIES.size():
+		if not mine.has(c):
+			continue
+		var nm: String = Tuning.CUE_ABILITIES[c]["name"]
+		if c == _local_cue:
+			bits.append(">> %s <<" % nm.to_upper())
+		elif int(mine[c]) > 0:
+			bits.append(nm.to_upper())
+		else:
+			bits.append("%s used" % nm.to_lower())
+	return ("RIGHT CLICK" if hint_scheme == "shared" else "Q/E") + " picks:   " + "   ".join(bits)
 
 
 func _on_ready_button_pressed() -> void:
@@ -1849,7 +1953,8 @@ func _update_hud(delta: float) -> void:
 		var ab := PackedStringArray(["Jumps %d" % jumps])
 		for k in Tuning.ABILITIES.size():
 			if ability_uses.has(k):
-				ab.append("[%d] %s x%d" % [k + 1, Tuning.ABILITIES[k]["name"], int(ability_uses[k])])
+				var nm: String = Tuning.ABILITIES[k]["name"]
+				ab.append("[%d] %s" % [k + 1, nm.to_upper()] if int(ability_uses[k]) > 0 else "[%d] %s used" % [k + 1, nm.to_lower()])
 		extra.text = "   ".join(ab)
 	elif me == striker and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
 		role_label.text = "YOUR SHOT" + ("   (STAGGERED!)" if _t < _stagger_local_until else "")
@@ -1859,7 +1964,7 @@ func _update_hud(delta: float) -> void:
 		bar2.visible = false
 		line3.text = ""
 		hint.text = HINTS[hint_scheme]["striker"]
-		extra.text = ""
+		extra.text = _cue_line()
 	else:
 		# with two players nobody's around to shove the striker
 		var shoving := players.size() > 2

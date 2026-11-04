@@ -81,7 +81,6 @@ static func follow_roles(players: int, ball_player: int) -> void:
 		if player != ball_player:
 			_mouse(prefix(player) + "primary", MOUSE_BUTTON_LEFT)
 			_mouse(prefix(player) + "next", MOUSE_BUTTON_RIGHT)
-			_mouse(prefix(player) + "prev", MOUSE_BUTTON_XBUTTON1)
 			_mouse(prefix(player) + "loft_up", MOUSE_BUTTON_WHEEL_UP)
 			_mouse(prefix(player) + "loft_down", MOUSE_BUTTON_WHEEL_DOWN)
 			_key(prefix(player) + "release_mouse", KEY_ESCAPE, KEY_LOCATION_UNSPECIFIED)

@@ -371,4 +371,5 @@ text = "Ready"
 [connection signal="came_to_rest" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_came_to_rest"]
 [connection signal="hard_hit" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_hard_hit"]
 [connection signal="bounced" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_bounced"]
+[connection signal="wall_tricked" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_wall_trick"]
 [connection signal="pressed" from="HUD/Shop/VBox/ReadyButton" to="." method="_on_ready_button_pressed"]

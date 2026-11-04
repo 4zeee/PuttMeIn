@@ -10,6 +10,7 @@ extends RigidBody3D
 signal came_to_rest
 signal hard_hit(dv: float)
 signal bounced(speed: float)   # off a wall
+signal wall_tricked(kind: int)   # an armed Boing or Glue went off on a wall
 
 const BeanScene := preload("res://scenes/bean.tscn")
 const MODEL_SCALE := 0.55      # a mini version of the player's bean
@@ -28,6 +29,9 @@ var damp_scale := 1.0               # the ICE modifier
 var sinking := false
 var lean := 0.0                     # which way it's leaning into a roll, -1 left to 1 right
 var lean_time := 0.0                # seconds of leaning this shot
+var lean_mult := 1.0                # Turbo lean
+var steer_locked := false           # the shooter's Lockdown
+var wall_trick := -1                # an armed Boing or Glue, for the next wall (host only)
 
 var _has_pending := false
 var _lean_age := 0.0
@@ -153,7 +157,7 @@ func crawl_to(pos: Vector3) -> void:
 
 
 func steer(dir: Vector3, delta: float) -> void:
-	if freeze or at_rest:
+	if freeze or at_rest or steer_locked:
 		return
 	if dir.length_squared() < 0.01:
 		return
@@ -168,7 +172,7 @@ func steer(dir: Vector3, delta: float) -> void:
 			lean_time += delta * absf(lean)
 			# a slow ball still turns, or the end of every roll would be dead
 			var speed := maxf(roll.length(), Tuning.ROLL_LEAN_MIN_SPEED)
-			apply_central_force(side * lean * Tuning.ROLL_LEAN * speed * mass)
+			apply_central_force(side * lean * Tuning.ROLL_LEAN * lean_mult * speed * mass)
 		return
 	if air_stamina <= 0.0:
 		return
@@ -252,6 +256,10 @@ func reset_visual() -> void:
 	squash = 0.0
 
 
+func wall_trick_done(kind: int) -> void:
+	wall_tricked.emit(kind)
+
+
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if _has_pending:
 		state.linear_velocity = _pending_velocity
@@ -272,7 +280,15 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			n = _wall_normal(state, i, n)
 			var into := _last_velocity.dot(n)
 			if into < -0.5 and not walled:
-				v = _last_velocity - n * into * (1.0 + Tuning.WALL_BOUNCE)
+				var bounce := Tuning.WALL_BOUNCE
+				if wall_trick == Tuning.ABILITY_BOING:
+					bounce = Tuning.BOING_WALL_BOUNCE
+				v = _last_velocity - n * into * (1.0 + bounce)
+				if wall_trick == Tuning.ABILITY_GLUE:
+					v = Vector3.ZERO
+				if wall_trick >= 0:
+					wall_trick_done.call_deferred(wall_trick)
+					wall_trick = -1
 				walled = true
 				bounced.emit.call_deferred(-into)
 		else:

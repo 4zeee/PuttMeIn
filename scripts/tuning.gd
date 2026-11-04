@@ -32,25 +32,51 @@ const WALL_NORMAL_Y := 0.5
 const PREVIEW_AFTER_WALL := 4.0   # metres of path shown past the first wall
 const CUE_PUTT_MULT := 0.8        # the cue is already flat so it keeps more
 
-# Ball abilities, bought in the shop. ABILITY_USES uses of each per round as the ball.
-const ABILITY_GLUE := 0
-const ABILITY_BOING := 1
+# Ball abilities, bought in the shop. Each one works once a hole.
+const ABILITY_BOING := 0
+const ABILITY_GLUE := 1
+const ABILITY_TURBO := 2
 const ABILITIES := [
-	{"name": "Glue", "blurb": "stop dead on the next touch", "price": 20},
-	{"name": "Boing", "blurb": "next landing bounces sky-high", "price": 20},
+	{"name": "Boing", "blurb": "fly back off the next wall", "price": 20},
+	{"name": "Glue", "blurb": "stick to the next wall (not by the cup)", "price": 20},
+	{"name": "Turbo lean", "blurb": "lean twice as hard for 2.5 s", "price": 20},
 ]
-const ABILITY_USES := 2
+const ABILITY_USES := 1
+const BOING_WALL_BOUNCE := 1.4    # instead of WALL_BOUNCE
+const GLUE_CUP_CLEAR := 3.0       # glue won't go on this close to the cup
+const TURBO_LEAN_MULT := 2.3      # ROLL_LEAN 0.7 -> 1.6
+const TURBO_TIME := 2.5
+
+# Cue abilities, the shooter's side of the shop. Right click picks one, the
+# swing uses it up. Each one works once a hole.
+const CUE_LOCKDOWN := 0
+const CUE_MAGNET := 1
+const CUE_BIG := 2
+const CUE_FREE := 3
+const CUE_ABILITIES := [
+	{"name": "Lockdown", "blurb": "the ball can't steer for the first 2 seconds", "price": 30},
+	{"name": "Magnet cup", "blurb": "the cup is wider and grabs faster balls", "price": 35},
+	{"name": "Big swing", "blurb": "this shot goes half as far again", "price": 25},
+	{"name": "Free shot", "blurb": "this shot doesn't count", "price": 30},
+]
+const LOCKDOWN_TIME := 2.0
+const MAGNET_RADIUS := 1.4
+const MAGNET_MAX_SPEED := 6.0
+const BIG_SWING_MULT := 1.5
 
 # Every ball can jump once a shot (on the ground or in the air). The shop
 # sells more.
 const JUMP_SPEED := 5.0          # about 1.3 m up, roughly a wall
 const JUMPS_BASE := 1
-const EXTRA_JUMP := {"name": "Extra jump", "blurb": "one more jump every shot", "price": 25}
-const EXTRA_JUMPS_MAX := 2
+const EXTRA_JUMP := {"name": "Extra jump", "blurb": "one more jump every shot", "price": 20}
+const EXTRA_JUMPS_MAX := 1
 const BOING_SPEED := 14.0
 const SHOP_TIME := 20.0
 const ROLE_TIPS := false          # the how-to popups at the start of a round, off for the itch build
-const SHOP_OPEN := false          # no shop in the itch build: straight on to the next round
+const SHOP_OPEN := true
+const SHOP_ALLOWANCE := 20        # everyone gets this much to spend each time the shop opens
+const SHOP_BUYS := 2              # most things one player can buy per visit
+const STICKS_FOR_SALE := false    # the itch build sells cue abilities instead of sticks
 const BALL_SPIN := false          # holding a direction as you're hit puts spin on it, off for the itch build
 const BALL_POSES := false         # the ball's Q/E poses, off for the itch build
 const SHARED_KEYBOARD := true     # the itch build: the ball always has WASD and the swing the mouse, not just in the browser

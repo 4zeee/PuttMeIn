@@ -5,14 +5,27 @@
 [node name="ShopItem" type="HBoxContainer" unique_id=81295868]
 script = ExtResource("1_strbt")
 
+[node name="Stripe" type="ColorRect" parent="." unique_id=1284519730]
+custom_minimum_size = Vector2(6, 0)
+layout_mode = 2
+color = Color(1, 0.78, 0.1, 1)
+
+[node name="Tag" type="Label" parent="." unique_id=602913847]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "CUE"
+horizontal_alignment = 1
+
 [node name="Label" type="Label" parent="." unique_id=1721367604]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 19
-text = "Frying pan  --  high lob over anything"
+autowrap_mode = 3
+text = "Big swing  --  this shot goes half as far again"
 
 [node name="BuyButton" type="Button" parent="." unique_id=1149910543]
-custom_minimum_size = Vector2(170, 34)
+custom_minimum_size = Vector2(170, 48)
 layout_mode = 2
 text = "Buy  40"
 

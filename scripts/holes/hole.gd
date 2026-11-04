@@ -121,9 +121,9 @@ func in_water(p: Vector3) -> bool:
 	return false
 
 
-func is_holed(p: Vector3, v: Vector3) -> bool:
+func is_holed(p: Vector3, v: Vector3, radius: float = Tuning.HOLE_RADIUS, max_speed: float = Tuning.HOLE_MAX_SPEED) -> bool:
 	var flat := Vector2(p.x - cup.x, p.z - cup.z).length()
-	return flat <= Tuning.HOLE_RADIUS and p.y < cup.y + 1.5 and v.length() <= Tuning.HOLE_MAX_SPEED
+	return flat <= radius and p.y < cup.y + 1.5 and v.length() <= max_speed
 
 
 func is_lost(p: Vector3) -> bool:
