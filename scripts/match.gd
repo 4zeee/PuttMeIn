@@ -16,6 +16,7 @@ enum Phase { WAITING, AIM, CHARGE, DOWNSWING, IMPACT, FLIGHT, HOLED, ROUND_OVER,
 const HOLES := [
 	preload("res://scenes/holes/backyard.tscn"),
 	preload("res://scenes/holes/garage.tscn"),
+	preload("res://scenes/holes/roof.tscn"),
 ]
 const GolferScene := preload("res://scenes/golfer.tscn")
 const PingScene := preload("res://scenes/ping_marker.tscn")
@@ -116,6 +117,7 @@ var avatars := {}              # peer -> Golfer
 var skips := 0
 var _ready_peers := {}
 var _ball_order := []
+var _extra_balls := {}           # round -> ball, for the rounds after everyone has been the ball
 var host_swings_first := false  # two on one screen: player 1 (left) swings the first hole
 var _turn_idx := 0
 var _charging := false
@@ -266,7 +268,8 @@ func _ready() -> void:
 		if host_swings_first:
 			_ball_order.erase(me)
 			_ball_order.append(me)
-		rounds_total = _ball_order.size()
+		# at least one go on every hole; past one round each, the leader is the ball
+		rounds_total = maxi(_ball_order.size(), HOLES.size())
 	_match_ready.rpc_id(1)
 	if not plays_music:
 		music.stop()
@@ -394,14 +397,18 @@ func _host_tick(delta: float) -> void:
 
 
 ## Who's the ball in round i. Everyone has a go first; in any rounds after
-## that the leader is the ball, so whoever's behind gets the swings.
+## that the leader is the ball, so whoever's behind gets the swings. Picked
+## once (when the shop opens), so spending in the shop can't change it.
 func _ball_for(i: int) -> int:
 	if i < _ball_order.size():
 		return _ball_order[i]
+	if _extra_balls.has(i):
+		return _extra_balls[i]
 	var best: int = _ball_order[i % _ball_order.size()]
 	for p in players:
 		if int(scores.get(p, 0)) > int(scores.get(best, 0)):
 			best = p
+	_extra_balls[i] = best
 	return best
 
 

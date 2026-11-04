@@ -921,7 +921,6 @@ clear_areas = Array[Rect2]([Rect2(-11.5, -37.5, 23, 42), Rect2(-8, -60, 16, 18),
 pools = Array[Vector4]([Vector4(-4.8, -40, 2.4, -0.45)])
 trampolines = Array[Vector4]([Vector4(6.5, -44, 2.4, 0.2)])
 hole_name = "The Roof"
-blurb = "Dad ran out of garden."
 par = 3
 tee = Vector3(0, 7.5, -6)
 cup = Vector3(2, 5.5, -53)
@@ -931,6 +930,7 @@ green = Vector3(0, -51, 6)
 fall_y = -4.0
 water_word = "IN WITH THE DUCKS!"
 putting = true
+shot_boost = 1.3
 floor_color = Color(0.124, 0.184, 0.395, 1)
 floor_color_2 = Color(0.141, 0.205, 0.430, 1)
 green_color = Color(0.165, 0.238, 0.470, 1)
@@ -1280,15 +1280,6 @@ shape = SubResource("BoxShape3D_1tjr6")
 material_override = SubResource("ShaderMaterial_1osyh")
 mesh = SubResource("BoxMesh_p6ghs")
 
-[node name="Label3D" type="Label3D" parent="TeeMat" unique_id=399079734]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.04, 1.15)
-pixel_size = 0.01
-modulate = Color(0.22745098, 0.14117648, 0.07058824, 1)
-text = "GET DOWN
-FROM THERE"
-font_size = 44
-outline_size = 0
-
 [node name="BridgeRoute" type="Path3D" parent="." unique_id=2034200902]
 curve = SubResource("Curve3D_4fetk")
 
@@ -1316,14 +1307,6 @@ script = ExtResource("9_gm4d4")
 curve = SubResource("Curve3D_4fetk")
 width = 3.0
 seed_value = 34
-
-[node name="BridgeSign" type="Label3D" parent="." unique_id=1662654739]
-transform = Transform3D(1, 0, 0, 0, 0.19611609, 0.9805807, 0, -0.9805807, 0.19611609, 0, 7.05, -36.5)
-pixel_size = 0.008
-modulate = Color(0.9607843, 0.827451, 0.22745098, 1)
-text = "DON'T LOOK DOWN"
-font_size = 64
-outline_size = 0
 
 [node name="Prop" type="MeshInstance3D" parent="." unique_id=173957552]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 3.05, -38)
@@ -1430,14 +1413,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.76, 1.1, -51)
 material_override = SubResource("ShaderMaterial_hr8lk")
 mesh = SubResource("BoxMesh_jagix")
 
-[node name="Label3D" type="Label3D" parent="ShedDoor" unique_id=212785572]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.08, 0.6, 0)
-pixel_size = 0.01
-modulate = Color(0.70980394, 0.13725491, 0.105882354, 1)
-text = "KEEP OWT"
-font_size = 64
-outline_size = 0
-
 [node name="Flag" type="Node3D" parent="." unique_id=2012899503]
 transform = Transform3D(0.99254614, 0.12186935, 0, -0.12186935, 0.99254614, 0, 0, 0, 1, 2, 4.6, -53)
 
@@ -1520,30 +1495,6 @@ transform = Transform3D(0.9689124, -0.24740396, 0, 0.24740396, 0.9689124, 0, 0, 
 material_override = SubResource("ShaderMaterial_64ssj")
 mesh = SubResource("BoxMesh_eatrh")
 
-[node name="Heart" type="Label3D" parent="Flag/Pants" unique_id=479466725]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, -0.25, 0.07)
-pixel_size = 0.006
-modulate = Color(1, 0.30980393, 0.6392157, 1)
-text = "<3"
-font_size = 64
-outline_size = 0
-
-[node name="Heart2" type="Label3D" parent="Flag/Pants" unique_id=1543056030]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, -0.4, 0.07)
-pixel_size = 0.006
-modulate = Color(1, 0.30980393, 0.6392157, 1)
-text = "<3"
-font_size = 64
-outline_size = 0
-
-[node name="Heart3" type="Label3D" parent="Flag/Pants" unique_id=1592262785]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, -0.6, -0.07)
-pixel_size = 0.006
-modulate = Color(1, 0.30980393, 0.6392157, 1)
-text = "<3"
-font_size = 64
-outline_size = 0
-
 [node name="Arrow" type="Node3D" parent="Flag" unique_id=2007948135]
 transform = Transform3D(0.9945219, -0.104528464, 0, 0.104528464, 0.9945219, 0, 0, 0, 1, 0.45, 3.1, 0.05)
 
@@ -1615,19 +1566,6 @@ mesh = SubResource("SphereMesh_xjqpi")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04083217, -0.05747107, -0.1302)
 material_override = SubResource("ShaderMaterial_iduq1")
 mesh = SubResource("SphereMesh_qq2ji")
-
-[node name="ChimneyBoard" type="MeshInstance3D" parent="." unique_id=158778589]
-transform = Transform3D(0.9992001, -0.039989334, 0, 0.039989334, 0.9992001, 0, 0, 0, 1, 0.9, 8.7, -20.26)
-material_override = SubResource("ShaderMaterial_gamn3")
-mesh = SubResource("BoxMesh_tmqgu")
-
-[node name="Label3D" type="Label3D" parent="ChimneyBoard" unique_id=130703726]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
-pixel_size = 0.006
-modulate = Color(0.22745098, 0.16470589, 0.1254902, 1)
-text = "LEFT OR RIGHT?
-DAD SAYS LEFT"
-outline_size = 0
 
 [node name="Ladder" type="Node3D" parent="." unique_id=1809105666]
 transform = Transform3D(1, 0, 0, 0, 0.9028605, 0.42993358, 0, -0.42993358, 0.9028605, 4.5, -0.8, 6)
@@ -1855,45 +1793,6 @@ mesh = SubResource("CylinderMesh_vwaw5")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.55, -2.2)
 material_override = SubResource("ShaderMaterial_0xthg")
 mesh = SubResource("CylinderMesh_vwaw5")
-
-[node name="Belly" type="Label3D" parent="DeflatedDad" unique_id=2031968047]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.56, 0.6)
-pixel_size = 0.012
-outline_modulate = Color(0.13333334, 0.13333334, 0.13333334, 1)
-text = "DAD"
-font_size = 160
-outline_size = 24
-
-[node name="LetDown" type="Node3D" parent="." unique_id=1383883828]
-transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -15.5, -0.8, -44)
-
-[node name="Post" type="MeshInstance3D" parent="LetDown" unique_id=1224399528]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.14)
-material_override = SubResource("ShaderMaterial_ifbmw")
-mesh = SubResource("CylinderMesh_1jod8")
-
-[node name="Board" type="MeshInstance3D" parent="LetDown" unique_id=265615577]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
-material_override = ExtResource("17_qql7b")
-mesh = SubResource("BoxMesh_7b1xg")
-
-[node name="Label3D" type="Label3D" parent="LetDown" unique_id=1479427506]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.06)
-pixel_size = 0.01
-modulate = Color(0.12, 0.1, 0.08, 1)
-text = "DAD HAS BEEN
-LET DOWN"
-font_size = 44
-outline_size = 0
-line_spacing = -8.0
-
-[node name="Help" type="Label3D" parent="." unique_id=178170697]
-transform = Transform3D(0.9553365, -0.29552022, -1.29175985e-08, 0, -4.371139e-08, 1, -0.29552022, -0.9553365, -4.1759087e-08, -2.6, 5.52, -53.5)
-pixel_size = 0.012
-outline_modulate = Color(0.13333334, 0.13333334, 0.13333334, 1)
-text = "HELP"
-font_size = 160
-outline_size = 20
 
 [node name="Grass" type="MultiMeshInstance3D" parent="." unique_id=1999990021]
 material_override = ExtResource("18_vfevh")
@@ -2322,44 +2221,6 @@ mesh = SubResource("BoxMesh_6ya6k")
 transform = Transform3D(-4.3707193e-08, -6.055751e-10, 1, -0.013853943, 0.99990404, 0, -0.99990404, -0.013853943, -4.371139e-08, 28.5, 0.90000004, -76)
 material_override = ExtResource("17_qql7b")
 mesh = SubResource("BoxMesh_qp4t5")
-
-[node name="SignPost" type="MeshInstance3D" parent="." unique_id=1440333371]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.35, 8.5, -33)
-material_override = SubResource("ShaderMaterial_oshrq")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_ymgi7")
-
-[node name="SignBoard" type="MeshInstance3D" parent="." unique_id=1313555407]
-transform = Transform3D(0.99875027, -0.04997917, 0, 0.04997917, 0.99875027, 0, 0, 0, 1, -3.35, 9.35, -32.95)
-material_override = SubResource("ShaderMaterial_gamn3")
-mesh = SubResource("BoxMesh_dea8h")
-
-[node name="Label3D" type="Label3D" parent="SignBoard" unique_id=1067372252]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
-pixel_size = 0.007
-modulate = Color(0.22745098, 0.16470589, 0.1254902, 1)
-text = "< DUCKS"
-font_size = 64
-outline_size = 0
-
-[node name="SignPost2" type="MeshInstance3D" parent="." unique_id=974974418]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 8.5, -33)
-material_override = SubResource("ShaderMaterial_oshrq")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_h60d4")
-
-[node name="SignBoard2" type="MeshInstance3D" parent="." unique_id=764290227]
-transform = Transform3D(0.99875027, 0.04997917, 0, -0.04997917, 0.99875027, 0, 0, 0, 1, 3.35, 9.35, -32.95)
-material_override = SubResource("ShaderMaterial_gamn3")
-mesh = SubResource("BoxMesh_0jexw")
-
-[node name="Label3D" type="Label3D" parent="SignBoard2" unique_id=1433942890]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
-pixel_size = 0.007
-modulate = Color(0.22745098, 0.16470589, 0.1254902, 1)
-text = "BOING >"
-font_size = 64
-outline_size = 0
 
 [node name="Hills" type="Node3D" parent="." unique_id=336612437]
 
