@@ -1680,7 +1680,7 @@ func _update_preview() -> void:
 	var bp := ball.global_position
 	var zone := course.zone_at(bp)
 	var v := Rules.launch_velocity(stk, pwr, false, yaw, 0.0, zone == "green", lft) * (1.0 if zone == "green" else course.shot_boost)
-	if me == striker and _local_cue == Tuning.CUE_BIG and zone != "green":
+	if me == striker and _local_cue == Tuning.CUE_BIG:
 		v *= Tuning.BIG_SWING_MULT
 	var pose: Dictionary = Tuning.POSES[ball.pose]
 	var damp: float = float(Tuning.ZONE_DAMP.get(zone, 2.0)) * float(pose["roll_mult"]) * ball.damp_scale
