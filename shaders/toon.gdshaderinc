@@ -5,12 +5,16 @@
 uniform vec4 base_color : source_color = vec4(1.0);
 uniform sampler2D base_texture : source_color, filter_linear_mipmap, hint_default_white;
 uniform vec4 shade_color : source_color = vec4(0.56, 0.5, 0.82, 1.0);
-uniform float shade_strength : hint_range(0.0, 1.0) = 0.45;
+uniform float shade_strength : hint_range(0.0, 1.0) = 0.28;
 uniform float terminator : hint_range(-1.0, 1.0) = 0.04;
 uniform float softness : hint_range(0.0, 0.5) = 0.03;
 uniform float highlight : hint_range(0.0, 1.0) = 0.1;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.9, 0.75, 1.0);
 uniform float rim : hint_range(0.0, 1.0) = 0.2;
+uniform vec2 rim_range = vec2(0.55, 0.62);    // where on the silhouette the rim starts and is full
+// a touch darker at the feet and lighter at the top (the beans use it for some volume)
+uniform float height_tint : hint_range(0.0, 0.3) = 0.0;
+uniform float height_top = 1.6;
 uniform float grain : hint_range(0.0, 0.5) = 0.015;
 uniform float grain_scale = 2.5;
 // decals lying on a surface (turf offcuts) turn this off so their edges get no ink
@@ -18,6 +22,7 @@ uniform bool outlined = true;
 
 varying vec3 world_pos;
 varying float upright;      // 1 for walls, 0 for floors and roofs
+varying float local_y;
 
 float hash(vec3 p) {
 	p = fract(p * 0.3183099 + 0.1);
@@ -37,6 +42,7 @@ float noise(vec3 x) {
 
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	local_y = VERTEX.y;
 	upright = 1.0 - smoothstep(0.45, 0.85, abs(normalize(MODEL_NORMAL_MATRIX * NORMAL).y));
 }
 
@@ -49,6 +55,7 @@ void fragment() {
 #endif
 	float n = noise(world_pos * grain_scale) * 0.65 + noise(world_pos * grain_scale * 4.3) * 0.35;
 	c *= 1.0 + (n - 0.5) * 2.0 * grain;
+	c *= mix(1.0 - height_tint, 1.0 + height_tint * 0.6, clamp(local_y / height_top, 0.0, 1.0));
 	ALBEDO = c;
 	ROUGHNESS = outlined ? 1.0 : 0.0;
 	SPECULAR = 0.0;
@@ -59,11 +66,14 @@ void light() {
 	float lit = smoothstep(terminator - softness, terminator + softness, ndl) * smoothstep(0.25, 0.6, ATTENUATION);
 	float hi = smoothstep(0.75 - softness, 0.75 + softness, ndl) * lit * highlight;
 	vec3 shade = mix(shade_color.rgb * (1.0 - shade_strength), vec3(1.0), lit) + hi;
+	// shadows go cool, and the edge where light turns to shade goes a little warm
+	float term = clamp(1.0 - abs(ndl - terminator) / 0.12, 0.0, 1.0);
+	shade += vec3(1.0, 0.55, 0.36) * 0.18 * term * (1.0 - lit);
 	// a lamp only reaches so far: fade its whole contribution with distance,
 	// or its shade colour lands on every screen tile it's been handed and
 	// draws blocky steps. For the sun, attenuation is just the shadow.
 	float reach = LIGHT_IS_DIRECTIONAL ? 1.0 : clamp(ATTENUATION, 0.0, 1.0);
 	DIFFUSE_LIGHT += shade * LIGHT_COLOR / PI * reach;
 	float edge = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	SPECULAR_LIGHT += rim_color.rgb * smoothstep(0.55, 0.62, edge) * lit * rim * upright * LIGHT_COLOR / PI;
+	SPECULAR_LIGHT += rim_color.rgb * smoothstep(rim_range.x, rim_range.y, edge) * lit * rim * upright * LIGHT_COLOR / PI;
 }

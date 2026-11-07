@@ -37,7 +37,8 @@ const MARKER_LAYER := 2       # only the ball's camera renders this layer
 @export var green_color := Color("20723f")
 @export var rail_color := Color("f26b5b")
 @export var cap_color := Color("ff9a8a")
-@export var floor_shade := 0.45                # how dark the floor's shadow side goes
+@export var floor_shade := 0.3                 # how dark the floor's shadow side goes
+@export var floor_saturation := 0.8           # the lanes are big, so they're calmer than what's on them
 @export_group("")
 
 const TURF := preload("res://materials/turf.tres")
@@ -51,8 +52,8 @@ var _grab_points: Array = []
 # Before the children are ready, so the turf offcuts lay down in these colours.
 func _enter_tree() -> void:
 	var swaps := {
-		TURF: _paint(TURF, floor_color, false),
-		PUTTING_GREEN: _paint(PUTTING_GREEN, green_color, false),
+		TURF: _paint(TURF, _calm(floor_color), false),
+		PUTTING_GREEN: _paint(PUTTING_GREEN, _calm(green_color), false),
 		WALL_PAINT: _paint(WALL_PAINT, rail_color, false),
 		WALL_CAP: _paint(WALL_CAP, cap_color, false),
 	}
@@ -74,7 +75,11 @@ func _enter_tree() -> void:
 					if swaps.has(mi.get_surface_override_material(i)):
 						mi.set_surface_override_material(i, swaps[mi.get_surface_override_material(i)])
 		if "greens" in n:
-			n.set("greens", [floor_color, floor_color_2] as Array[Color])
+			n.set("greens", [_calm(floor_color), _calm(floor_color_2)] as Array[Color])
+
+
+func _calm(c: Color) -> Color:
+	return Color.from_hsv(c.h, c.s * floor_saturation, c.v)
 
 
 func _paint(src: ShaderMaterial, c: Color, outlined: bool) -> ShaderMaterial:

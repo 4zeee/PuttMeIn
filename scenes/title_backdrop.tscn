@@ -16,7 +16,9 @@ shadow_enabled = true
 light_color = Color(1, 0.88, 0.72, 1)
 light_energy = 1.45
 light_angular_distance = 0.3
-directional_shadow_max_distance = 80.0
+shadow_blur = 1.5
+directional_shadow_mode = 1
+directional_shadow_max_distance = 32.0
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 12)

@@ -5,7 +5,7 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_rr4kj")
-shader_parameter/base_color = Color(0.56, 0.66, 0.3, 1)
+shader_parameter/base_color = Color(0.435, 0.604, 0.275, 1)
 shader_parameter/grain = 0.01
 shader_parameter/outlined = false
 shader_parameter/grain_scale = 0.3
