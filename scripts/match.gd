@@ -246,7 +246,7 @@ func _ready() -> void:
 	me = multiplayer.get_unique_id()
 	_rng.seed = _seed
 	for p in players:
-		scores[p] = 0
+		scores[p] = Tuning.START_POINTS
 		inventory[p] = {"sticks": [Tuning.STICK_WOOD], "abilities": [], "cues": [], "jumps": 0}
 		stats[p] = {}
 	_load_hole(hole_start)
@@ -319,7 +319,11 @@ func _host_tick(delta: float) -> void:
 				if not _ready_peers.has(p):
 					all_ready = false
 			if all_ready or _t > READY_TIMEOUT:
-				_start_round(0)
+				if Tuning.SHOP_OPEN and Tuning.SHOP_FIRST and players.size() >= 2:
+					round_idx = -1     # so the shop is "before round 0"
+					_start_shop(false)
+				else:
+					_start_round(0)
 		Phase.AIM, Phase.CHARGE:
 			turn_left = maxf(0.0, turn_left - delta)
 			var kick := course.kick_at_rest(ball.global_position, _t)
@@ -885,16 +889,18 @@ func _ball_move(dir: Vector3, crawling: bool) -> void:
 		_steer_t = _t
 
 
-func _start_shop() -> void:
+## allowance is false for the shop before hole 1: you only have your starting points.
+func _start_shop(allowance := true) -> void:
 	phase = Phase.SHOP
 	_phase_t = _t
 	turn_left = Tuning.SHOP_TIME
 	_shop_ready = {}
 	for p in players:
-		scores[p] += Tuning.SHOP_ALLOWANCE
+		if allowance:
+			scores[p] += Tuning.SHOP_ALLOWANCE
 		inventory[p]["bought"] = 0
 	_economy.rpc(scores, inventory, ability_uses, cue_uses)
-	_shop_opened.rpc(Tuning.SHOP_TIME, _ball_for(round_idx + 1))
+	_shop_opened.rpc(Tuning.SHOP_TIME, _ball_for(round_idx + 1), round_idx, rounds_total)
 
 
 ## kind is "stick", "ability" (the ball's), "cue" or "jump". You can only buy
@@ -1104,8 +1110,10 @@ func _economy(new_scores: Dictionary, inv: Dictionary, uses: Dictionary, cues: D
 
 
 @rpc("authority", "call_local", "reliable")
-func _shop_opened(seconds: float, next_ball: int) -> void:
+func _shop_opened(seconds: float, next_ball: int, last_round: int, total: int) -> void:
 	phase = Phase.SHOP
+	round_idx = last_round
+	rounds_total = total
 	shop_ball = next_ball
 	_banner_timer = 0.0
 	banner.modulate.a = 0.0
