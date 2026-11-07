@@ -57,6 +57,17 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shoptimer"]
+content_margin_left = 18.0
+content_margin_top = 4.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+bg_color = Color(0.165, 0.196, 0.247, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready"]
 content_margin_bottom = 6.0
 bg_color = Color(0.247, 0.749, 0.353, 1)
@@ -386,6 +397,18 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "MOUSE"
 
+[node name="Goal" type="Label" parent="HUD/HoleCard/VBox"]
+visible = false
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_colors/font_color = Color(0.957, 0.945, 0.91, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "STALL! YOU EARN +5 EVERY SHOT."
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="Board" type="Label" parent="HUD" unique_id=1003875179]
 visible = false
 layout_mode = 1
@@ -570,9 +593,10 @@ theme_override_constants/separation = 12
 
 [node name="Timer" type="Label" parent="HUD/Shop/VBox" unique_id=1520475292]
 layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"DisplayLabel"
-theme_override_colors/font_color = Color(0.79, 0.83, 0.88, 1)
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_shoptimer")
 horizontal_alignment = 1
 
 [node name="ReadyButton" type="Button" parent="HUD/Shop/VBox" unique_id=1754579510]

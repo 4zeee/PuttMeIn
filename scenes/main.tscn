@@ -22,8 +22,8 @@ corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
 [sub_resource type="Gradient" id="Gradient_scrim"]
-offsets = PackedFloat32Array(0, 0.38, 0.6)
-colors = PackedColorArray(0.078, 0.102, 0.141, 0.85, 0.078, 0.102, 0.141, 0.6, 0.078, 0.102, 0.141, 0)
+offsets = PackedFloat32Array(0, 0.38, 0.52)
+colors = PackedColorArray(0.106, 0.129, 0.251, 0.82, 0.106, 0.129, 0.251, 0.82, 0.106, 0.129, 0.251, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_scrim"]
 gradient = SubResource("Gradient_scrim")

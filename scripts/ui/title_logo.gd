@@ -25,7 +25,7 @@ func _ready() -> void:
 	move_child(_ball, -1)
 	# the dot on the I
 	var i_letter: Label = _letters[_letters.size() - 2]
-	_ball_rest = _rest[_letters.size() - 2] + Vector2(i_letter.size.x * 0.5 - _ball.size.x * 0.5, 30.0 - _ball.size.y)
+	_ball_rest = _rest[_letters.size() - 2] + Vector2(i_letter.size.x * 0.5 - _ball.size.x * 0.5, 22.0 - _ball.size.y)
 	_ball.position = _ball_rest
 	drop_in()
 

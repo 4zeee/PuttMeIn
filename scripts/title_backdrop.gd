@@ -7,6 +7,8 @@ const BeanScene := preload("res://scenes/bean.tscn")
 const HOP_EVERY := 6.0
 const HOP_TIME := 0.45
 const DRIFT_PERIOD := 24.0
+const CAM_DIST := 6.5
+const CAM_SHIFT := 1.6       # metres the frame slides left, putting the beans right of centre
 
 @onready var hole: Hole = $Backyard
 @onready var camera: Camera3D = $Camera3D
@@ -21,6 +23,8 @@ var _next_hop := 3.0
 
 func _ready() -> void:
 	camera.environment = Art.environment(camera.environment)
+	# no flag marker through the logo
+	camera.set_cull_mask_value(Hole.MARKER_LAYER, false)
 	_yaw = Hole.yaw_towards(hole.tee, hole.cup)
 	_ball_rest = hole.tee + Vector3(0, hole.ground_y(hole.tee) - hole.tee.y, 0)
 	_ball = BeanScene.instantiate()
@@ -52,12 +56,17 @@ func _process(delta: float) -> void:
 	_ball.rotation.y = _yaw + sin(_t * 3.0) * 0.15
 
 
-## Low behind and to the side of the tee, swaying a few degrees either way.
+## Chest high, in front of the golfer at three quarters, swaying a few
+## degrees either way. The frame is pushed left so the beans sit on the right
+## and the menu has the left side.
 func _place_camera() -> void:
-	var sway := deg_to_rad(8.0) * sin(_t * TAU / DRIFT_PERIOD)
+	var sway := deg_to_rad(6.0) * sin(_t * TAU / DRIFT_PERIOD)
+	var golfer := Golfer.stance_spot(_ball_rest, _yaw)
+	var mid := (golfer + _ball_rest) * 0.5 + Vector3.UP * 1.0
+	# the golfer faces the ball, so stand past the ball looking back, a bit round towards the hole
+	var toward := (_ball_rest - golfer).normalized()
 	var fwd := Vector3(sin(_yaw), 0, cos(_yaw)) * -1.0
-	var right := fwd.cross(Vector3.UP)
-	var look := _ball_rest + fwd * 2.0 - right * 4.5 + Vector3.UP * 1.4
-	var back := (-fwd).rotated(Vector3.UP, sway - 0.5)
-	camera.global_position = look + back * 13.0 + Vector3.UP * (2.6 + 0.15 * sin(_t * 0.9))
-	camera.look_at(look, Vector3.UP)
+	var out := (toward + fwd * 0.9).normalized().rotated(Vector3.UP, sway)
+	camera.global_position = mid + out * CAM_DIST + Vector3.UP * (0.3 + 0.05 * sin(_t * 0.9))
+	camera.look_at(mid, Vector3.UP)
+	camera.h_offset = -CAM_SHIFT

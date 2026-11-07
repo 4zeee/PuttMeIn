@@ -16,10 +16,20 @@ func _ready() -> void:
 	add_theme_stylebox_override("panel", _style)
 
 
+## Just a key and what it does, no card round it (the "RIGHT CLICK picks"
+## in front of the cue cards).
+func show_key(key: String, verb: String) -> void:
+	show_card(key, verb, Color.TRANSPARENT)
+	_style.bg_color = Color.TRANSPARENT
+	_title.add_theme_font_override("font", get_theme_default_font())
+	_title.add_theme_constant_override("outline_size", 6)
+
+
 ## key "" hides the keycap. picked fills the card with the colour (the cue
 ## that's about to go off). pips < 0 shows none.
 func show_card(key: String, title: String, color: Color, picked := false, used := false, pips := -1, pips_max := 0) -> void:
 	_key.visible = key != ""
+	_title.remove_theme_font_override("font")
 	_key.text = key
 	_title.text = title
 	_style.border_color = color
