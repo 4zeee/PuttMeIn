@@ -200,7 +200,8 @@ var hint_text := ""            # the control hints on show
 var _last_ball_was_me := -1    # 0 or 1 from the hole before, so the card can say SWAP
 var _role_shots := {}          # shots had in each role, the hints go after the first
 var _role_tag_text := ""
-var _stake_strokes := 0        # strokes the stake was last shown for, so a new one can pulse
+var _stake_sink := -1          # the stake as last shown, so a change can pulse
+var _stake_ball := -1
 var _tip_timer := 0.0
 var _swing_anim := 0.0
 var _top_deg := 0.0            # how far back the club went, for the downswing
@@ -2055,7 +2056,8 @@ func _show_hole_card(i: int, total: int, mod: int, bp: int) -> void:
 	var goal: Label = card.get_node("Goal")
 	goal.visible = i == 0
 	goal.text = "STALL! YOU EARN +%d EVERY SHOT." % Tuning.POINTS_BALL_PER_SHOT if mine else "SINK IT FAST. THE FLAG'S HIDDEN. THE PING MAY LIE."
-	_stake_strokes = 0
+	_stake_sink = -1
+	_stake_ball = -1
 	banner_text = "HOLE %d: %s\n%s\n%s" % [i + 1, course.hole_name.to_upper(), twist, "YOU are the ball!" if mine else "%s is the ball!" % _name(bp)]
 	_banner_timer = HOLE_CARD_TIME
 	hole_card.visible = true
@@ -2078,11 +2080,13 @@ func _update_status() -> void:
 	var ball_pts: int = Rules.hole_points(0, ball_peer, false, strokes).get(ball_peer, 0)
 	sink_label.text = "SINK +%d" % sink
 	ball_points_label.text = "BALL +%d" % ball_pts
-	if strokes > _stake_strokes and phase != Phase.HOLED:
-		var lost: int = Rules.hole_points(-1, ball_peer, true, strokes).get(-1, 0) - Rules.hole_points(-1, ball_peer, true, strokes + 1).get(-1, 0)
-		_pulse(sink_label, DANGER, "-%d" % lost if lost > 0 else "")
-		_pulse(ball_points_label, ShopItem.BALL_COLOR, "+%d" % Tuning.POINTS_BALL_PER_SHOT)
-	_stake_strokes = strokes
+	# each number jumps the moment it changes
+	if _stake_sink >= 0 and sink < _stake_sink:
+		_pulse(sink_label, DANGER, "-%d" % (_stake_sink - sink))
+	if _stake_ball >= 0 and ball_pts > _stake_ball:
+		_pulse(ball_points_label, ShopItem.BALL_COLOR, "+%d" % (ball_pts - _stake_ball))
+	_stake_sink = sink
+	_stake_ball = ball_pts
 	timer_label.text = "%ds" % ceili(turn_left)
 	var hurry := turn_left <= 5.0 and phase in [Phase.AIM, Phase.CHARGE]
 	timer_label.add_theme_color_override("font_color", DANGER if hurry else Color.WHITE)
@@ -2116,7 +2120,7 @@ func _pulse(label: Label, color: Color, change: String) -> void:
 	$HUD.add_child(tag)
 	tag.global_position = label.global_position + Vector2(label.size.x * 0.5 - 14.0, label.size.y + 8.0)
 	var f := create_tween()
-	f.tween_property(tag, "position:y", tag.position.y - 24.0, 0.8)
+	f.tween_property(tag, "position:y", tag.position.y + 24.0, 0.8)
 	f.parallel().tween_property(tag, "modulate:a", 0.0, 0.8).set_ease(Tween.EASE_IN)
 	f.tween_callback(tag.queue_free)
 
