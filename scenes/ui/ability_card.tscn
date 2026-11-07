@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://cgtyqhxxupfh8"]
+
+[ext_resource type="Script" uid="uid://djnk6gp1claua" path="res://scripts/ui/ability_card.gd" id="1_card"]
+[ext_resource type="PackedScene" uid="uid://b3cwrlnjrjuqe" path="res://scenes/ui/keycap.tscn" id="2_key"]
+
+[node name="AbilityCard" type="PanelContainer"]
+mouse_filter = 2
+theme_type_variation = &"AbilityCard"
+script = ExtResource("1_card")
+
+[node name="HBox" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Key" parent="HBox" instance=ExtResource("2_key")]
+layout_mode = 2
+text = "1"
+
+[node name="Name" type="Label" parent="HBox"]
+layout_mode = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_font_sizes/font_size = 22
+theme_override_constants/outline_size = 8
+text = "BOING"
+
+[node name="Pips" type="HBoxContainer" parent="HBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4

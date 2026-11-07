@@ -1,8 +1,9 @@
 class_name PowerMeter
 extends Control
-## The swing meter: a thin bar at the bottom of the screen that fills while
-## the striker pulls back. It shows how hard the ball will actually go, so on
-## a roll (where the low end of the pull is gentler) it fills slower.
+## The swing meter: a fat upright bar on the right edge that fills from the
+## bottom while the striker pulls back. It shows how hard the ball will
+## actually go, so on a roll (where the low end of the pull is gentler) it
+## fills slower.
 
 var power := 0.0
 var stage := 0
@@ -11,22 +12,20 @@ var shape := 1.0          # 0 for a roll, 1 for a full lofted hit (Rules.launch_
 var show_help := true
 var wheel := false        # the scroll wheel sets the power, a click swings
 
-const HEIGHT := 6.0
-const WIDTH := 0.3        # of the screen, so it fits split screen too
+const BAR_W := 34.0
+const TOP := 44.0         # room for the label above the bar
+const INK := Color(0.078, 0.102, 0.141)
+const GO := Color(0.24, 0.75, 0.35)
+const WARM := Color(1.0, 0.78, 0.1)
+const HOT := Color(1.0, 0.42, 0.16)
+const CREAM := Color(0.957, 0.945, 0.91)
 
-
-func _ready() -> void:
-	# the width follows the screen instead
-	custom_minimum_size.x = 0.0
+var _font: Font = preload("res://assets/fonts/lilita-one/LilitaOne-Regular.ttf")
 
 
 func _process(_delta: float) -> void:
-	if not visible:
-		return
-	var w := get_parent_area_size().x * WIDTH
-	offset_left = -w * 0.5
-	offset_right = w * 0.5
-	queue_redraw()
+	if visible:
+		queue_redraw()
 
 
 func effective(p: float) -> float:
@@ -34,25 +33,42 @@ func effective(p: float) -> float:
 
 
 func _draw() -> void:
-	var w := size.x
-	var bar := Rect2(0, 40, w, HEIGHT)
-	draw_rect(bar.grow(2), Color(0, 0, 0, 0.35))
-	draw_rect(bar, Color(1, 1, 1, 0.18))
-	var fill := bar
+	var bar := Rect2(size.x - BAR_W, TOP, BAR_W, size.y - TOP)
+	draw_style_box(_box(INK, 0, 10), bar.grow(4))
+	draw_style_box(_box(Color(1, 1, 1, 0.14), 0, 8), bar)
 	var e := effective(power)
-	fill.size.x = w * e
-	draw_rect(fill, Color(1.0, 0.6, 0.15) if power >= Tuning.POWER_HOT else Color.WHITE)
+	if e > 0.01:
+		var fill := Rect2(bar.position.x, bar.end.y - bar.size.y * e, bar.size.x, bar.size.y * e)
+		var c := GO
+		if power >= Tuning.POWER_HOT:
+			c = HOT
+		elif e > 0.6:
+			c = WARM
+		draw_style_box(_box(c, 0, 8), fill)
 	# where your last shot was
 	if last_power >= 0.0:
-		var lx := w * effective(last_power)
-		draw_line(Vector2(lx, bar.position.y - 5), Vector2(lx, bar.end.y + 5), Color(1, 1, 1, 0.9), 2.0)
-	if not show_help:
-		return
-	var font := get_theme_default_font()
-	var label := "HOLD AND PULL BACK"
+		var ly := bar.end.y - bar.size.y * effective(last_power)
+		var notch := Rect2(bar.position.x - 8, ly - 3, BAR_W + 16, 6)
+		draw_rect(notch.grow(2), INK)
+		draw_rect(notch, CREAM)
+	var label := ""
 	if wheel and stage == 0:
-		label = "CLICK TO SWING" if power >= Tuning.WHIFF_POWER else "SCROLL FOR POWER, OR HOLD AND PULL BACK"
+		label = "CLICK!" if power >= Tuning.WHIFF_POWER else ("SCROLL / HOLD" if show_help else "")
 	elif stage == 1:
-		label = "let go to swing" if power >= Tuning.WHIFF_POWER else "PULL BACK FOR POWER"
-	draw_string_outline(font, Vector2(0, 28), label, HORIZONTAL_ALIGNMENT_CENTER, w, 18, 6, Color(0, 0, 0, 0.8))
-	draw_string(font, Vector2(0, 28), label, HORIZONTAL_ALIGNMENT_CENTER, w, 18, Color.WHITE)
+		label = "LET GO!" if power >= Tuning.WHIFF_POWER else "PULL BACK"
+	elif show_help:
+		label = "HOLD + PULL"
+	if label == "":
+		return
+	draw_string_outline(_font, Vector2(0, 30), label, HORIZONTAL_ALIGNMENT_RIGHT, size.x, 26, 10, INK)
+	draw_string(_font, Vector2(0, 30), label, HORIZONTAL_ALIGNMENT_RIGHT, size.x, 26, Color.WHITE)
+
+
+func _box(c: Color, border: int, radius: int) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = c
+	b.set_corner_radius_all(radius)
+	if border > 0:
+		b.border_color = INK
+		b.set_border_width_all(border)
+	return b

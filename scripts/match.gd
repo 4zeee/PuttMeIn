@@ -36,7 +36,13 @@ const CUE_SHOUTS := [
 	"BIG SWING!",
 	"FREE SHOT! This one doesn't count",
 ]
+const ScoreRowScene := preload("res://scenes/ui/score_row.tscn")
+const AbilityCardScene := preload("res://scenes/ui/ability_card.tscn")
+const KeycapScene := preload("res://scenes/ui/keycap.tscn")
 const READY_TIMEOUT := 8.0
+const HOLE_CARD_TIME := 2.8
+const GREY := Color(0.54, 0.58, 0.65)
+const DANGER := Color(1.0, 0.31, 0.31)
 const MATCH_OVER_PAUSE := 10.0
 
 const HINTS := {
@@ -48,7 +54,7 @@ const HINTS := {
 	"shared": {
 		"striker": "MOUSE aim   SCROLL power   CLICK swing   (or hold CLICK, pull back, let go)",
 		"golfer": "Wait for your turn",
-		"ball": "WASD steer   SPACE jump   ARROWS look   R ping",
+		"ball": "WASD steer   ARROWS look   R ping",
 	},
 	"arrows": {
 		"striker": "LEFT/RIGHT aim   UP/DOWN loft   hold ENTER + DOWN to pull back, let go to swing",
@@ -188,6 +194,11 @@ var _send_timer := 0.0
 var _chase_dir := Vector3.FORWARD
 var _msg_timer := 0.0
 var _banner_timer := 0.0
+var banner_text := ""          # what the hole card says, a line per row (the checks read it)
+var hint_text := ""            # the control hints on show
+var _last_ball_was_me := -1    # 0 or 1 from the hole before, so the card can say SWAP
+var _role_shots := {}          # shots had in each role, the hints go after the first
+var _role_tag_text := ""
 var _tip_timer := 0.0
 var _swing_anim := 0.0
 var _top_deg := 0.0            # how far back the club went, for the downswing
@@ -212,9 +223,16 @@ var _has_time := false
 @onready var listener: AudioListener3D = $ViewportContainer/SubViewport/World/Listener
 @onready var music: AudioStreamPlayer = $Music
 @onready var meter: PowerMeter = $HUD/PowerMeter
-@onready var top_label: Label = $HUD/Top
+@onready var status: Control = $HUD/Status
+@onready var hole_label: Label = $HUD/Status/HBox/Hole
+@onready var stroke_pips: HBoxContainer = $HUD/Status/HBox/Pips
+@onready var sink_label: Label = $HUD/Status/HBox/Sink
+@onready var ball_points_label: Label = $HUD/Status/HBox/BallPoints
+@onready var timer_label: Label = $HUD/Status/HBox/Timer
+@onready var wind_label: Label = $HUD/Status/HBox/Wind
+@onready var score_rows: VBoxContainer = $HUD/Scores
 @onready var message: Label = $HUD/Message
-@onready var banner: Label = $HUD/Banner
+@onready var hole_card: Control = $HUD/HoleCard
 @onready var crosshair: Label = $HUD/Crosshair
 @onready var board: Label = $HUD/Board
 @onready var tip: Control = $HUD/Tip
@@ -224,8 +242,8 @@ var _has_time := false
 @onready var line2: Label = $HUD/Info/VBox/Line2
 @onready var bar2: ProgressBar = $HUD/Info/VBox/Bar2
 @onready var line3: Label = $HUD/Info/VBox/Line3
-@onready var extra: Label = $HUD/Info/VBox/Extra
-@onready var hint: Label = $HUD/Info/VBox/Hint
+@onready var ability_row: HBoxContainer = $HUD/Info/VBox/Abilities
+@onready var hint_row: HBoxContainer = $HUD/Info/VBox/Hints
 @onready var overlay: Control = $HUD/Overlay
 @onready var overlay_text: Label = $HUD/Overlay/Text
 @onready var shop: Control = $HUD/Shop
@@ -1087,15 +1105,7 @@ func _round_started(i: int, bp: int, order: Array, total: int, hole: int, mod: i
 	camera.set_cull_mask_value(Hole.MARKER_LAYER, me == bp)
 	_cam_yaw = yaw
 	_cam_pitch = -0.3
-	var who := "YOU are the ball!" if me == bp else "%s is the ball!" % _name(bp)
-	var twist := ""
-	if mod != Tuning.MOD_NONE:
-		twist = "\n+ %s: %s" % [Tuning.MODIFIERS[mod]["name"], Tuning.MODIFIERS[mod]["blurb"]]
-	var title := "HOLE %d:  %s" % [i + 1, course.hole_name.to_upper()]
-	if course.blurb != "":
-		title += "  --  " + course.blurb
-	banner.text = "%s%s\n%s" % [title, twist, who]
-	_banner_timer = 2.8
+	_show_hole_card(i, total, mod, bp)
 	if me == bp:
 		_maybe_tip("ball")
 
@@ -1116,7 +1126,7 @@ func _shop_opened(seconds: float, next_ball: int, last_round: int, total: int) -
 	rounds_total = total
 	shop_ball = next_ball
 	_banner_timer = 0.0
-	banner.modulate.a = 0.0
+	hole_card.visible = false
 	camera.set_cull_mask_value(Hole.MARKER_LAYER, false)
 	turn_left = seconds
 	overlay.visible = false
@@ -1132,6 +1142,9 @@ func _shop_opened(seconds: float, next_ball: int, last_round: int, total: int) -
 func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary) -> void:
 	striker = who
 	phase = Phase.AIM
+	# the ball's had a go once a shot's been played this hole
+	if me == ball_peer and strokes > 0:
+		_role_shots["ball"] = int(_role_shots.get("ball", 0)) + 1
 	_meter_stage = 0
 	_local_power = 0.0
 	_local_loft = 0.0 if course.putting else _max_loft()
@@ -1149,7 +1162,8 @@ func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary
 			_striker_lefty = _needs_lefty(ball_pos, yaw)
 			mine.take_stance(ball_pos, yaw, course.ground_y(ball_pos), _striker_lefty)
 			_cam_yaw = yaw
-	_say("YOUR SHOT!" if who == me else "%s's shot" % _name(who))
+	if who != me:
+		_say("%s's shot" % _name(who))
 	if me != ball_peer:
 		_maybe_tip("striker" if who == me else "golfer")
 
@@ -1315,6 +1329,7 @@ func _physics_process(delta: float) -> void:
 func local_swing(yaw: float, pwr: float, accuracy: float = 0.0) -> void:
 	_last_power = pwr
 	_my_swings += 1
+	_role_shots["striker"] = int(_role_shots.get("striker", 0)) + 1
 	_top_deg = lerpf(Golfer.ADDRESS_DEG, Golfer.TOP_DEG, maxf(pwr, 0.25))
 	if _local_stick == Tuning.STICK_CANNON and avatars.has(me):
 		avatars[me].knock(Vector3(sin(yaw), 0, cos(yaw)) * Tuning.CANNON_RECOIL)
@@ -1941,64 +1956,220 @@ func _update_hud(delta: float) -> void:
 	_msg_timer = maxf(0.0, _msg_timer - delta)
 	message.modulate.a = clampf(_msg_timer / 0.5, 0.0, 1.0)
 	_banner_timer = maxf(0.0, _banner_timer - delta)
-	banner.modulate.a = clampf(_banner_timer / 0.6, 0.0, 1.0)
+	# the card goes the moment anyone swings, it mustn't sit over the ball
+	if hole_card.visible and _banner_timer <= 0.0 and phase == Phase.AIM and hole_card.modulate.a >= 1.0:
+		var fade := create_tween()
+		fade.tween_property(hole_card, "modulate:a", 0.0, 0.25)
+		fade.tween_callback(func(): hole_card.visible = false)
+	if hole_card.visible and phase not in [Phase.AIM, Phase.WAITING]:
+		hole_card.visible = false
 	if _tip_timer > 0.0:
 		_tip_timer -= delta
 		tip.modulate.a = clampf(_tip_timer / 0.8, 0.0, 1.0)
 		if _tip_timer <= 0.0:
 			tip.visible = false
-	if phase == Phase.SHOP:
-		shop_timer.text = "Next hole in %ds" % ceili(turn_left)
-		top_label.text = "SHOP   --   round %d of %d next   --   %ds" % [round_idx + 2, rounds_total, ceili(turn_left)]
+	var shopping := phase == Phase.SHOP
+	status.visible = not shopping and phase != Phase.WAITING
+	score_rows.visible = not shopping and not hole_card.visible and not overlay.visible
+	if shopping:
+		shop_timer.text = "Hole %d of %d next   --   %ds" % [round_idx + 2, rounds_total, ceili(turn_left)]
 	else:
-		top_label.text = "ROUND %d/%d   --   SHOT %d/%d   --   %ds" % [
-			round_idx + 1, rounds_total, mini(strokes + 1, Tuning.STROKE_CAP), Tuning.STROKE_CAP, ceili(turn_left)]
-		if wind != Vector3.ZERO and phase != Phase.MATCH_OVER:
-			var cb := camera.global_transform.basis
-			var side := wind.dot(Vector3(cb.x.x, 0, cb.x.z).normalized())
-			var ahead := wind.dot(Vector3(-cb.z.x, 0, -cb.z.z).normalized())
-			var dir_text := ("blowing right" if side > 0.0 else "blowing left") if absf(side) > absf(ahead) else ("at your back" if ahead > 0.0 else "in your face")
-			top_label.text += "   --   WIND %s" % dir_text
+		_update_status()
+	_update_scores()
 
 	crosshair.visible = me == ball_peer and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]
-	$HUD/Info.visible = phase != Phase.SHOP
-	extra.add_theme_color_override("font_color", ShopItem.BALL_COLOR if me == ball_peer else ShopItem.CUE_COLOR)
+	$HUD/Info.visible = not shopping
+	var swinging := phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]
+	line1.text = ""
+	bar1.visible = false
+	line2.text = ""
+	bar2.visible = false
+	line3.text = ""
 	if me == ball_peer:
-		role_label.text = "YOU ARE THE BALL"
-		line1.text = ""
-		bar1.visible = false
-		line2.text = ""
-		bar2.visible = false
-		line3.text = ""
-		hint.text = HINTS[hint_scheme]["ball"]
-		# before the hit, show what the next shot will have
-		var jumps := jumps_left if phase == Phase.FLIGHT else Tuning.JUMPS_BASE + int(inventory.get(me, {}).get("jumps", 0))
-		var ab := PackedStringArray(["Jumps %d" % jumps])
-		for k in Tuning.ABILITIES.size():
-			if ability_uses.has(k):
-				var nm: String = Tuning.ABILITIES[k]["name"]
-				ab.append("[%d] %s" % [k + 1, nm.to_upper()] if int(ability_uses[k]) > 0 else "[%d] %s used" % [k + 1, nm.to_lower()])
-		extra.text = "   ".join(ab)
-	elif me == striker and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]:
-		role_label.text = "YOUR SHOT" + ("   (STAGGERED!)" if _t < _stagger_local_until else "")
-		line1.text = ""
-		bar1.visible = false
-		line2.text = ""
-		bar2.visible = false
-		line3.text = ""
-		hint.text = HINTS[hint_scheme]["striker"]
-		extra.text = _cue_line()
+		_set_role_tag("YOU'RE THE BALL", ShopItem.BALL_COLOR)
+		_set_hints("ball")
+		_ball_cards()
+	elif me == striker and swinging:
+		_set_role_tag("YOUR SHOT", ShopItem.CUE_COLOR, _t < _stagger_local_until)
+		_set_hints("striker")
+		_cue_cards()
 	else:
 		# with two players nobody's around to shove the striker
 		var shoving := players.size() > 2
-		role_label.text = "GOLFER" if shoving else ""
-		line1.text = "Waiting for %s to swing" % _name(striker) if phase in [Phase.AIM, Phase.CHARGE] else ""
-		bar1.visible = shoving
-		bar1.value = clampf(1.0 - (_shove_ready_at - _t) / Tuning.SHOVE_COOLDOWN, 0.0, 1.0)
-		line2.text = ("Shove ready" if _t >= _shove_ready_at else "Shove recharging...") if shoving else ""
-		bar2.visible = false
-		line3.text = "Get close to the striker and shove them to ruin their swing." if shoving else ""
-		hint.text = HINTS[hint_scheme]["golfer"] if shoving else ""
-		extra.text = ""
+		if shoving:
+			_set_role_tag("GOLFER", GREY)
+			line1.text = "Waiting for %s to swing" % _name(striker) if phase in [Phase.AIM, Phase.CHARGE] else ""
+			bar1.visible = true
+			bar1.value = clampf(1.0 - (_shove_ready_at - _t) / Tuning.SHOVE_COOLDOWN, 0.0, 1.0)
+			line2.text = "Shove ready" if _t >= _shove_ready_at else "Shove recharging..."
+			line3.text = "Get close to the striker and shove them to ruin their swing."
+			_set_hints("golfer")
+		else:
+			_set_role_tag("%s IS STEERING" % _name(ball_peer).to_upper() if phase == Phase.FLIGHT else "", GREY)
+			_set_hints("")
+		_clear_cards(0)
+	for l in [line1, line2, line3]:
+		l.visible = l.text != ""
+
+
+func _show_hole_card(i: int, total: int, mod: int, bp: int) -> void:
+	var card := hole_card.get_node("VBox")
+	card.get_node("Number").text = "HOLE %d OF %d" % [i + 1, total]
+	card.get_node("Name").text = course.hole_name.to_upper()
+	var twist := course.blurb
+	if mod != Tuning.MOD_NONE:
+		twist = "+ %s: %s" % [Tuning.MODIFIERS[mod]["name"], Tuning.MODIFIERS[mod]["blurb"]]
+	card.get_node("Twist").text = twist
+	card.get_node("Twist").visible = twist != ""
+	var who: Label = card.get_node("Who")
+	var mine := me == bp
+	var style: StyleBoxFlat = who.get_theme_stylebox("normal", "RoleTag").duplicate()
+	style.bg_color = ShopItem.BALL_COLOR if mine else ShopItem.CUE_COLOR
+	style.border_color = style.bg_color.darkened(0.3)
+	who.add_theme_stylebox_override("normal", style)
+	who.text = "YOU'RE THE BALL!" if mine else "YOU'RE SHOOTING!"
+	# on a shared keyboard the mouse and the keys go with the role, so say who grabs what
+	var swap: Control = card.get_node("Swap")
+	swap.visible = hint_scheme == "shared"
+	var swapped := _last_ball_was_me >= 0 and _last_ball_was_me != int(mine)
+	swap.get_node("Take").text = "SWAP!  TAKE THE" if swapped else "TAKE THE"
+	swap.get_node("Device").text = "KEYBOARD" if mine else "MOUSE"
+	_last_ball_was_me = int(mine)
+	banner_text = "HOLE %d: %s\n%s\n%s" % [i + 1, course.hole_name.to_upper(), twist, "YOU are the ball!" if mine else "%s is the ball!" % _name(bp)]
+	_banner_timer = HOLE_CARD_TIME
+	hole_card.visible = true
+	hole_card.modulate.a = 1.0
+	hole_card.pivot_offset = hole_card.size * 0.5
+	hole_card.position.y = -hole_card.size.y - 20.0
+	var drop := create_tween()
+	drop.tween_property(hole_card, "position:y", 76.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _update_status() -> void:
+	hole_label.text = "HOLE %d/%d" % [round_idx + 1, rounds_total]
+	# in flight the shot's already been counted
+	var shot := strokes if phase in [Phase.FLIGHT, Phase.HOLED, Phase.ROUND_OVER, Phase.MATCH_OVER] else strokes + 1
+	shot = clampi(shot, 1, Tuning.STROKE_CAP)
+	for k in stroke_pips.get_child_count():
+		var pip: Control = stroke_pips.get_child(k)
+		pip.modulate = Color.WHITE if k < shot - 1 else (ShopItem.CUE_COLOR if k == shot - 1 else AbilityCard.EMPTY)
+	var sink: int = Rules.hole_points(-1, ball_peer, true, shot).get(-1, 0)
+	var ball_pts: int = Rules.hole_points(0, ball_peer, false, strokes).get(ball_peer, 0)
+	sink_label.text = "SINK +%d" % sink
+	ball_points_label.text = "BALL +%d" % ball_pts
+	timer_label.text = "%ds" % ceili(turn_left)
+	var hurry := turn_left <= 5.0 and phase in [Phase.AIM, Phase.CHARGE]
+	timer_label.add_theme_color_override("font_color", DANGER if hurry else Color.WHITE)
+	timer_label.pivot_offset = timer_label.size * 0.5
+	timer_label.scale = Vector2.ONE * (1.0 + 0.15 * absf(sin(_t * TAU))) if hurry else Vector2.ONE
+	wind_label.visible = wind != Vector3.ZERO and phase != Phase.MATCH_OVER
+	if wind_label.visible:
+		var cb := camera.global_transform.basis
+		var side := wind.dot(Vector3(cb.x.x, 0, cb.x.z).normalized())
+		var ahead := wind.dot(Vector3(-cb.z.x, 0, -cb.z.z).normalized())
+		wind_label.text = ("WIND >" if side > 0.0 else "< WIND") if absf(side) > absf(ahead) else ("WIND BEHIND" if ahead > 0.0 else "WIND AHEAD")
+
+
+func _update_scores() -> void:
+	var ids := scores.keys()
+	ids.sort_custom(func(a, b): return scores[a] > scores[b] or (scores[a] == scores[b] and a < b))
+	while score_rows.get_child_count() < ids.size():
+		score_rows.add_child(ScoreRowScene.instantiate())
+	var best := int(scores[ids[0]]) if not ids.is_empty() else 0
+	var tied := ids.size() > 1 and int(scores[ids[1]]) == best
+	for k in score_rows.get_child_count():
+		var row: ScoreRow = score_rows.get_child(k)
+		row.visible = k < ids.size()
+		if not row.visible:
+			continue
+		var p: int = ids[k]
+		var c: Color = COLORS[int(players.get(p, {}).get("color", k)) % COLORS.size()]
+		row.show_player("YOU" if p == me else _name(p), c, int(scores[p]), k == 0 and not tied)
+
+
+func _set_role_tag(text: String, color: Color, staggered := false) -> void:
+	if staggered:
+		text += "  STAGGERED!"
+		color = DANGER
+	role_label.visible = text != ""
+	var key := "%s|%s" % [text, color.to_html()]
+	if key == _role_tag_text:
+		return
+	_role_tag_text = key
+	role_label.text = text
+	var style: StyleBoxFlat = role_label.get_theme_stylebox("normal", "RoleTag").duplicate()
+	style.bg_color = color
+	style.border_color = color.darkened(0.3)
+	role_label.add_theme_stylebox_override("normal", style)
+	# punch in on a new role
+	role_label.pivot_offset = Vector2(0, role_label.size.y)
+	role_label.scale = Vector2.ONE * 1.4
+	create_tween().tween_property(role_label, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## The key hints as keycaps. They go once you've had a go in that role.
+func _set_hints(role: String) -> void:
+	var text := ""
+	if role != "" and int(_role_shots.get(role, 0)) < 1:
+		text = HINTS[hint_scheme][role]
+	if text == hint_text:
+		return
+	hint_text = text
+	for c in hint_row.get_children():
+		c.queue_free()
+	for bit in text.split("   ", false):
+		if bit.begins_with("("):
+			continue
+		var words := bit.split(" ", false, 1)
+		var cap: Label = KeycapScene.instantiate()
+		cap.text = words[0]
+		hint_row.add_child(cap)
+		if words.size() > 1:
+			var verb := Label.new()
+			verb.text = words[1]
+			verb.add_theme_font_size_override("font_size", 22)
+			verb.add_theme_constant_override("outline_size", 6)
+			hint_row.add_child(verb)
+
+
+func _card(k: int) -> AbilityCard:
+	while ability_row.get_child_count() <= k:
+		ability_row.add_child(AbilityCardScene.instantiate())
+	var c: AbilityCard = ability_row.get_child(k)
+	c.visible = true
+	return c
+
+
+func _clear_cards(from: int) -> void:
+	for k in range(from, ability_row.get_child_count()):
+		ability_row.get_child(k).visible = false
+
+
+## The ball: its jumps, then whatever it bought, on 1, 2 and 3.
+func _ball_cards() -> void:
+	var col := ShopItem.BALL_COLOR
+	var most := Tuning.JUMPS_BASE + int(inventory.get(me, {}).get("jumps", 0))
+	# before the hit, show what the next shot will have
+	var jumps := jumps_left if phase == Phase.FLIGHT else most
+	_card(0).show_card("SPACE", "JUMP", col, false, jumps <= 0, jumps, most)
+	var n := 1
+	for k in Tuning.ABILITIES.size():
+		if ability_uses.has(k):
+			_card(n).show_card(str(k + 1), str(Tuning.ABILITIES[k]["name"]).to_upper(), col, false, int(ability_uses[k]) <= 0)
+			n += 1
+	_clear_cards(n)
+
+
+## The shooter: the cue abilities for this hole, the picked one filled in.
+func _cue_cards() -> void:
+	var mine: Dictionary = cue_uses.get(me, {})
+	var n := 0
+	for c in Tuning.CUE_ABILITIES.size():
+		if not mine.has(c):
+			continue
+		var key := ("RIGHT CLICK" if hint_scheme == "shared" else "Q/E") if n == 0 else ""
+		_card(n).show_card(key, str(Tuning.CUE_ABILITIES[c]["name"]).to_upper(), ShopItem.CUE_COLOR, c == _local_cue, int(mine[c]) <= 0)
+		n += 1
+	_clear_cards(n)
 
 #endregion

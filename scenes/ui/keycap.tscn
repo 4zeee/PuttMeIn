@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://b3cwrlnjrjuqe"]
+
+[node name="Keycap" type="Label"]
+size_flags_vertical = 4
+theme_type_variation = &"Keycap"
+text = "WASD"
+horizontal_alignment = 1
+vertical_alignment = 1

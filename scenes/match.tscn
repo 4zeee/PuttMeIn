@@ -8,6 +8,7 @@
 [ext_resource type="Theme" uid="uid://chlpnqusuce8r" path="res://scenes/ui/hud_theme.tres" id="8_yqc4m"]
 [ext_resource type="Script" uid="uid://urg1vilhnuxo" path="res://scripts/ui/power_meter.gd" id="9_jatkr"]
 [ext_resource type="PackedScene" uid="uid://8vygk7np4tcy" path="res://scenes/ink.tscn" id="10_ink1"]
+[ext_resource type="PackedScene" uid="uid://b3cwrlnjrjuqe" path="res://scenes/ui/keycap.tscn" id="11_key"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ajgpd"]
 shading_mode = 0
@@ -145,30 +146,142 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("8_yqc4m")
 
-[node name="Top" type="Label" parent="HUD" unique_id=1953550075]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -162.5
-offset_top = 10.0
-offset_right = 162.5
-offset_bottom = 41.0
-grow_horizontal = 2
-theme_override_font_sizes/font_size = 22
-text = "ROUND 1/3   --   BALL: Player   --   SHOT 1/8"
-horizontal_alignment = 1
+[node name="Status" type="PanelContainer" parent="HUD"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 56.0
+offset_bottom = 56.0
+mouse_filter = 2
+theme_type_variation = &"HudPill"
 
-[node name="Message" type="Label" parent="HUD" unique_id=1717572191]
+[node name="HBox" type="HBoxContainer" parent="HUD/Status"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Hole" type="Label" parent="HUD/Status/HBox"]
+layout_mode = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_font_sizes/font_size = 24
+text = "HOLE 1/3"
+
+[node name="Pips" type="HBoxContainer" parent="HUD/Status/HBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Pip1" type="Panel" parent="HUD/Status/HBox/Pips"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"Pip"
+
+[node name="Pip2" type="Panel" parent="HUD/Status/HBox/Pips"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"Pip"
+
+[node name="Pip3" type="Panel" parent="HUD/Status/HBox/Pips"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"Pip"
+
+[node name="Pip4" type="Panel" parent="HUD/Status/HBox/Pips"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"Pip"
+
+[node name="Pip5" type="Panel" parent="HUD/Status/HBox/Pips"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"Pip"
+
+[node name="Pip6" type="Panel" parent="HUD/Status/HBox/Pips"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"Pip"
+
+[node name="Pip7" type="Panel" parent="HUD/Status/HBox/Pips"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"Pip"
+
+[node name="Pip8" type="Panel" parent="HUD/Status/HBox/Pips"]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"Pip"
+
+[node name="Sink" type="Label" parent="HUD/Status/HBox"]
+layout_mode = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_colors/font_color = Color(1, 0.78, 0.1, 1)
+theme_override_font_sizes/font_size = 22
+text = "SINK +80"
+
+[node name="BallPoints" type="Label" parent="HUD/Status/HBox"]
+layout_mode = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_colors/font_color = Color(1, 0.31, 0.64, 1)
+theme_override_font_sizes/font_size = 22
+text = "BALL +0"
+
+[node name="Timer" type="Label" parent="HUD/Status/HBox"]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_font_sizes/font_size = 26
+text = "20s"
+horizontal_alignment = 2
+
+[node name="Wind" type="Label" parent="HUD/Status/HBox"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_colors/font_color = Color(0.56, 0.83, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "WIND >"
+
+[node name="Scores" type="VBoxContainer" parent="HUD"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -206.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 52.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Message" type="Label" parent="HUD"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -0.5
-offset_top = 56.0
+offset_top = 150.0
 offset_right = 0.5
-offset_bottom = 111.0
+offset_bottom = 205.0
 grow_horizontal = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_constants/outline_size = 12
 theme_override_font_sizes/font_size = 40
 horizontal_alignment = 1
 
@@ -192,21 +305,77 @@ text = "+"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Banner" type="Label" parent="HUD" unique_id=874796961]
+[node name="HoleCard" type="PanelContainer" parent="HUD"]
+visible = false
+custom_minimum_size = Vector2(480, 0)
 layout_mode = 1
-anchors_preset = 8
+anchors_preset = 5
 anchor_left = 0.5
-anchor_top = 0.5
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -0.5
-offset_top = 40.0
-offset_right = 0.5
-offset_bottom = 40.0
+offset_left = -240.0
+offset_top = 76.0
+offset_right = 240.0
+offset_bottom = 260.0
 grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 28
+rotation = -0.026
+mouse_filter = 2
+theme_type_variation = &"HudCard"
+
+[node name="VBox" type="VBoxContainer" parent="HUD/HoleCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Number" type="Label" parent="HUD/HoleCard/VBox"]
+layout_mode = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_colors/font_color = Color(1, 0.78, 0.1, 1)
+theme_override_font_sizes/font_size = 24
+text = "HOLE 1 OF 3"
 horizontal_alignment = 1
+
+[node name="Name" type="Label" parent="HUD/HoleCard/VBox"]
+layout_mode = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 46
+text = "THE BACKYARD"
+horizontal_alignment = 1
+
+[node name="Twist" type="Label" parent="HUD/HoleCard/VBox"]
+visible = false
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.79, 0.83, 0.88, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Who" type="Label" parent="HUD/HoleCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"RoleTag"
+theme_override_font_sizes/font_size = 28
+text = "YOU'RE THE BALL!"
+horizontal_alignment = 1
+
+[node name="Swap" type="HBoxContainer" parent="HUD/HoleCard/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Take" type="Label" parent="HUD/HoleCard/VBox/Swap"]
+layout_mode = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_colors/font_color = Color(0.957, 0.945, 0.91, 1)
+theme_override_font_sizes/font_size = 26
+text = "TAKE THE"
+
+[node name="Device" parent="HUD/HoleCard/VBox/Swap" instance=ExtResource("11_key")]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "MOUSE"
 
 [node name="Board" type="Label" parent="HUD" unique_id=1003875179]
 visible = false
@@ -242,21 +411,20 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 autowrap_mode = 3
 
-[node name="PowerMeter" type="Control" parent="HUD" unique_id=1930620650]
+[node name="PowerMeter" type="Control" parent="HUD"]
 visible = false
-custom_minimum_size = Vector2(560, 64)
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -280.0
-offset_top = -120.0
-offset_right = 280.0
-offset_bottom = -56.0
-grow_horizontal = 2
-grow_vertical = 0
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -216.0
+offset_top = -250.0
+offset_right = -16.0
+offset_bottom = 250.0
+grow_horizontal = 0
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("9_jatkr")
 
@@ -276,12 +444,14 @@ theme_override_constants/margin_bottom = 18
 [node name="VBox" type="VBoxContainer" parent="HUD/Info" unique_id=202822871]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 8
 alignment = 2
 
-[node name="Role" type="Label" parent="HUD/Info/VBox" unique_id=905215679]
+[node name="Role" type="Label" parent="HUD/Info/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "GOLFER"
+size_flags_horizontal = 0
+theme_type_variation = &"RoleTag"
+text = "YOUR SHOT"
 
 [node name="Line1" type="Label" parent="HUD/Info/VBox" unique_id=1646154493]
 layout_mode = 2
@@ -313,13 +483,16 @@ show_percentage = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 
-[node name="Extra" type="Label" parent="HUD/Info/VBox" unique_id=577360148]
+[node name="Abilities" type="HBoxContainer" parent="HUD/Info/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+mouse_filter = 2
+theme_override_constants/separation = 8
 
-[node name="Hint" type="Label" parent="HUD/Info/VBox" unique_id=1605323444]
+[node name="Hints" type="HBoxContainer" parent="HUD/Info/VBox"]
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+mouse_filter = 2
+theme_override_constants/separation = 8
 
 [node name="Overlay" type="PanelContainer" parent="HUD" unique_id=2065868384]
 visible = false
