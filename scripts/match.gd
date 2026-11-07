@@ -1163,7 +1163,8 @@ func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary
 			_striker_lefty = _needs_lefty(ball_pos, yaw)
 			mine.take_stance(ball_pos, yaw, course.ground_y(ball_pos), _striker_lefty)
 			_cam_yaw = yaw
-	if who != me:
+	# the hole card already says whose go the first one is
+	if who != me and not hole_card.visible:
 		_say("%s's shot" % _name(who))
 	if me != ball_peer:
 		_maybe_tip("striker" if who == me else "golfer")
@@ -1934,10 +1935,6 @@ func _maybe_tip(role: String) -> void:
 
 
 func _say(text: String) -> void:
-	# nothing happens while the hole card is up but the turn being announced,
-	# and the card already says whose go it is
-	if hole_card.visible:
-		return
 	message.text = text
 	_msg_timer = 2.4
 
