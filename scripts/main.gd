@@ -29,6 +29,10 @@ var _quitting := false
 @onready var preview_world: Node3D = $Lobby/Look/Preview/SubViewport/PreviewWorld
 @onready var settings_panel: Control = $SettingsPanel
 @onready var pause_panel: Control = $PausePanel
+@onready var backdrop_view: SubViewport = $Backdrop/SubViewport
+@onready var logo: Control = $Logo
+
+const TitleBackdropScene := preload("res://scenes/title_backdrop.tscn")
 
 
 func _ready() -> void:
@@ -48,6 +52,7 @@ func _ready() -> void:
 	name_edit.text = Settings.player_name
 	port_edit.text = str(Tuning.DEFAULT_PORT)
 	_init_settings_panel()
+	_show_title(true)
 
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
@@ -108,6 +113,7 @@ func leave(reason: String = "") -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	menu.visible = true
 	lobby.visible = false
+	_show_title(true)
 	_status(reason)
 
 
@@ -223,6 +229,7 @@ func _start_match(seed_value: int, p: Dictionary, first_hole: int) -> void:
 		match_node.finished.connect(func(): _end_match.rpc())
 	menu.visible = false
 	lobby.visible = false
+	_show_title(false)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -235,11 +242,23 @@ func _end_match() -> void:
 
 #region Menu
 
+## The title screen: a live backyard behind the logo, menu and how-to card.
+func _show_title(on: bool) -> void:
+	for n in [$Backdrop, $Scrim, logo, $Footer]:
+		n.visible = on
+	for c in backdrop_view.get_children():
+		c.queue_free()
+	if on:
+		backdrop_view.add_child(TitleBackdropScene.instantiate())
+		logo.drop_in()
+		$Menu/LocalRow/LocalButton.grab_focus.call_deferred()
+
 func _show_lobby() -> void:
 	if match_node != null:
 		return
 	menu.visible = false
 	lobby.visible = true
+	_show_title(false)
 	if _preview == null:
 		_refresh_preview()
 	var lines := PackedStringArray()
@@ -316,11 +335,15 @@ func _on_steam_join_pressed() -> void:
 
 func _on_local_pressed() -> void:
 	_take_name()
+	# the title's backyard goes first, so the browser isn't drawing two worlds
+	_show_title(false)
 	var game := LocalGameScene.instantiate()
 	add_child(game)
 	move_child(game, settings_panel.get_index())
 	menu.visible = false
-	game.closed.connect(func(): menu.visible = true)
+	game.closed.connect(func():
+		menu.visible = true
+		_show_title(true))
 	game.start($Menu/LocalRow/PlayerCount.get_selected_id())
 
 

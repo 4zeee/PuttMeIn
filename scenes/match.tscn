@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://urg1vilhnuxo" path="res://scripts/ui/power_meter.gd" id="9_jatkr"]
 [ext_resource type="PackedScene" uid="uid://8vygk7np4tcy" path="res://scenes/ink.tscn" id="10_ink1"]
 [ext_resource type="PackedScene" uid="uid://b3cwrlnjrjuqe" path="res://scenes/ui/keycap.tscn" id="11_key"]
+[ext_resource type="FontFile" uid="uid://ci0sokk3lbx5n" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="12_font"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ajgpd"]
 shading_mode = 0
@@ -48,21 +49,29 @@ content_margin_left = 26.0
 content_margin_top = 26.0
 content_margin_right = 26.0
 content_margin_bottom = 26.0
-bg_color = Color(0.08, 0.1, 0.14, 0.92)
+bg_color = Color(0.078, 0.102, 0.141, 1)
+border_width_bottom = 6
+border_color = Color(0.039, 0.055, 0.078, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready"]
+content_margin_bottom = 6.0
 bg_color = Color(0.247, 0.749, 0.353, 1)
+border_width_bottom = 6
+border_color = Color(0.14, 0.53, 0.23, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready_hover"]
+content_margin_bottom = 6.0
 bg_color = Color(0.33, 0.83, 0.44, 1)
+border_width_bottom = 6
+border_color = Color(0.14, 0.53, 0.23, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -276,9 +285,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -0.5
-offset_top = 150.0
+offset_top = 250.0
 offset_right = 0.5
-offset_bottom = 205.0
+offset_bottom = 305.0
 grow_horizontal = 2
 theme_type_variation = &"DisplayLabel"
 theme_override_constants/outline_size = 12
@@ -532,29 +541,38 @@ theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="HUD/Shop/VBox" unique_id=1959682436]
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
+theme_type_variation = &"DisplayLabel"
+theme_override_font_sizes/font_size = 40
 text = "THE PRO SHOP"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="HUD/Shop/VBox" unique_id=427960665]
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+custom_minimum_size = Vector2(660, 0)
+theme_override_colors/font_color = Color(0.79, 0.83, 0.88, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 22
 text = "Points are your score AND your money. Every buy costs you the lead."
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Points" type="Label" parent="HUD/Shop/VBox" unique_id=1156397852]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"DisplayLabel"
+theme_override_colors/font_color = Color(1, 0.78, 0.1, 1)
+theme_override_font_sizes/font_size = 30
 text = "You have 0 points"
 horizontal_alignment = 1
 
 [node name="Items" type="VBoxContainer" parent="HUD/Shop/VBox" unique_id=1457887295]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 
 [node name="Timer" type="Label" parent="HUD/Shop/VBox" unique_id=1520475292]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"DisplayLabel"
+theme_override_colors/font_color = Color(0.79, 0.83, 0.88, 1)
+theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
 
 [node name="ReadyButton" type="Button" parent="HUD/Shop/VBox" unique_id=1754579510]
@@ -564,7 +582,8 @@ theme_override_colors/font_color = Color(0.08, 0.16, 0.1, 1)
 theme_override_colors/font_hover_color = Color(0.08, 0.16, 0.1, 1)
 theme_override_colors/font_pressed_color = Color(0.08, 0.16, 0.1, 1)
 theme_override_colors/font_disabled_color = Color(0.85, 0.95, 0.87, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("12_font")
+theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_ready")
 theme_override_styles/hover = SubResource("StyleBoxFlat_ready_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_ready_hover")

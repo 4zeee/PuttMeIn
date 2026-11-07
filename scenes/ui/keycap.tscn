@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b3cwrlnjrjuqe"]
 
 [node name="Keycap" type="Label"]
+custom_minimum_size = Vector2(0, 32)
 size_flags_vertical = 4
 theme_type_variation = &"Keycap"
 text = "WASD"

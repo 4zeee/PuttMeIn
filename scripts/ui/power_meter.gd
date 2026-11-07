@@ -34,8 +34,12 @@ func effective(p: float) -> float:
 
 func _draw() -> void:
 	var bar := Rect2(size.x - BAR_W, TOP, BAR_W, size.y - TOP)
-	draw_style_box(_box(INK, 0, 10), bar.grow(4))
-	draw_style_box(_box(Color(1, 1, 1, 0.14), 0, 8), bar)
+	var track := _box(Color(INK, 0.55), 0, 10)
+	track.border_color = Color(CREAM, 0.6)
+	track.set_border_width_all(2)
+	draw_style_box(track, bar.grow(4))
+	for q in [0.25, 0.5, 0.75]:
+		draw_rect(Rect2(bar.position.x + 6, bar.end.y - bar.size.y * q - 1.5, BAR_W - 12, 3), Color(CREAM, 0.5))
 	var e := effective(power)
 	if e > 0.01:
 		var fill := Rect2(bar.position.x, bar.end.y - bar.size.y * e, bar.size.x, bar.size.y * e)
@@ -60,8 +64,8 @@ func _draw() -> void:
 		label = "HOLD + PULL"
 	if label == "":
 		return
-	draw_string_outline(_font, Vector2(0, 30), label, HORIZONTAL_ALIGNMENT_RIGHT, size.x, 26, 10, INK)
-	draw_string(_font, Vector2(0, 30), label, HORIZONTAL_ALIGNMENT_RIGHT, size.x, 26, Color.WHITE)
+	draw_string_outline(_font, Vector2(0, 30), label, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6, 26, 10, INK)
+	draw_string(_font, Vector2(0, 30), label, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6, 26, Color.WHITE)
 
 
 func _box(c: Color, border: int, radius: int) -> StyleBoxFlat:

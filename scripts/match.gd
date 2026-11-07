@@ -42,6 +42,7 @@ const KeycapScene := preload("res://scenes/ui/keycap.tscn")
 const READY_TIMEOUT := 8.0
 const HOLE_CARD_TIME := 2.8
 const GREY := Color(0.54, 0.58, 0.65)
+const PIP_EMPTY := Color(0.353, 0.392, 0.459)
 const DANGER := Color(1.0, 0.31, 0.31)
 const MATCH_OVER_PAUSE := 10.0
 
@@ -1867,7 +1868,7 @@ func _refresh_shop() -> void:
 	var mine: Dictionary = inventory.get(me, {"sticks": [Tuning.STICK_WOOD], "abilities": [], "cues": [], "jumps": 0})
 	var as_ball := me == shop_ball
 	var bought := int(mine.get("bought", 0))
-	shop_points.text = "You have %d points" % pts
+	shop_points.text = "%d POINTS" % pts
 	if not Tuning.SHOP_OPEN:
 		shop.get_node("VBox/Subtitle").text = "Work in progress: nothing's for sale yet. Hit Ready to play on."
 		return
@@ -1933,6 +1934,10 @@ func _maybe_tip(role: String) -> void:
 
 
 func _say(text: String) -> void:
+	# nothing happens while the hole card is up but the turn being announced,
+	# and the card already says whose go it is
+	if hole_card.visible:
+		return
 	message.text = text
 	_msg_timer = 2.4
 
@@ -1963,6 +1968,16 @@ func _update_hud(delta: float) -> void:
 		fade.tween_callback(func(): hole_card.visible = false)
 	if hole_card.visible and phase not in [Phase.AIM, Phase.WAITING]:
 		hole_card.visible = false
+	# the ball's cup marker waits for the card, and nameplates stay off the bottom of the screen
+	camera.set_cull_mask_value(Hole.MARKER_LAYER, me == ball_peer and not hole_card.visible and phase != Phase.SHOP)
+	var tall := camera.get_viewport().get_visible_rect().size.y
+	for p in avatars:
+		var g: Golfer = avatars[p]
+		var tag: Node3D = g.get_node("NameLabel")
+		var shown: bool = p != me and g.visible
+		if shown and not camera.is_position_behind(tag.global_position):
+			shown = camera.unproject_position(tag.global_position).y < tall * 0.8
+		tag.visible = shown
 	if _tip_timer > 0.0:
 		_tip_timer -= delta
 		tip.modulate.a = clampf(_tip_timer / 0.8, 0.0, 1.0)
@@ -1972,7 +1987,7 @@ func _update_hud(delta: float) -> void:
 	status.visible = not shopping and phase != Phase.WAITING
 	score_rows.visible = not shopping and not hole_card.visible and not overlay.visible
 	if shopping:
-		shop_timer.text = "Hole %d of %d next   --   %ds" % [round_idx + 2, rounds_total, ceili(turn_left)]
+		shop_timer.text = "HOLE %d OF %d NEXT   %ds" % [round_idx + 2, rounds_total, ceili(turn_left)]
 	else:
 		_update_status()
 	_update_scores()
@@ -2052,7 +2067,7 @@ func _update_status() -> void:
 	shot = clampi(shot, 1, Tuning.STROKE_CAP)
 	for k in stroke_pips.get_child_count():
 		var pip: Control = stroke_pips.get_child(k)
-		pip.modulate = Color.WHITE if k < shot - 1 else (ShopItem.CUE_COLOR if k == shot - 1 else AbilityCard.EMPTY)
+		pip.modulate = Color.WHITE if k < shot - 1 else (ShopItem.CUE_COLOR if k == shot - 1 else PIP_EMPTY)
 	var sink: int = Rules.hole_points(-1, ball_peer, true, shot).get(-1, 0)
 	var ball_pts: int = Rules.hole_points(0, ball_peer, false, strokes).get(ball_peer, 0)
 	sink_label.text = "SINK +%d" % sink

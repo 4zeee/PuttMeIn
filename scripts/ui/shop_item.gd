@@ -8,7 +8,8 @@ const CUE_COLOR := Color(1.0, 0.78, 0.1)
 
 @onready var _stripe: ColorRect = $Stripe
 @onready var _tag: Label = $Tag
-@onready var _label: Label = $Label
+@onready var _name: Label = $Text/Name
+@onready var _label: Label = $Text/Label
 @onready var _button: Button = $BuyButton
 
 
@@ -16,15 +17,16 @@ func set_side(ball: bool) -> void:
 	var c := BALL_COLOR if ball else CUE_COLOR
 	_stripe.color = c
 	_tag.text = "BALL" if ball else "CUE"
-	_tag.add_theme_color_override("font_color", c)
+	_name.add_theme_color_override("font_color", c)
 
 
 ## key is the number key that sets it off, if it has one.
 func show_item(item: Dictionary, owned: bool, points: int, key: String = "") -> void:
-	var name_text: String = item["name"]
+	var name_text := str(item["name"]).to_upper()
 	if key != "":
 		name_text = "[%s] %s" % [key, name_text]
-	_label.text = "%s  --  %s" % [name_text, item["blurb"]]
+	_name.text = name_text
+	_label.text = item["blurb"]
 	var price: int = item["price"]
 	if owned:
 		_button.text = "OWNED"
@@ -32,26 +34,27 @@ func show_item(item: Dictionary, owned: bool, points: int, key: String = "") -> 
 		_button.add_theme_color_override("font_disabled_color", _stripe.color)
 		var tint := StyleBoxFlat.new()
 		tint.bg_color = Color(_stripe.color, 0.25)
-		tint.set_corner_radius_all(4)
+		tint.set_corner_radius_all(8)
 		_button.add_theme_stylebox_override("disabled", tint)
 	elif points < price:
-		_button.text = "%d (need %d)" % [price, price - points]
+		_button.text = str(price)
 		_button.disabled = true
 	else:
-		_button.text = "Buy  %d" % price
+		_button.text = str(price)
 
 
 ## You've bought all you can this visit.
 func sold_out() -> void:
 	if not _button.disabled:
-		_button.text = "That's your lot"
+		_button.text = "MAXED"
 		_button.disabled = true
 
 
 ## Something that isn't in the game yet.
 func show_coming(item_name: String) -> void:
-	_label.text = "%s  --  work in progress" % item_name
-	_button.text = "Coming soon"
+	_name.text = item_name.to_upper()
+	_label.text = "work in progress"
+	_button.text = "SOON"
 	_button.disabled = true
 
 

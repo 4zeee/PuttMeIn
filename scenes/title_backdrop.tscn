@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://darq4ddki464t"]
+
+[ext_resource type="Script" uid="uid://cjm5pa1peylw1" path="res://scripts/title_backdrop.gd" id="1_title"]
+[ext_resource type="PackedScene" uid="uid://cxcscbxxinw3s" path="res://scenes/holes/backyard.tscn" id="2_yard"]
+[ext_resource type="Environment" uid="uid://bf4xdw7jct6d7" path="res://environments/day.tres" id="3_day"]
+[ext_resource type="PackedScene" uid="uid://8vygk7np4tcy" path="res://scenes/ink.tscn" id="4_ink"]
+
+[node name="TitleBackdrop" type="Node3D"]
+script = ExtResource("1_title")
+
+[node name="Backyard" parent="." instance=ExtResource("2_yard")]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8660254, 0.38302222, -0.32139382, 0, 0.64278764, 0.76604444, 0.5, -0.66341394, 0.5566704, 0, 0, 0)
+shadow_enabled = true
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 1.45
+light_angular_distance = 0.3
+directional_shadow_max_distance = 80.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 12)
+environment = ExtResource("3_day")
+current = true
+fov = 50.0
+far = 1000.0
+
+[node name="Ink" parent="Camera3D" instance=ExtResource("4_ink")]

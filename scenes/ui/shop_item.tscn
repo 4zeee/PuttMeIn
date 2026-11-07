@@ -1,32 +1,107 @@
 [gd_scene format=3 uid="uid://bkysoifeyr4v4"]
 
 [ext_resource type="Script" uid="uid://buawa4cakvijf" path="res://scripts/ui/shop_item.gd" id="1_strbt"]
+[ext_resource type="FontFile" uid="uid://ci0sokk3lbx5n" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="2_font"]
 
-[node name="ShopItem" type="HBoxContainer" unique_id=81295868]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_buy"]
+content_margin_bottom = 4.0
+bg_color = Color(0.957, 0.945, 0.91, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.078, 0.102, 0.141, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_buy_hover"]
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.078, 0.102, 0.141, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_buy_pressed"]
+content_margin_top = 3.0
+bg_color = Color(0.9, 0.88, 0.83, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.078, 0.102, 0.141, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_buy_off"]
+bg_color = Color(0.227, 0.259, 0.314, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[node name="ShopItem" type="HBoxContainer"]
+theme_override_constants/separation = 12
 script = ExtResource("1_strbt")
 
-[node name="Stripe" type="ColorRect" parent="." unique_id=1284519730]
+[node name="Stripe" type="ColorRect" parent="."]
 custom_minimum_size = Vector2(6, 0)
 layout_mode = 2
 color = Color(1, 0.78, 0.1, 1)
 
-[node name="Tag" type="Label" parent="." unique_id=602913847]
-custom_minimum_size = Vector2(52, 0)
+[node name="Tag" type="Label" parent="."]
+visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
 text = "CUE"
-horizontal_alignment = 1
 
-[node name="Label" type="Label" parent="." unique_id=1721367604]
+[node name="Text" type="VBoxContainer" parent="."]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 19
-autowrap_mode = 3
-text = "Big swing  --  this shot goes half as far again"
+theme_override_constants/separation = 0
 
-[node name="BuyButton" type="Button" parent="." unique_id=1149910543]
-custom_minimum_size = Vector2(170, 48)
+[node name="Name" type="Label" parent="Text"]
 layout_mode = 2
-text = "Buy  40"
+theme_type_variation = &"DisplayLabel"
+theme_override_colors/font_color = Color(1, 0.78, 0.1, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+text = "BIG SWING"
+
+[node name="Label" type="Label" parent="Text"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.79, 0.83, 0.88, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 22
+text = "this shot goes half as far again"
+autowrap_mode = 3
+
+[node name="BuyButton" type="Button" parent="."]
+custom_minimum_size = Vector2(110, 44)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.078, 0.102, 0.141, 1)
+theme_override_colors/font_hover_color = Color(0.078, 0.102, 0.141, 1)
+theme_override_colors/font_pressed_color = Color(0.078, 0.102, 0.141, 1)
+theme_override_colors/font_focus_color = Color(0.078, 0.102, 0.141, 1)
+theme_override_colors/font_disabled_color = Color(0.42, 0.45, 0.5, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_buy_off")
+theme_override_styles/hover = SubResource("StyleBoxFlat_buy_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_buy_pressed")
+theme_override_styles/normal = SubResource("StyleBoxFlat_buy")
+text = "40"
 
 [connection signal="pressed" from="BuyButton" to="." method="_on_buy_button_pressed"]
