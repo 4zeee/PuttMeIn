@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://dkgljnn8ri08o"]
+
+[ext_resource type="Script" uid="uid://yqourlqjj134" path="res://scripts/holes/tee_mat.gd" id="1_mat"]
+[ext_resource type="Shader" uid="uid://d2i4s5cqx5b5b" path="res://shaders/toon.gdshader" id="2_toon"]
+[ext_resource type="FontFile" uid="uid://ci0sokk3lbx5n" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="3_font"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_border"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/base_color = Color(0.949, 0.949, 0.949, 1)
+shader_parameter/grain = 0.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_border"]
+size = Vector3(4, 0.05, 3.6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_top"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/base_color = Color(0.184, 0.478, 0.247, 1)
+shader_parameter/grain = 0.04
+shader_parameter/grain_scale = 6.0
+shader_parameter/outlined = false
+
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+size = Vector3(3.68, 0.06, 3.28)
+
+[node name="TeeMat" type="Node3D"]
+script = ExtResource("1_mat")
+
+[node name="Border" type="MeshInstance3D" parent="."]
+material_override = SubResource("ShaderMaterial_border")
+mesh = SubResource("BoxMesh_border")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+material_override = SubResource("ShaderMaterial_top")
+mesh = SubResource("BoxMesh_top")
+
+[node name="Print" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.045, 1.05)
+modulate = Color(0.95, 0.95, 0.9, 0.85)
+outline_modulate = Color(0, 0, 0, 0)
+text = "WELCOM"
+font = ExtResource("3_font")
+font_size = 96
+outline_size = 0
+pixel_size = 0.004

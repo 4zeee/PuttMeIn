@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" uid="uid://sa0mqy18o8ab" path="res://assets/stylized-nature/CommonTree_3.gltf" id="23_7b6br"]
 [ext_resource type="PackedScene" uid="uid://bkmmtxaab5ycr" path="res://assets/stylized-nature/CommonTree_4.gltf" id="24_cvikr"]
 [ext_resource type="PackedScene" uid="uid://djr2ctb6jisug" path="res://assets/stylized-nature/CommonTree_5.gltf" id="25_hilxq"]
+[ext_resource type="PackedScene" uid="uid://dkgljnn8ri08o" path="res://scenes/props/tee_mat.tscn" id="90_teemat"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4uq8w"]
 size = Vector3(480, 2.2, 500)
@@ -1264,9 +1265,8 @@ metadata/zone = "tee"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TeeMat" unique_id=1744380450]
 shape = SubResource("BoxShape3D_1tjr6")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="TeeMat" unique_id=924147228]
-material_override = SubResource("ShaderMaterial_1osyh")
-mesh = SubResource("BoxMesh_p6ghs")
+[node name="Mat" parent="TeeMat" instance=ExtResource("90_teemat")]
+text = "KEEP OF THE ROOF"
 
 [node name="BridgeRoute" type="Path3D" parent="." unique_id=2034200902]
 curve = SubResource("Curve3D_4fetk")

@@ -26,6 +26,7 @@
 [ext_resource type="Material" uid="uid://devpv3ln0xsnu" path="res://materials/grass_blades.tres" id="25_pqe7w"]
 [ext_resource type="Script" uid="uid://b4veonutahfc2" path="res://scripts/holes/grass_field.gd" id="26_vraj4"]
 [ext_resource type="PackedScene" uid="uid://bpxsfcvlr6i8c" path="res://scenes/bean.tscn" id="28_5gl48"]
+[ext_resource type="PackedScene" uid="uid://dkgljnn8ri08o" path="res://scenes/props/tee_mat.tscn" id="90_teemat"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_o1sgf"]
 size = Vector3(500, 2.2, 530)
@@ -1391,6 +1392,7 @@ green = Vector3(-2, -32.4, 7.5)
 fall_y = -4.0
 putting = true
 shot_boost = 1.3
+cap_color = Color(1, 0.945, 0.839, 1)
 
 [node name="Lawn" type="StaticBody3D" parent="." unique_id=1824795189]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -1.9, -25)
@@ -1759,9 +1761,8 @@ metadata/zone = "tee"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TeeMat" unique_id=1168309955]
 shape = SubResource("BoxShape3D_wo641")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="TeeMat" unique_id=1934856668]
-material_override = SubResource("ShaderMaterial_r8b47")
-mesh = SubResource("BoxMesh_6s15f")
+[node name="Mat" parent="TeeMat" instance=ExtResource("90_teemat")]
+text = "WELCOM"
 
 [node name="Yard" type="Node3D" parent="." unique_id=928430394]
 
@@ -2931,6 +2932,7 @@ offsets = PackedFloat32Array(-3.35, 3.35)
 skip = Array[Rect2]([Rect2(-20.8, -29.7, 1.6, 2)])
 seed_value = 4
 planks = false
+bank_plants = true
 
 [node name="TeeFence" type="Node3D" parent="." unique_id=489640392]
 script = ExtResource("13_ncibi")

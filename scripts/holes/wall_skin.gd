@@ -23,6 +23,19 @@ const TOON := preload("res://shaders/toon.gdshader")
 ## Off where the wall underneath is the one you see; the colliders stay.
 @export var planks := true
 @export var solid_thickness := 0.7
+## Posts on the outside of a lane's walls and a soft shadow where the walls
+## meet the floor. Only for walls either side of a lane, not loops.
+@export var trim := true
+@export var post_every := 2.4
+## Tall grass and flowers along the outside, where the mower can't reach.
+@export var bank_plants := false
+
+const PLANTS := [
+	preload("res://assets/stylized-nature/Grass_Common_Tall.gltf"),
+	preload("res://assets/stylized-nature/Grass_Common_Tall.gltf"),
+	preload("res://assets/stylized-nature/Flower_3_Group.gltf"),
+	preload("res://assets/stylized-nature/Bush_Common_Flowers.gltf"),
+]
 
 var _rng := RandomNumberGenerator.new()
 var _mats := {}
@@ -32,6 +45,11 @@ func _ready() -> void:
 	_rng.seed = seed_value
 	if solid:
 		_colliders()
+	if trim and offsets.size() == 2:
+		_posts()
+		_contact_shade()
+		if bank_plants:
+			_plants()
 	if not planks:
 		return
 	var rows: Array = []
@@ -84,6 +102,109 @@ func _colliders() -> void:
 				cs.transform = Transform3D(frame.basis, frame.origin + Vector3.UP * (base + (height - base) * 0.5))
 				body.add_child(cs)
 			at += long
+
+
+## The hole's cap colour, so the posts match the rail they hold up.
+func _cap_color() -> Color:
+	var hole := _hole()
+	return hole.cap_color if hole != null else Color("fff1d6")
+
+
+## Square posts along the outside of each wall, like a real course's rail.
+func _posts() -> void:
+	var xfs: Array = []
+	var length := curve.get_baked_length()
+	for off in offsets:
+		var out := signf(off) * (thickness * 0.5 + 0.08)
+		var at := post_every * 0.5
+		var k := 0
+		while at < length - 0.3:
+			var frame := _frame(at, off + out)
+			if not _skipped(frame.origin):
+				var b := frame.basis
+				# one post in the hole has had a knock
+				if k == 7:
+					b = b.rotated(b.z, deg_to_rad(2.0))
+				var h := height - base + 0.12
+				xfs.append(Transform3D(b.scaled_local(Vector3(0.2, h, 0.2)), frame.origin + Vector3.UP * (base + h * 0.5)))
+			at += post_every
+			k += 1
+	_batch(xfs, _cap_color())
+
+
+func _plants() -> void:
+	var hole := _hole()
+	var length := curve.get_baked_length()
+	for off in offsets:
+		var at := _rng.randf_range(0.0, 1.5)
+		while at < length:
+			var out := signf(off) * (thickness * 0.5 + _rng.randf_range(0.4, 1.2))
+			var p := _frame(at, off + out).origin
+			at += 1.5 * _rng.randf_range(0.7, 1.3)
+			if _skipped(p) or (hole != null and _in_clear_area(hole, p)):
+				continue
+			if hole != null:
+				p.y = hole.ground_y(p)
+			var pick: PackedScene = PLANTS[_rng.randi() % PLANTS.size()]
+			var h := _rng.randf_range(0.5, 1.0)
+			var m := Art.fit(pick, Vector3(h * 2.0, h, h * 2.0), true, _rng.randf() * TAU)
+			m.position = p
+			add_child(m)
+
+
+## The hole's keep-clear areas (paths, the shed door), not the lane itself.
+func _in_clear_area(hole: Hole, p: Vector3) -> bool:
+	for r in hole.clear_areas:
+		if r.has_point(Vector2(p.x, p.z)):
+			return true
+	return hole.tee_box.grow(1.0).has_point(Vector2(p.x, p.z))
+
+
+func _hole() -> Hole:
+	var n := get_parent()
+	while n != null and not n is Hole:
+		n = n.get_parent()
+	return n as Hole
+
+
+## A dark strip on the floor along the foot of each wall, fading out, so the
+## walls sit on the lane instead of floating on it. Unlit, so it reads the
+## same in the browser where there's no ambient occlusion.
+func _contact_shade() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var length := curve.get_baked_length()
+	var ink := Color("1e2a4a")
+	for off in offsets:
+		var inside := off - signf(off) * solid_thickness * 0.5
+		var into := -signf(off) * 0.35
+		var at := 0.0
+		var prev: Array = []
+		while at <= length:
+			var a := _frame(at, inside)
+			var b := _frame(at, inside + into)
+			var lift := Vector3.UP * 0.01
+			var row := [a.origin + lift, b.origin + lift]
+			if not prev.is_empty() and not _skipped(a.origin):
+				st.set_color(Color(ink, 0.35)); st.add_vertex(prev[0])
+				st.set_color(Color(ink, 0.0)); st.add_vertex(prev[1])
+				st.set_color(Color(ink, 0.35)); st.add_vertex(row[0])
+				st.set_color(Color(ink, 0.0)); st.add_vertex(prev[1])
+				st.set_color(Color(ink, 0.0)); st.add_vertex(row[1])
+				st.set_color(Color(ink, 0.35)); st.add_vertex(row[0])
+			prev = row
+			at += 0.5
+	var mi := MeshInstance3D.new()
+	mi.name = "ContactShade"
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.vertex_color_use_as_albedo = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = m
+	add_child(mi)
 
 
 ## Position and facing (-z along the wall) at a distance along the curve.

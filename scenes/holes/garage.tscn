@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" uid="uid://sa0mqy18o8ab" path="res://assets/stylized-nature/CommonTree_3.gltf" id="24_sbwgr"]
 [ext_resource type="PackedScene" uid="uid://bkmmtxaab5ycr" path="res://assets/stylized-nature/CommonTree_4.gltf" id="25_g0iig"]
 [ext_resource type="PackedScene" uid="uid://djr2ctb6jisug" path="res://assets/stylized-nature/CommonTree_5.gltf" id="26_jewib"]
+[ext_resource type="PackedScene" uid="uid://dkgljnn8ri08o" path="res://scenes/props/tee_mat.tscn" id="90_teemat"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bn5fq"]
 size = Vector3(22, 1.96, 84)
@@ -1413,9 +1414,8 @@ metadata/zone = "tee"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TeeMat" unique_id=1569191462]
 shape = SubResource("BoxShape3D_2pibv")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="TeeMat" unique_id=112902561]
-material_override = SubResource("ShaderMaterial_ycy6n")
-mesh = SubResource("BoxMesh_fwh1e")
+[node name="Mat" parent="TeeMat" instance=ExtResource("90_teemat")]
+text = "NO PARKING"
 
 [node name="IroningBoard" type="StaticBody3D" parent="." unique_id=1412500570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, -49.25)
