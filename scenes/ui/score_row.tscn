@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://deb6lfywguxys" path="res://scripts/ui/score_row.gd" id="1_row"]
 
 [node name="ScoreRow" type="PanelContainer"]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(170, 0)
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 script = ExtResource("1_row")
@@ -13,17 +13,10 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Stripe" type="ColorRect" parent="HBox"]
-custom_minimum_size = Vector2(8, 22)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(1, 0.31, 0.64, 1)
-
 [node name="Name" type="Label" parent="HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "Player 1"
 text_overrun_behavior = 3
 

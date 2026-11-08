@@ -49,24 +49,19 @@ content_margin_left = 26.0
 content_margin_top = 26.0
 content_margin_right = 26.0
 content_margin_bottom = 26.0
-bg_color = Color(0.078, 0.102, 0.141, 1)
-border_width_bottom = 6
-border_color = Color(0.039, 0.055, 0.078, 1)
+bg_color = Color(0.957, 0.925, 0.84, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.165, 0.137, 0.125, 1)
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 1
+shadow_offset = Vector2(6, 7)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shoptimer"]
-content_margin_left = 18.0
-content_margin_top = 4.0
-content_margin_right = 18.0
-content_margin_bottom = 6.0
-bg_color = Color(0.165, 0.196, 0.247, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready"]
 content_margin_bottom = 6.0
@@ -177,107 +172,118 @@ offset_bottom = 56.0
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="HUD/Status"]
+[node name="Lines" type="VBoxContainer" parent="HUD/Status"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 0
 
-[node name="Hole" type="Label" parent="HUD/Status/HBox"]
+[node name="Hole" type="Label" parent="HUD/Status/Lines"]
 layout_mode = 2
 theme_type_variation = &"DisplayLabel"
-theme_override_font_sizes/font_size = 24
-text = "HOLE 1/3"
+theme_override_font_sizes/font_size = 26
+text = "hole 1 of 3, shot 1"
 
-[node name="Pips" type="HBoxContainer" parent="HUD/Status/HBox"]
+[node name="Pips" type="HBoxContainer" parent="HUD/Status/Lines"]
+visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Pip1" type="Panel" parent="HUD/Status/HBox/Pips"]
+[node name="Pip1" type="Panel" parent="HUD/Status/Lines/Pips"]
 custom_minimum_size = Vector2(12, 12)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Pip"
 
-[node name="Pip2" type="Panel" parent="HUD/Status/HBox/Pips"]
+[node name="Pip2" type="Panel" parent="HUD/Status/Lines/Pips"]
 custom_minimum_size = Vector2(12, 12)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Pip"
 
-[node name="Pip3" type="Panel" parent="HUD/Status/HBox/Pips"]
+[node name="Pip3" type="Panel" parent="HUD/Status/Lines/Pips"]
 custom_minimum_size = Vector2(12, 12)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Pip"
 
-[node name="Pip4" type="Panel" parent="HUD/Status/HBox/Pips"]
+[node name="Pip4" type="Panel" parent="HUD/Status/Lines/Pips"]
 custom_minimum_size = Vector2(12, 12)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Pip"
 
-[node name="Pip5" type="Panel" parent="HUD/Status/HBox/Pips"]
+[node name="Pip5" type="Panel" parent="HUD/Status/Lines/Pips"]
 custom_minimum_size = Vector2(12, 12)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Pip"
 
-[node name="Pip6" type="Panel" parent="HUD/Status/HBox/Pips"]
+[node name="Pip6" type="Panel" parent="HUD/Status/Lines/Pips"]
 custom_minimum_size = Vector2(12, 12)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Pip"
 
-[node name="Pip7" type="Panel" parent="HUD/Status/HBox/Pips"]
+[node name="Pip7" type="Panel" parent="HUD/Status/Lines/Pips"]
 custom_minimum_size = Vector2(12, 12)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Pip"
 
-[node name="Pip8" type="Panel" parent="HUD/Status/HBox/Pips"]
+[node name="Pip8" type="Panel" parent="HUD/Status/Lines/Pips"]
 custom_minimum_size = Vector2(12, 12)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"Pip"
 
-[node name="Sink" type="Label" parent="HUD/Status/HBox"]
+[node name="Sink" type="Label" parent="HUD/Status/Lines"]
 layout_mode = 2
 theme_type_variation = &"DisplayLabel"
+theme_override_constants/outline_size = 8
 theme_override_colors/font_color = Color(1, 0.78, 0.1, 1)
 theme_override_font_sizes/font_size = 22
 text = "SINK +80"
 
-[node name="BallPoints" type="Label" parent="HUD/Status/HBox"]
+[node name="BallPoints" type="Label" parent="HUD/Status/Lines"]
 layout_mode = 2
 theme_type_variation = &"DisplayLabel"
+theme_override_constants/outline_size = 8
 theme_override_colors/font_color = Color(1, 0.31, 0.64, 1)
 theme_override_font_sizes/font_size = 22
 text = "BALL +0"
 
-[node name="Timer" type="Label" parent="HUD/Status/HBox"]
-custom_minimum_size = Vector2(46, 0)
-layout_mode = 2
-theme_type_variation = &"DisplayLabel"
-theme_override_font_sizes/font_size = 26
-text = "20s"
-horizontal_alignment = 2
-
-[node name="Wind" type="Label" parent="HUD/Status/HBox"]
+[node name="Wind" type="Label" parent="HUD/Status/Lines"]
 visible = false
 layout_mode = 2
 theme_type_variation = &"DisplayLabel"
 theme_override_colors/font_color = Color(0.56, 0.83, 1, 1)
 theme_override_font_sizes/font_size = 20
 text = "WIND >"
+
+[node name="Clock" type="Label" parent="HUD"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -60.0
+offset_top = 6.0
+offset_right = 60.0
+offset_bottom = 60.0
+grow_horizontal = 2
+theme_type_variation = &"DisplayLabel"
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 42
+text = "20"
+horizontal_alignment = 1
 
 [node name="Scores" type="VBoxContainer" parent="HUD"]
 layout_mode = 1
@@ -339,7 +345,7 @@ offset_top = 76.0
 offset_right = 240.0
 offset_bottom = 260.0
 grow_horizontal = 2
-rotation = -0.026
+rotation = -0.044
 mouse_filter = 2
 theme_type_variation = &"HudCard"
 
@@ -348,37 +354,34 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Number" type="Label" parent="HUD/HoleCard/VBox"]
-layout_mode = 2
-theme_type_variation = &"DisplayLabel"
-theme_override_colors/font_color = Color(1, 0.78, 0.1, 1)
-theme_override_font_sizes/font_size = 24
-text = "HOLE 1 OF 3"
-horizontal_alignment = 1
-
 [node name="Name" type="Label" parent="HUD/HoleCard/VBox"]
 layout_mode = 2
-theme_type_variation = &"DisplayLabel"
-theme_override_constants/outline_size = 12
+theme_type_variation = &"PaperTitle"
 theme_override_font_sizes/font_size = 46
-text = "THE BACKYARD"
+text = "The Backyard"
+horizontal_alignment = 1
+
+[node name="Number" type="Label" parent="HUD/HoleCard/VBox"]
+layout_mode = 2
+theme_type_variation = &"PaperLabel"
+theme_override_colors/font_color = Color(0.36, 0.32, 0.3, 1)
+text = "hole 1 of 3"
 horizontal_alignment = 1
 
 [node name="Twist" type="Label" parent="HUD/HoleCard/VBox"]
 visible = false
 custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.79, 0.83, 0.88, 1)
+theme_type_variation = &"PaperLabel"
 theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Who" type="Label" parent="HUD/HoleCard/VBox"]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_type_variation = &"RoleTag"
-theme_override_font_sizes/font_size = 28
-text = "YOU'RE THE BALL!"
+theme_type_variation = &"PaperTitle"
+theme_override_font_sizes/font_size = 32
+text = "you're the ball"
 horizontal_alignment = 1
 
 [node name="Swap" type="HBoxContainer" parent="HUD/HoleCard/VBox"]
@@ -389,25 +392,16 @@ alignment = 1
 
 [node name="Take" type="Label" parent="HUD/HoleCard/VBox/Swap"]
 layout_mode = 2
-theme_type_variation = &"DisplayLabel"
-theme_override_colors/font_color = Color(0.957, 0.945, 0.91, 1)
+theme_type_variation = &"PaperLabel"
 theme_override_font_sizes/font_size = 26
-text = "TAKE THE"
-
-[node name="Device" parent="HUD/HoleCard/VBox/Swap" instance=ExtResource("11_key")]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "MOUSE"
+text = "you've got the mouse"
 
 [node name="Goal" type="Label" parent="HUD/HoleCard/VBox"]
 visible = false
 custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
-theme_type_variation = &"DisplayLabel"
-theme_override_colors/font_color = Color(0.957, 0.945, 0.91, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 22
-text = "STALL! YOU EARN +5 EVERY SHOT."
+theme_type_variation = &"PaperLabel"
+text = "Stay out of the cup."
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -558,6 +552,7 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
+rotation = 0.026
 theme_override_styles/panel = SubResource("StyleBoxFlat_gjxav")
 
 [node name="VBox" type="VBoxContainer" parent="HUD/Shop" unique_id=540183516]
@@ -566,27 +561,25 @@ theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="HUD/Shop/VBox" unique_id=1959682436]
 layout_mode = 2
-theme_type_variation = &"DisplayLabel"
+theme_type_variation = &"PaperTitle"
 theme_override_font_sizes/font_size = 40
-text = "THE PRO SHOP"
+text = "The Pro Shop"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="HUD/Shop/VBox" unique_id=427960665]
 layout_mode = 2
 custom_minimum_size = Vector2(660, 0)
-theme_override_colors/font_color = Color(0.79, 0.83, 0.88, 1)
-theme_override_constants/outline_size = 0
+theme_type_variation = &"PaperLabel"
 theme_override_font_sizes/font_size = 22
-text = "Points are your score AND your money. Every buy costs you the lead."
+text = "Your points are your score too, so whatever you buy comes off it."
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Points" type="Label" parent="HUD/Shop/VBox" unique_id=1156397852]
 layout_mode = 2
-theme_type_variation = &"DisplayLabel"
-theme_override_colors/font_color = Color(1, 0.78, 0.1, 1)
+theme_type_variation = &"PaperTitle"
 theme_override_font_sizes/font_size = 30
-text = "You have 0 points"
+text = "0 points"
 horizontal_alignment = 1
 
 [node name="Items" type="VBoxContainer" parent="HUD/Shop/VBox" unique_id=1457887295]
@@ -595,10 +588,8 @@ theme_override_constants/separation = 12
 
 [node name="Timer" type="Label" parent="HUD/Shop/VBox" unique_id=1520475292]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_type_variation = &"DisplayLabel"
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("StyleBoxFlat_shoptimer")
+theme_type_variation = &"PaperLabel"
+theme_override_colors/font_color = Color(0.36, 0.32, 0.3, 1)
 horizontal_alignment = 1
 
 [node name="ReadyButton" type="Button" parent="HUD/Shop/VBox" unique_id=1754579510]

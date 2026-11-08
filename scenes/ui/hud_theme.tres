@@ -1,77 +1,44 @@
 [gd_resource type="Theme" format=3 uid="uid://chlpnqusuce8r"]
 
 [ext_resource type="FontFile" uid="uid://ci0sokk3lbx5n" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="1_lilita"]
+[ext_resource type="FontFile" uid="uid://cqpkcxe8aas2u" path="res://assets/fonts/patrick-hand/PatrickHand-Regular.ttf" id="2_hand"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
-content_margin_left = 16.0
-content_margin_top = 6.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
-bg_color = Color(0.078, 0.102, 0.141, 0.88)
-border_width_bottom = 4
-border_color = Color(0.039, 0.055, 0.078, 0.9)
-corner_radius_top_left = 22
-corner_radius_top_right = 22
-corner_radius_bottom_right = 22
-corner_radius_bottom_left = 22
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-content_margin_left = 22.0
-content_margin_top = 12.0
-content_margin_right = 22.0
-content_margin_bottom = 14.0
-bg_color = Color(0.078, 0.102, 0.141, 1)
-border_width_bottom = 5
-border_color = Color(0.039, 0.055, 0.078, 0.9)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keycap"]
-content_margin_left = 10.0
-content_margin_top = 1.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0.957, 0.945, 0.91, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 5
-border_color = Color(0.078, 0.102, 0.141, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tag"]
-content_margin_left = 16.0
-content_margin_top = 2.0
-content_margin_right = 16.0
-content_margin_bottom = 6.0
-bg_color = Color(1, 0.78, 0.1, 1)
-border_width_bottom = 5
-border_color = Color(0.72, 0.53, 0.02, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ability"]
-content_margin_left = 8.0
-content_margin_top = 6.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-bg_color = Color(0.078, 0.102, 0.141, 0.92)
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+bg_color = Color(0.957, 0.925, 0.84, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(1, 0.31, 0.64, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+border_color = Color(0.165, 0.137, 0.125, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 1
+shadow_offset = Vector2(6, 7)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_token"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 0.31, 0.64, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.165, 0.137, 0.125, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pip"]
 bg_color = Color(1, 1, 1, 1)
@@ -81,30 +48,47 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [resource]
-Label/colors/font_outline_color = Color(0.078, 0.102, 0.141, 1)
+default_font = ExtResource("2_hand")
+default_font_size = 24
+Label/colors/font_outline_color = Color(0.165, 0.137, 0.125, 1)
 Label/constants/outline_size = 8
 DisplayLabel/base_type = &"Label"
 DisplayLabel/colors/font_color = Color(1, 1, 1, 1)
 DisplayLabel/constants/outline_size = 10
 DisplayLabel/font_sizes/font_size = 28
 DisplayLabel/fonts/font = ExtResource("1_lilita")
+PaperLabel/base_type = &"Label"
+PaperLabel/colors/font_color = Color(0.165, 0.137, 0.125, 1)
+PaperLabel/constants/outline_size = 0
+PaperLabel/font_sizes/font_size = 24
+PaperTitle/base_type = &"Label"
+PaperTitle/colors/font_color = Color(0.165, 0.137, 0.125, 1)
+PaperTitle/constants/outline_size = 0
+PaperTitle/font_sizes/font_size = 40
+PaperTitle/fonts/font = ExtResource("1_lilita")
 HudPill/base_type = &"PanelContainer"
-HudPill/styles/panel = SubResource("StyleBoxFlat_pill")
+HudPill/styles/panel = SubResource("StyleBoxEmpty_none")
 HudCard/base_type = &"PanelContainer"
 HudCard/styles/panel = SubResource("StyleBoxFlat_card")
 Keycap/base_type = &"Label"
-Keycap/colors/font_color = Color(0.078, 0.102, 0.141, 1)
-Keycap/constants/outline_size = 0
-Keycap/font_sizes/font_size = 20
+Keycap/colors/font_color = Color(1, 1, 1, 1)
+Keycap/constants/outline_size = 8
+Keycap/font_sizes/font_size = 22
 Keycap/fonts/font = ExtResource("1_lilita")
-Keycap/styles/normal = SubResource("StyleBoxFlat_keycap")
+Keycap/styles/normal = SubResource("StyleBoxEmpty_none")
 RoleTag/base_type = &"Label"
-RoleTag/colors/font_color = Color(0.078, 0.102, 0.141, 1)
-RoleTag/constants/outline_size = 0
-RoleTag/font_sizes/font_size = 30
+RoleTag/colors/font_color = Color(1, 0.78, 0.1, 1)
+RoleTag/constants/outline_size = 10
+RoleTag/font_sizes/font_size = 32
 RoleTag/fonts/font = ExtResource("1_lilita")
-RoleTag/styles/normal = SubResource("StyleBoxFlat_tag")
+RoleTag/styles/normal = SubResource("StyleBoxEmpty_none")
+Token/base_type = &"Label"
+Token/colors/font_color = Color(0.165, 0.137, 0.125, 1)
+Token/constants/outline_size = 0
+Token/font_sizes/font_size = 22
+Token/fonts/font = ExtResource("1_lilita")
+Token/styles/normal = SubResource("StyleBoxFlat_token")
 AbilityCard/base_type = &"PanelContainer"
-AbilityCard/styles/panel = SubResource("StyleBoxFlat_ability")
+AbilityCard/styles/panel = SubResource("StyleBoxEmpty_none")
 Pip/base_type = &"Panel"
 Pip/styles/panel = SubResource("StyleBoxFlat_pip")

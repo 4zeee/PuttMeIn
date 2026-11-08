@@ -244,7 +244,7 @@ func _end_match() -> void:
 
 ## The title screen: a live backyard behind the logo, menu and how-to card.
 func _show_title(on: bool) -> void:
-	for n in [$Backdrop, $Scrim, logo, $Footer]:
+	for n in [$Backdrop, logo, $Footer]:
 		n.visible = on
 	for c in backdrop_view.get_children():
 		c.queue_free()

@@ -55,13 +55,10 @@ func _draw() -> void:
 		var notch := Rect2(bar.position.x - 8, ly - 3, BAR_W + 16, 6)
 		draw_rect(notch.grow(2), INK)
 		draw_rect(notch, CREAM)
+	# the hint line under the role says how; this only says when
 	var label := ""
-	if wheel and stage == 0:
-		label = "CLICK!" if power >= Tuning.WHIFF_POWER else ("SCROLL / HOLD" if show_help else "")
-	elif stage == 1:
-		label = "LET GO!" if power >= Tuning.WHIFF_POWER else "PULL BACK"
-	elif show_help:
-		label = "HOLD + PULL"
+	if stage == 1:
+		label = "let go!" if power >= Tuning.WHIFF_POWER else "pull back"
 	if label == "":
 		return
 	draw_string_outline(_font, Vector2(0, 30), label, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6, 26, 10, INK)
