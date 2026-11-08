@@ -12,7 +12,7 @@ shader_parameter/base_color = Color(0.2, 0.45, 0.95, 1)
 top_radius = 0.17
 bottom_radius = 0.17
 height = 0.1
-radial_segments = 20
+radial_segments = 32
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wg8fg"]
 render_priority = 0
@@ -23,7 +23,7 @@ shader_parameter/base_color = Color(0.3, 0.3, 0.3, 1)
 top_radius = 0.02
 bottom_radius = 0.02
 height = 0.1
-radial_segments = 20
+radial_segments = 32
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_k8hia"]
 render_priority = 0

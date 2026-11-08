@@ -11,7 +11,7 @@ shader_parameter/base_color = Color(1, 1, 1, 1)
 top_radius = 0.15
 bottom_radius = 0.15
 height = 0.14
-radial_segments = 20
+radial_segments = 32
 
 [sub_resource type="SphereMesh" id="SphereMesh_pwvau"]
 radius = 0.21
