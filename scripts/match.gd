@@ -1989,7 +1989,7 @@ func _update_hud(delta: float) -> void:
 	score_rows.visible = not shopping and not hole_card.visible and not overlay.visible
 	if shopping:
 		shop_timer.text = "hole %d of %d in %ds" % [round_idx + 2, rounds_total, ceili(turn_left)]
-		shop_timer.add_theme_color_override("font_color", DANGER if turn_left <= 5.0 else Color.WHITE)
+		shop_timer.add_theme_color_override("font_color", DANGER if turn_left <= 5.0 else Color(0.36, 0.32, 0.3))
 	else:
 		_update_status()
 	_update_scores()
