@@ -26,6 +26,7 @@ const TOON := preload("res://shaders/toon.gdshader")
 ## Posts on the outside of a lane's walls and a soft shadow where the walls
 ## meet the floor. Only for walls either side of a lane, not loops.
 @export var trim := true
+@export var posts := false
 @export var post_every := 2.4
 ## Tall grass and flowers along the outside, where the mower can't reach.
 @export var bank_plants := false
@@ -46,7 +47,8 @@ func _ready() -> void:
 	if solid:
 		_colliders()
 	if trim and offsets.size() == 2:
-		_posts()
+		if posts:
+			_posts()
 		_contact_shade()
 		if bank_plants:
 			_plants()
