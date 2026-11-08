@@ -53,7 +53,7 @@ const HINTS := {
 	"shared": {
 		"striker": "mouse to aim, scroll for power, click to swing (or hold, pull back and let go)",
 		"golfer": "wait for your turn",
-		"ball": "WASD to steer, arrows to look round, R to ping, space to jump",
+		"ball": "WASD to steer, arrows to look round, R to ping",
 	},
 	"arrows": {
 		"striker": "LEFT/RIGHT aim   UP/DOWN loft   hold ENTER + DOWN to pull back, let go to swing",
@@ -2083,9 +2083,9 @@ func _update_status() -> void:
 	sink_label.text = "worth %d if it goes in" % sink
 	ball_points_label.text = "you've got %d" % ball_pts
 	# each number jumps the moment it changes
-	if _stake_sink >= 0 and sink < _stake_sink:
+	if _stake_sink >= 0 and sink < _stake_sink and sink_label.visible:
 		_pulse(sink_label, DANGER, "-%d" % (_stake_sink - sink))
-	if _stake_ball >= 0 and ball_pts > _stake_ball:
+	if _stake_ball >= 0 and ball_pts > _stake_ball and ball_points_label.visible:
 		_pulse(ball_points_label, ShopItem.BALL_COLOR, "+%d" % (ball_pts - _stake_ball))
 	_stake_sink = sink
 	_stake_ball = ball_pts
