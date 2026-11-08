@@ -11,13 +11,13 @@ shader_parameter/base_color = Color(1, 0.8, 0.15, 1)
 top_radius = 0.17
 bottom_radius = 0.17
 height = 0.1
-radial_segments = 32
+radial_segments = 20
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_7m38a"]
 top_radius = 0.0
 bottom_radius = 0.045
 height = 0.14
-radial_segments = 32
+radial_segments = 16
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lp7m0"]
 render_priority = 0

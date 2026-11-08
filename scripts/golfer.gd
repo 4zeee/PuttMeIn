@@ -9,7 +9,7 @@ const BALL_HEIGHT := 0.5       # where the club meets the ball
 const STANCE := 1.9            # how far to the side of the ball the golfer stands
 const CLUB_LENGTH := 1.0505    # the club model, top to bottom
 const CLUB_TOP := 0.2818
-const HAT_SCALE := 1.2         # the hats are made for a smaller head
+const HAT_SCALE := 1.35        # the hats are made for a smaller head
 # Swing angles, round the tilted swing plane. 0 is the club resting on the
 # ball, positive is the backswing over the right shoulder.
 const ADDRESS_DEG := 0.0
@@ -49,7 +49,6 @@ var _fall_speed := 0.0
 func _ready() -> void:
 	_fit_club()
 	Art.toonify(_club)
-	Bean.as_character(_club, false)
 	bean.grip = $Pivot/Swing/Grip
 	bean.set_color(shirt)
 	set_character(character_idx)
@@ -85,12 +84,10 @@ func wear(id: int) -> void:
 	for old in slot.get_children():
 		old.queue_free()
 	var h := Hats.make(id)
-	bean.show_tuft(h == null)
 	if h == null:
 		return
 	h.scale = Vector3.ONE * HAT_SCALE
 	slot.add_child(h)
-	Bean.as_character(h, true)
 
 
 func _physics_process(delta: float) -> void:

@@ -19,15 +19,10 @@ uniform float grain : hint_range(0.0, 0.5) = 0.015;
 uniform float grain_scale = 2.5;
 // decals lying on a surface (turf offcuts) turn this off so their edges get no ink
 uniform bool outlined = true;
-// what the screen ink reads from roughness: 1 for the world, 0.5 for the
-// characters (they get a silhouette of their own instead of lines inside)
-uniform float ink_id = 1.0;
 
 varying vec3 world_pos;
 varying float upright;      // 1 for walls, 0 for floors and roofs
 varying float local_y;
-// a shader that defines FACE declares `varying vec3 obj_pos` and a
-// face(inout vec3 c) before including this
 
 float hash(vec3 p) {
 	p = fract(p * 0.3183099 + 0.1);
@@ -48,9 +43,6 @@ float noise(vec3 x) {
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	local_y = VERTEX.y;
-#ifdef FACE
-	obj_pos = VERTEX;
-#endif
 	upright = 1.0 - smoothstep(0.45, 0.85, abs(normalize(MODEL_NORMAL_MATRIX * NORMAL).y));
 }
 
@@ -64,23 +56,14 @@ void fragment() {
 	float n = noise(world_pos * grain_scale) * 0.65 + noise(world_pos * grain_scale * 4.3) * 0.35;
 	c *= 1.0 + (n - 0.5) * 2.0 * grain;
 	c *= mix(1.0 - height_tint, 1.0 + height_tint * 0.6, clamp(local_y / height_top, 0.0, 1.0));
-#ifdef FACE
-	face(c);
-#endif
 	ALBEDO = c;
-	ROUGHNESS = outlined ? ink_id : 0.0;
+	ROUGHNESS = outlined ? 1.0 : 0.0;
 	SPECULAR = 0.0;
 }
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
-#ifdef FACE
-	// characters take cast shadows softly and only partly, so a hat brim
-	// doesn't cut a hard line across the face
-	float lit = smoothstep(terminator - softness, terminator + softness, ndl) * mix(1.0, smoothstep(0.05, 0.95, ATTENUATION), 0.6);
-#else
 	float lit = smoothstep(terminator - softness, terminator + softness, ndl) * smoothstep(0.25, 0.6, ATTENUATION);
-#endif
 	float hi = smoothstep(0.75 - softness, 0.75 + softness, ndl) * lit * highlight;
 	vec3 shade = mix(shade_color.rgb * (1.0 - shade_strength), vec3(1.0), lit) + hi;
 	// shadows go cool, and the edge where light turns to shade goes a little warm
