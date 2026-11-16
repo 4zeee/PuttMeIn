@@ -71,7 +71,6 @@ const JUMPS_BASE := 1
 const EXTRA_JUMP := {"name": "Extra jump", "blurb": "one more jump every shot", "price": 20}
 const EXTRA_JUMPS_MAX := 1
 const BOING_SPEED := 14.0
-const SHOP_TIME := 20.0
 const ROLE_TIPS := false          # the how-to popups at the start of a round, off for the itch build
 const SHOP_OPEN := true
 const SHOP_ALLOWANCE := 20        # everyone gets this much to spend each time the shop opens

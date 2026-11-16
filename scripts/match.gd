@@ -401,12 +401,12 @@ func _host_tick(delta: float) -> void:
 				else:
 					_start_round(round_idx + 1)
 		Phase.SHOP:
-			turn_left = maxf(0.0, Tuning.SHOP_TIME - (_t - _phase_t))
+			# no clock in the shop: the next hole starts once everyone hits ready
 			var everyone := true
 			for p in players:
 				if not _shop_ready.has(p):
 					everyone = false
-			if everyone or turn_left <= 0.0:
+			if everyone:
 				_start_round(round_idx + 1)
 		Phase.MATCH_OVER:
 			if _t - _phase_t >= MATCH_OVER_PAUSE:
@@ -912,14 +912,14 @@ func _ball_move(dir: Vector3, crawling: bool) -> void:
 func _start_shop(allowance := true) -> void:
 	phase = Phase.SHOP
 	_phase_t = _t
-	turn_left = Tuning.SHOP_TIME
+	turn_left = 0.0
 	_shop_ready = {}
 	for p in players:
 		if allowance:
 			scores[p] += Tuning.SHOP_ALLOWANCE
 		inventory[p]["bought"] = 0
 	_economy.rpc(scores, inventory, ability_uses, cue_uses)
-	_shop_opened.rpc(Tuning.SHOP_TIME, _ball_for(round_idx + 1), round_idx, rounds_total)
+	_shop_opened.rpc(_ball_for(round_idx + 1), round_idx, rounds_total)
 
 
 ## kind is "stick", "ability" (the ball's), "cue" or "jump". You can only buy
@@ -1121,7 +1121,7 @@ func _economy(new_scores: Dictionary, inv: Dictionary, uses: Dictionary, cues: D
 
 
 @rpc("authority", "call_local", "reliable")
-func _shop_opened(seconds: float, next_ball: int, last_round: int, total: int) -> void:
+func _shop_opened(next_ball: int, last_round: int, total: int) -> void:
 	phase = Phase.SHOP
 	round_idx = last_round
 	rounds_total = total
@@ -1129,7 +1129,7 @@ func _shop_opened(seconds: float, next_ball: int, last_round: int, total: int) -
 	_banner_timer = 0.0
 	hole_card.visible = false
 	camera.set_cull_mask_value(Hole.MARKER_LAYER, false)
-	turn_left = seconds
+	turn_left = 0.0
 	overlay.visible = false
 	shop.visible = true
 	ready_button.disabled = false
@@ -1988,8 +1988,7 @@ func _update_hud(delta: float) -> void:
 	timer_label.visible = status.visible
 	score_rows.visible = not shopping and not hole_card.visible and not overlay.visible
 	if shopping:
-		shop_timer.text = "hole %d of %d in %ds" % [round_idx + 2, rounds_total, ceili(turn_left)]
-		shop_timer.add_theme_color_override("font_color", DANGER if turn_left <= 5.0 else Color(0.36, 0.32, 0.3))
+		shop_timer.text = "hole %d of %d next" % [round_idx + 2, rounds_total]
 	else:
 		_update_status()
 	_update_scores()
