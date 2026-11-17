@@ -120,13 +120,16 @@ static func golfer_order(peer_ids: Array, ball_peer: int, round_idx: int) -> Arr
 	return ids.slice(shift) + ids.slice(0, shift)
 
 
-## The sinker scores more the fewer shots it took. The ball scores for every
-## shot it held out, sunk or not.
+## The sinker scores more the fewer shots it took, and every point it loses
+## goes to the ball. If it never goes in, nobody scores, so the ball wants to
+## go in in the end, just as late as it can.
 static func hole_points(sinker: int, ball_peer: int, holed: bool, strokes: int) -> Dictionary:
 	var pts := {}
+	if not holed:
+		return pts
 	if ball_peer != 0:
-		pts[ball_peer] = clampi(strokes, 0, Tuning.STROKE_CAP) * Tuning.POINTS_BALL_PER_SHOT
-	if holed and sinker != 0:
+		pts[ball_peer] = (maxi(strokes, 1) - 1) * Tuning.POINTS_PER_MISS
+	if sinker != 0:
 		pts[sinker] = maxi(Tuning.POINTS_HOLE_IN_ONE - (maxi(strokes, 1) - 1) * Tuning.POINTS_PER_MISS, 0)
 	return pts
 
@@ -217,7 +220,9 @@ static func simulate_shot(space: PhysicsDirectSpaceState3D, start: Vector3, v0: 
 				if into < 0.0:
 					v -= n * into
 			elif into < 0.0:
-				v -= n * into * (1.0 + Tuning.WALL_BOUNCE)
+				# sideways only, like the ball
+				var side := Vector3(n.x, 0.0, n.z).normalized()
+				v -= side * v.dot(side) * (1.0 + Tuning.WALL_BOUNCE)
 				if after_wall < 0.0:
 					after_wall = 0.0
 		# keep it on top of the floor; slow sweeps that start touching can slip in

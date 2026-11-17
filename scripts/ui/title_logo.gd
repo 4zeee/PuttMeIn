@@ -32,6 +32,7 @@ func _ready() -> void:
 
 func _add_word(word: String, color: Color, y: float) -> void:
 	var x := 0.0
+	var first := _letters.size()
 	for ch in word:
 		if ch == " ":
 			x += SIZE * 0.3
@@ -57,6 +58,11 @@ func _add_word(word: String, color: Color, y: float) -> void:
 		_letters.append(l)
 		_rest.append(pos)
 		x += l.size.x - 4.0
+	# each line sits in the middle of the logo's box
+	var shift := (size.x - x) * 0.5
+	for k in range(first, _letters.size()):
+		_rest[k].x += shift
+		_letters[k].position.x += shift
 
 
 ## The letters fall in one after another.

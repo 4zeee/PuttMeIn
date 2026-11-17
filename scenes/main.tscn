@@ -6,6 +6,7 @@
 [ext_resource type="Theme" uid="uid://chlpnqusuce8r" path="res://scenes/ui/hud_theme.tres" id="4_hud"]
 [ext_resource type="Script" uid="uid://cudv2bp2p5fpo" path="res://scripts/ui/title_logo.gd" id="5_logo"]
 [ext_resource type="FontFile" uid="uid://ci0sokk3lbx5n" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="7_font"]
+[ext_resource type="Texture2D" uid="uid://8ij4s1s11un" path="res://assets/ui/title/grass.svg" id="8_grass"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ball"]
 bg_color = Color(1, 1, 1, 1)
@@ -21,33 +22,33 @@ corner_radius_bottom_left = 15
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play"]
 content_margin_bottom = 6.0
-bg_color = Color(0.24, 0.75, 0.35, 1)
-border_width_bottom = 8
-border_color = Color(0.14, 0.53, 0.23, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+bg_color = Color(0.91, 0.278, 0.227, 1)
+border_width_bottom = 6
+border_color = Color(0.62, 0.165, 0.133, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_hover"]
 content_margin_bottom = 6.0
-bg_color = Color(0.34, 0.84, 0.45, 1)
-border_width_bottom = 8
-border_color = Color(0.14, 0.53, 0.23, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+bg_color = Color(0.949, 0.353, 0.298, 1)
+border_width_bottom = 6
+border_color = Color(0.62, 0.165, 0.133, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_pressed"]
 content_margin_top = 6.0
-bg_color = Color(0.24, 0.75, 0.35, 1)
+bg_color = Color(0.91, 0.278, 0.227, 1)
 border_width_bottom = 2
-border_color = Color(0.14, 0.53, 0.23, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+border_color = Color(0.62, 0.165, 0.133, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
@@ -74,7 +75,7 @@ script = ExtResource("1_0wfyh")
 [node name="Steam" type="Node" parent="." unique_id=1427501048]
 script = ExtResource("2_sugp2")
 
-[node name="Background" type="ColorRect" parent="." unique_id=1527456667]
+[node name="Background" type="TextureRect" parent="." unique_id=1527456667]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -82,36 +83,50 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.16, 0.36, 0.2, 1)
+texture = ExtResource("8_grass")
+stretch_mode = 1
 
-[node name="Backdrop" type="SubViewportContainer" parent="."]
+[node name="TitleRoot" type="Control" parent="." unique_id=1092837465]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -450.0
+offset_right = 800.0
+offset_bottom = 450.0
 grow_horizontal = 2
 grow_vertical = 2
+pivot_offset = Vector2(800, 450)
+mouse_filter = 2
+
+[node name="Stage" type="SubViewportContainer" parent="TitleRoot" unique_id=1820394756]
+layout_mode = 0
+offset_right = 1600.0
+offset_bottom = 900.0
 mouse_filter = 2
 stretch = true
 
-[node name="SubViewport" type="SubViewport" parent="Backdrop"]
+[node name="SubViewport" type="SubViewport" parent="TitleRoot/Stage" unique_id=1203948576]
 own_world_3d = true
+transparent_bg = true
 handle_input_locally = false
 msaa_3d = 2
 size = Vector2i(1600, 900)
 render_target_update_mode = 4
 
-[node name="Logo" type="Control" parent="."]
-layout_mode = 1
-anchor_left = 0.07
-anchor_right = 0.07
-offset_top = 70.0
-offset_right = 520.0
-offset_bottom = 300.0
+[node name="Logo" type="Control" parent="TitleRoot"]
+layout_mode = 0
+offset_left = 440.0
+offset_top = 60.0
+offset_right = 1160.0
+offset_bottom = 380.0
 mouse_filter = 2
 script = ExtResource("5_logo")
 
-[node name="Ball" type="Panel" parent="Logo"]
+[node name="Ball" type="Panel" parent="TitleRoot/Logo"]
 layout_mode = 0
 offset_right = 30.0
 offset_bottom = 30.0
@@ -134,18 +149,16 @@ theme_override_colors/font_color = Color(0.79, 0.83, 0.88, 1)
 theme_override_font_sizes/font_size = 22
 text = "class prototype"
 
-[node name="Menu" type="VBoxContainer" parent="." unique_id=2114520428]
-custom_minimum_size = Vector2(460, 0)
-layout_mode = 1
-anchor_left = 0.07
-anchor_right = 0.07
-offset_top = 344.0
-offset_right = 680.0
-offset_bottom = 760.0
+[node name="Menu" type="VBoxContainer" parent="TitleRoot" unique_id=2114520428]
+layout_mode = 0
+offset_left = 440.0
+offset_top = 330.0
+offset_right = 1160.0
+offset_bottom = 730.0
 theme = ExtResource("4_hud")
 theme_override_constants/separation = 18
 
-[node name="Title" type="Label" parent="Menu" unique_id=2069949144]
+[node name="Title" type="Label" parent="TitleRoot/Menu" unique_id=2069949144]
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 64
@@ -153,81 +166,75 @@ text = "PUTT ME IN"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Tagline" type="Label" parent="Menu" unique_id=628632966]
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "One of you is the ball and the rest of you have to putt it in."
-autowrap_mode = 3
-
-[node name="NameLabel" type="Label" parent="Menu" unique_id=1521756658]
+[node name="NameLabel" type="Label" parent="TitleRoot/Menu" unique_id=1521756658]
 visible = false
 layout_mode = 2
 text = "Your name"
 
-[node name="NameEdit" type="LineEdit" parent="Menu" unique_id=780905042]
+[node name="NameEdit" type="LineEdit" parent="TitleRoot/Menu" unique_id=780905042]
 visible = false
 layout_mode = 2
 
-[node name="IPLabel" type="Label" parent="Menu" unique_id=295811214]
+[node name="IPLabel" type="Label" parent="TitleRoot/Menu" unique_id=295811214]
 visible = false
 layout_mode = 2
 text = "Host IP (to join)"
 
-[node name="IPEdit" type="LineEdit" parent="Menu" unique_id=887670676]
+[node name="IPEdit" type="LineEdit" parent="TitleRoot/Menu" unique_id=887670676]
 visible = false
 layout_mode = 2
 text = "127.0.0.1"
 
-[node name="PortLabel" type="Label" parent="Menu" unique_id=604981220]
+[node name="PortLabel" type="Label" parent="TitleRoot/Menu" unique_id=604981220]
 visible = false
 layout_mode = 2
 text = "Port"
 
-[node name="PortEdit" type="LineEdit" parent="Menu" unique_id=1439188865]
+[node name="PortEdit" type="LineEdit" parent="TitleRoot/Menu" unique_id=1439188865]
 visible = false
 layout_mode = 2
 text = "7777"
 
-[node name="Buttons" type="HBoxContainer" parent="Menu" unique_id=1555078553]
+[node name="Buttons" type="HBoxContainer" parent="TitleRoot/Menu" unique_id=1555078553]
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HostButton" type="Button" parent="Menu/Buttons" unique_id=580779636]
+[node name="HostButton" type="Button" parent="TitleRoot/Menu/Buttons" unique_id=580779636]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Host a game"
 
-[node name="JoinButton" type="Button" parent="Menu/Buttons" unique_id=1224067642]
+[node name="JoinButton" type="Button" parent="TitleRoot/Menu/Buttons" unique_id=1224067642]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Join"
 
-[node name="SteamRow" type="HBoxContainer" parent="Menu" unique_id=1153475379]
+[node name="SteamRow" type="HBoxContainer" parent="TitleRoot/Menu" unique_id=1153475379]
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="SteamHostButton" type="Button" parent="Menu/SteamRow" unique_id=1689745482]
+[node name="SteamHostButton" type="Button" parent="TitleRoot/Menu/SteamRow" unique_id=1689745482]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Host on Steam (friends)"
 
-[node name="LobbyIdEdit" type="LineEdit" parent="Menu/SteamRow" unique_id=778552298]
+[node name="LobbyIdEdit" type="LineEdit" parent="TitleRoot/Menu/SteamRow" unique_id=778552298]
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "or paste a Steam lobby id"
 
-[node name="SteamJoinButton" type="Button" parent="Menu/SteamRow" unique_id=268738162]
+[node name="SteamJoinButton" type="Button" parent="TitleRoot/Menu/SteamRow" unique_id=268738162]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 8
 text = "Join"
 
-[node name="SteamNote" type="Label" parent="Menu" unique_id=1441685738]
+[node name="SteamNote" type="Label" parent="TitleRoot/Menu" unique_id=1441685738]
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
@@ -235,11 +242,12 @@ text = "Friends can also accept your Steam invite, or 'Join game' from your Stea
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="LocalRow" type="HBoxContainer" parent="Menu" unique_id=1307659421]
+[node name="LocalRow" type="HBoxContainer" parent="TitleRoot/Menu" unique_id=1307659421]
 layout_mode = 2
+alignment = 1
 theme_override_constants/separation = 10
 
-[node name="PlayerCount" type="OptionButton" parent="Menu/LocalRow" unique_id=471853906]
+[node name="PlayerCount" type="OptionButton" parent="TitleRoot/Menu/LocalRow" unique_id=471853906]
 visible = false
 custom_minimum_size = Vector2(140, 44)
 layout_mode = 2
@@ -252,22 +260,22 @@ popup/item_1/id = 3
 popup/item_2/text = "4 players"
 popup/item_2/id = 4
 
-[node name="LocalButton" type="Button" parent="Menu/LocalRow" unique_id=1998503417]
-custom_minimum_size = Vector2(260, 72)
+[node name="LocalButton" type="Button" parent="TitleRoot/Menu/LocalRow" unique_id=1998503417]
+custom_minimum_size = Vector2(320, 76)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.078, 0.102, 0.141, 1)
-theme_override_colors/font_hover_color = Color(0.078, 0.102, 0.141, 1)
-theme_override_colors/font_pressed_color = Color(0.078, 0.102, 0.141, 1)
-theme_override_colors/font_focus_color = Color(0.078, 0.102, 0.141, 1)
+theme_override_colors/font_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_hover_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_focus_color = Color(1, 0.957, 0.839, 1)
 theme_override_fonts/font = ExtResource("7_font")
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 40
 theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
 theme_override_styles/hover = SubResource("StyleBoxFlat_play_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_play_pressed")
 theme_override_styles/normal = SubResource("StyleBoxFlat_play")
 text = "PLAY"
 
-[node name="LocalHelp" type="Label" parent="Menu" unique_id=846201377]
+[node name="LocalHelp" type="Label" parent="TitleRoot/Menu" unique_id=846201377]
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
@@ -276,48 +284,48 @@ P2: arrows, ENTER, right SHIFT shove, comma / period, BACKSPACE pause (or a game
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="HowTo" type="PanelContainer" parent="Menu"]
+[node name="HowTo" type="PanelContainer" parent="TitleRoot/Menu"]
+custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
-size_flags_horizontal = 0
-rotation = 0.035
+size_flags_horizontal = 4
 mouse_filter = 2
 theme_type_variation = &"HudCard"
 
-[node name="VBox" type="VBoxContainer" parent="Menu/HowTo"]
+[node name="VBox" type="VBoxContainer" parent="TitleRoot/Menu/HowTo"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Head" type="Label" parent="Menu/HowTo/VBox"]
+[node name="Head" type="Label" parent="TitleRoot/Menu/HowTo/VBox"]
 layout_mode = 2
 theme_type_variation = &"PaperTitle"
 theme_override_font_sizes/font_size = 28
 text = "Sharing a keyboard"
 
-[node name="Ball" type="Label" parent="Menu/HowTo/VBox"]
+[node name="Ball" type="Label" parent="TitleRoot/Menu/HowTo/VBox"]
 layout_mode = 2
 theme_type_variation = &"PaperLabel"
-text = "The ball: WASD to steer, space to jump, 1 to 3 for powers."
+text = "The ball: WASD to steer, Space to jump, 1 or 2 for powers."
 
-[node name="Shooter" type="Label" parent="Menu/HowTo/VBox"]
+[node name="Shooter" type="Label" parent="TitleRoot/Menu/HowTo/VBox"]
 layout_mode = 2
 theme_type_variation = &"PaperLabel"
 text = "Hitting: mouse to aim, scroll for power, click to swing."
 
-[node name="Swap" type="Label" parent="Menu/HowTo/VBox"]
+[node name="Swap" type="Label" parent="TitleRoot/Menu/HowTo/VBox"]
 layout_mode = 2
 theme_type_variation = &"PaperLabel"
 theme_override_colors/font_color = Color(0.36, 0.32, 0.3, 1)
-text = "You switch roles every hole, so pass the mouse over."
+text = "You swap roles every hole, so pass the mouse."
 
-[node name="SettingsButton" type="Button" parent="Menu" unique_id=1720880208]
+[node name="SettingsButton" type="Button" parent="TitleRoot/Menu" unique_id=1720880208]
 visible = false
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Settings"
 
-[node name="Status" type="Label" parent="Menu" unique_id=157196461]
+[node name="Status" type="Label" parent="TitleRoot/Menu" unique_id=157196461]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
@@ -611,11 +619,11 @@ autowrap_mode = 3
 [connection signal="failed" from="Steam" to="." method="_on_steam_failed"]
 [connection signal="hosted" from="Steam" to="." method="_on_steam_hosted"]
 [connection signal="joined" from="Steam" to="." method="_on_steam_joined"]
-[connection signal="pressed" from="Menu/Buttons/HostButton" to="." method="_on_host_pressed"]
-[connection signal="pressed" from="Menu/Buttons/JoinButton" to="." method="_on_join_pressed"]
-[connection signal="pressed" from="Menu/SteamRow/SteamHostButton" to="." method="_on_steam_host_pressed"]
-[connection signal="pressed" from="Menu/SteamRow/SteamJoinButton" to="." method="_on_steam_join_pressed"]
-[connection signal="pressed" from="Menu/SettingsButton" to="." method="open_settings"]
+[connection signal="pressed" from="TitleRoot/Menu/Buttons/HostButton" to="." method="_on_host_pressed"]
+[connection signal="pressed" from="TitleRoot/Menu/Buttons/JoinButton" to="." method="_on_join_pressed"]
+[connection signal="pressed" from="TitleRoot/Menu/SteamRow/SteamHostButton" to="." method="_on_steam_host_pressed"]
+[connection signal="pressed" from="TitleRoot/Menu/SteamRow/SteamJoinButton" to="." method="_on_steam_join_pressed"]
+[connection signal="pressed" from="TitleRoot/Menu/SettingsButton" to="." method="open_settings"]
 [connection signal="pressed" from="Lobby/Buttons/StartButton" to="." method="start_match"]
 [connection signal="pressed" from="Lobby/Buttons/InviteButton" to="." method="_on_invite_pressed"]
 [connection signal="pressed" from="Lobby/Buttons/SettingsButton" to="." method="open_settings"]
@@ -634,4 +642,4 @@ autowrap_mode = 3
 [connection signal="pressed" from="PausePanel/VBox/ResumeButton" to="." method="close_pause"]
 [connection signal="pressed" from="PausePanel/VBox/SettingsButton" to="." method="open_settings"]
 [connection signal="pressed" from="PausePanel/VBox/LeaveButton" to="." method="_on_leave_match_pressed"]
-[connection signal="pressed" from="Menu/LocalRow/LocalButton" to="." method="_on_local_pressed"]
+[connection signal="pressed" from="TitleRoot/Menu/LocalRow/LocalButton" to="." method="_on_local_pressed"]

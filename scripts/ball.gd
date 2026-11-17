@@ -10,10 +10,12 @@ extends RigidBody3D
 signal came_to_rest
 signal hard_hit(dv: float)
 signal bounced(speed: float)   # off a wall
-signal wall_tricked(kind: int)   # an armed Boing or Glue went off on a wall
+signal wall_tricked(kind: int)   # an armed Glue went off on a wall
 
 const BeanScene := preload("res://scenes/bean.tscn")
 const MODEL_SCALE := 0.55      # a mini version of the player's bean
+const STICK_GAP := 0.3         # a rolling ball this close over the floor stays on it
+const STICK_OFF_STEPS := 20    # after a jump or a lofted shot, don't pull it back down
 
 var simulate := true
 var pose: int = Tuning.POSE_TUCK
@@ -31,9 +33,11 @@ var lean := 0.0                     # which way it's leaning into a roll, -1 lef
 var lean_time := 0.0                # seconds of leaning this shot
 var lean_mult := 1.0                # Turbo lean
 var steer_locked := false           # the shooter's Lockdown
-var wall_trick := -1                # an armed Boing or Glue, for the next wall (host only)
+var wall_trick := -1                # an armed Glue, for the next wall (host only)
 
 var _has_pending := false
+var _was_rolling := false
+var _stick_off := 0                # steps left where the ball is let off the floor
 var _lean_age := 0.0
 var _lean_shown := 0.0
 var _pending_velocity := Vector3.ZERO
@@ -266,6 +270,10 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		state.angular_velocity = _pending_spin
 		_last_velocity = _pending_velocity
 		_has_pending = false
+		# jumps, lofted shots and trampolines are meant to leave the floor
+		if _pending_velocity.y > 0.5:
+			_stick_off = STICK_OFF_STEPS
+			_was_rolling = false
 		return
 	var v := state.linear_velocity
 	var floor_n := Vector3.ZERO
@@ -278,12 +286,13 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			# triangles meet it can report a sideways normal, so ask the wall
 			# itself which way it faces.
 			n = _wall_normal(state, i, n)
+			# walls bounce the ball sideways only. Near the top of a wall the
+			# normal tips up a little, and a hard hit there threw the ball
+			# over it.
+			n = Vector3(n.x, 0.0, n.z).normalized()
 			var into := _last_velocity.dot(n)
 			if into < -0.5 and not walled:
-				var bounce := Tuning.WALL_BOUNCE
-				if wall_trick == Tuning.ABILITY_BOING:
-					bounce = Tuning.BOING_WALL_BOUNCE
-				v = _last_velocity - n * into * (1.0 + bounce)
+				v = _last_velocity - n * into * (1.0 + Tuning.WALL_BOUNCE)
 				if wall_trick == Tuning.ABILITY_GLUE:
 					v = Vector3.ZERO
 				if wall_trick >= 0:
@@ -296,10 +305,14 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if not walled and floor_n != Vector3.ZERO and _last_velocity.y > -2.0:
 		var n := floor_n.normalized()
 		# rolling, not landing: stay on the ground instead of hopping over the
-		# seams in the floor
+		# seams in the floor. A fast putt can catch a seam hard enough to be
+		# thrown a couple of metres up, so take off any lift the floor gave it
+		# this step, however big. A jump already had its lift last step, so
+		# that stays.
 		var up := v.dot(n)
-		if up > 0.0 and up < 1.5:
-			v -= n * up
+		var had := maxf(_last_velocity.dot(n), 0.0)
+		if up > had:
+			v -= n * (up - had)
 		# and keep the speed the drag says it should have. Where the floor's
 		# triangles meet the engine bleeds a bit off, so putts came up short of
 		# the line.
@@ -308,6 +321,20 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		var along := v - n * v.dot(n)
 		if along.length() > 0.05 and along.length() < should.length() and along.length() > should.length() * 0.7:
 			v += along.normalized() * (should.length() - along.length())
+	var rolling := not walled and floor_n != Vector3.ZERO and _last_velocity.y > -2.0
+	_stick_off = maxi(_stick_off - 1, 0)
+	if not rolling and _was_rolling and _stick_off == 0 and floor_n == Vector3.ZERO and not walled:
+		# a fast putt over the top of a climb used to take off and sail over
+		# the walls. If the floor is still just under it, keep it on the floor.
+		var q := PhysicsRayQueryParameters3D.create(state.transform.origin,
+			state.transform.origin + Vector3.DOWN * (Tuning.BALL_RADIUS + STICK_GAP), collision_mask, [get_rid()])
+		var hit := state.get_space_state().intersect_ray(q)
+		if not hit.is_empty() and hit.normal.y >= 0.7:
+			var away := v.dot(hit.normal)
+			if away > 0.0:
+				v -= hit.normal * away
+			rolling = true
+	_was_rolling = rolling
 	state.linear_velocity = v
 	var dv := (v - _last_velocity).length()
 	_last_velocity = v

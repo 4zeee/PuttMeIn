@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://dvfv30i7o04pf"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iron"]
+albedo_color = Color(0.2, 0.2, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_inside"]
+albedo_color = Color(0.33, 0.33, 0.36, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_handle"]
+albedo_color = Color(0.55, 0.29, 0.18, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_handle"]
+material = SubResource("StandardMaterial3D_handle")
+top_radius = 0.022
+bottom_radius = 0.02
+height = 0.62
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pan"]
+material = SubResource("StandardMaterial3D_iron")
+top_radius = 0.2
+bottom_radius = 0.17
+height = 0.06
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_inside"]
+material = SubResource("StandardMaterial3D_inside")
+top_radius = 0.175
+bottom_radius = 0.175
+height = 0.01
+radial_segments = 24
+rings = 1
+
+[node name="FryingPan" type="Node3D"]
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.028, 0)
+mesh = SubResource("CylinderMesh_handle")
+
+[node name="Pan" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, -0.52, 0)
+mesh = SubResource("CylinderMesh_pan")
+
+[node name="Inside" type="MeshInstance3D" parent="Pan"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.026, 0)
+mesh = SubResource("CylinderMesh_inside")

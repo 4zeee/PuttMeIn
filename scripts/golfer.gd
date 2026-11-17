@@ -22,6 +22,7 @@ var character_idx := 0
 var hat := 0
 var is_local := false
 var locked := false                 # in the striker's stance
+var held := -1                      # a shop item swung instead of the club (a cue ability id), -1 for the club
 var move_input := Vector2.ZERO
 var sprinting := false
 var cam_yaw := 0.0                  # movement is relative to the camera
@@ -42,13 +43,15 @@ var _fall_speed := 0.0
 @onready var bean: Bean = $Bean
 @onready var _swing: Node3D = $Pivot/Swing
 @onready var _club: Node3D = $Pivot/Swing/Club
+# what each cue ability looks like in the golfer's hands, in Tuning.CUE_ABILITIES order
+@onready var _items: Array[Node3D] = [$Pivot/Swing/PoolCue, $Pivot/Swing/BaseballBat, $Pivot/Swing/FryingPan]
 @onready var _label: Label3D = $NameLabel
 @onready var _glow: OmniLight3D = $Glow
 
 
 func _ready() -> void:
 	_fit_club()
-	Art.toonify(_club)
+	Art.toonify(_swing)
 	bean.grip = $Pivot/Swing/Grip
 	bean.set_color(shirt)
 	set_character(character_idx)
@@ -75,6 +78,9 @@ func _fit_club() -> void:
 	var s := (reach - ARM) / CLUB_LENGTH
 	_club.scale = Vector3.ONE * s
 	_club.position = Vector3(0, -ARM - CLUB_TOP * s, 0)
+	for item in _items:
+		item.scale = _club.scale
+		item.position = _club.position
 	$Pivot/Swing/Grip.position = Vector3(0, -ARM, 0)
 
 
@@ -134,7 +140,9 @@ func _animate(delta: float) -> void:
 	_last_pos = global_position
 	_speed = lerpf(_speed, Vector2(moved.x, moved.z).length() / delta, 1.0 - exp(-10.0 * delta))
 	_fall_speed = lerpf(_fall_speed, -moved.y / delta, 1.0 - exp(-10.0 * delta))
-	_club.visible = locked
+	_club.visible = locked and held < 0
+	for i in _items.size():
+		_items[i].visible = locked and held == i
 	bean.speed = _speed
 	if _shove_anim > 0.0:
 		bean.mode = "shove"

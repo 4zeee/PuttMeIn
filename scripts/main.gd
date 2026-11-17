@@ -15,12 +15,12 @@ var _preview: Golfer
 var _quitting := false
 
 @onready var steam: SteamNet = $Steam
-@onready var menu: Control = $Menu
+@onready var menu: Control = $TitleRoot/Menu
 @onready var lobby: Control = $Lobby
-@onready var name_edit: LineEdit = $Menu/NameEdit
-@onready var ip_edit: LineEdit = $Menu/IPEdit
-@onready var port_edit: LineEdit = $Menu/PortEdit
-@onready var status: Label = $Menu/Status
+@onready var name_edit: LineEdit = $TitleRoot/Menu/NameEdit
+@onready var ip_edit: LineEdit = $TitleRoot/Menu/IPEdit
+@onready var port_edit: LineEdit = $TitleRoot/Menu/PortEdit
+@onready var status: Label = $TitleRoot/Menu/Status
 @onready var player_list: Label = $Lobby/PlayerList
 @onready var lobby_note: Label = $Lobby/Note
 @onready var start_button: Button = $Lobby/Buttons/StartButton
@@ -29,10 +29,11 @@ var _quitting := false
 @onready var preview_world: Node3D = $Lobby/Look/Preview/SubViewport/PreviewWorld
 @onready var settings_panel: Control = $SettingsPanel
 @onready var pause_panel: Control = $PausePanel
-@onready var backdrop_view: SubViewport = $Backdrop/SubViewport
-@onready var logo: Control = $Logo
+@onready var logo: Control = $TitleRoot/Logo
+@onready var title_root: Control = $TitleRoot
+@onready var stage_view: SubViewport = $TitleRoot/Stage/SubViewport
 
-const TitleBackdropScene := preload("res://scenes/title_backdrop.tscn")
+const TitleStageScene := preload("res://scenes/title_stage.tscn")
 
 
 func _ready() -> void:
@@ -52,6 +53,8 @@ func _ready() -> void:
 	name_edit.text = Settings.player_name
 	port_edit.text = str(Tuning.DEFAULT_PORT)
 	_init_settings_panel()
+	get_viewport().size_changed.connect(_fit_title)
+	_fit_title()
 	_show_title(true)
 
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
@@ -242,16 +245,23 @@ func _end_match() -> void:
 
 #region Menu
 
-## The title screen: a live backyard behind the logo, menu and how-to card.
+## The title screen: the logo, menu and how-to card on the green, with a
+## golfer lining up on a very nervous ball off to one side.
 func _show_title(on: bool) -> void:
-	for n in [$Backdrop, logo, $Footer]:
+	for n in [logo, $TitleRoot/Stage, $Footer]:
 		n.visible = on
-	for c in backdrop_view.get_children():
+	for c in stage_view.get_children():
 		c.queue_free()
 	if on:
-		backdrop_view.add_child(TitleBackdropScene.instantiate())
+		stage_view.add_child(TitleStageScene.instantiate())
 		logo.drop_in()
-		$Menu/LocalRow/LocalButton.grab_focus.call_deferred()
+		$TitleRoot/Menu/LocalRow/LocalButton.grab_focus.call_deferred()
+
+## The title is laid out at 1600x900 and shrinks to fit smaller windows.
+func _fit_title() -> void:
+	var s := get_viewport_rect().size
+	title_root.scale = Vector2.ONE * minf(minf(s.x / 1600.0, s.y / 900.0), 1.0)
+
 
 func _show_lobby() -> void:
 	if match_node != null:
@@ -330,7 +340,7 @@ func _on_steam_host_pressed() -> void:
 
 func _on_steam_join_pressed() -> void:
 	_take_name()
-	steam.join_lobby(int($Menu/SteamRow/LobbyIdEdit.text.strip_edges()))
+	steam.join_lobby(int($TitleRoot/Menu/SteamRow/LobbyIdEdit.text.strip_edges()))
 
 
 func _on_local_pressed() -> void:
@@ -344,7 +354,7 @@ func _on_local_pressed() -> void:
 	game.closed.connect(func():
 		menu.visible = true
 		_show_title(true))
-	game.start($Menu/LocalRow/PlayerCount.get_selected_id())
+	game.start($TitleRoot/Menu/LocalRow/PlayerCount.get_selected_id())
 
 
 func _on_invite_pressed() -> void:

@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://dt3xb160b50rm"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
+albedo_color = Color(0.86, 0.66, 0.42, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_butt"]
+albedo_color = Color(0.23, 0.16, 0.13, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_chalk"]
+albedo_color = Color(0.29, 0.56, 0.84, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_shaft"]
+material = SubResource("StandardMaterial3D_wood")
+top_radius = 0.022
+bottom_radius = 0.012
+height = 0.7
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_butt"]
+material = SubResource("StandardMaterial3D_butt")
+top_radius = 0.03
+bottom_radius = 0.022
+height = 0.35
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tip"]
+material = SubResource("StandardMaterial3D_chalk")
+top_radius = 0.012
+bottom_radius = 0.012
+height = 0.03
+radial_segments = 12
+rings = 1
+
+[node name="PoolCue" type="Node3D"]
+
+[node name="Butt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.107, 0)
+mesh = SubResource("CylinderMesh_butt")
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.418, 0)
+mesh = SubResource("CylinderMesh_shaft")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.783, 0)
+mesh = SubResource("CylinderMesh_tip")

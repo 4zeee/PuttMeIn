@@ -10,6 +10,10 @@
 [ext_resource type="PackedScene" uid="uid://8vygk7np4tcy" path="res://scenes/ink.tscn" id="10_ink1"]
 [ext_resource type="PackedScene" uid="uid://b3cwrlnjrjuqe" path="res://scenes/ui/keycap.tscn" id="11_key"]
 [ext_resource type="FontFile" uid="uid://ci0sokk3lbx5n" path="res://assets/fonts/lilita-one/LilitaOne-Regular.ttf" id="12_font"]
+[ext_resource type="Texture2D" uid="uid://d1jssl34wftg8" path="res://assets/ui/shop/crossed_putters.svg" id="13_putters"]
+[ext_resource type="Texture2D" uid="uid://c0banj1wb4two" path="res://assets/ui/shop/golf_coin.svg" id="14_coin"]
+[ext_resource type="Texture2D" uid="uid://dup02kecnexjc" path="res://assets/ui/shop/green_stripes.svg" id="15_green"]
+[ext_resource type="Texture2D" uid="uid://dhwx6m0wm6yfm" path="res://assets/ui/shop/flag.svg" id="16_flag"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ajgpd"]
 shading_mode = 0
@@ -65,9 +69,9 @@ corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready"]
 content_margin_bottom = 6.0
-bg_color = Color(0.247, 0.749, 0.353, 1)
+bg_color = Color(0.91, 0.278, 0.227, 1)
 border_width_bottom = 6
-border_color = Color(0.14, 0.53, 0.23, 1)
+border_color = Color(0.62, 0.165, 0.133, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -75,20 +79,56 @@ corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready_hover"]
 content_margin_bottom = 6.0
-bg_color = Color(0.33, 0.83, 0.44, 1)
+bg_color = Color(0.96, 0.38, 0.33, 1)
 border_width_bottom = 6
-border_color = Color(0.14, 0.53, 0.23, 1)
+border_color = Color(0.62, 0.165, 0.133, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready_done"]
-bg_color = Color(0.2, 0.42, 0.25, 1)
+bg_color = Color(0.55, 0.38, 0.33, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sign"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 4.0
+bg_color = Color(0.541, 0.353, 0.231, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.165, 0.137, 0.125, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_green"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+texture = ExtResource("15_green")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_till"]
+content_margin_left = 14.0
+content_margin_top = 2.0
+content_margin_right = 14.0
+content_margin_bottom = 2.0
+bg_color = Color(0.165, 0.137, 0.125, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="Match" type="Control" unique_id=329439300]
 layout_mode = 3
@@ -559,46 +599,122 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_gjxav")
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="HUD/Shop/VBox" unique_id=1959682436]
+[node name="Header" type="HBoxContainer" parent="HUD/Shop/VBox" unique_id=812640231]
 layout_mode = 2
-theme_type_variation = &"PaperTitle"
-theme_override_font_sizes/font_size = 40
-text = "The Pro Shop"
+alignment = 1
+theme_override_constants/separation = 18
+
+[node name="SignSpot" type="Control" parent="HUD/Shop/VBox/Header" unique_id=1418820547]
+custom_minimum_size = Vector2(220, 72)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Tilt" type="Control" parent="HUD/Shop/VBox/Header/SignSpot" unique_id=377102958]
+anchors_preset = 0
+offset_right = 220.0
+offset_bottom = 72.0
+rotation = -0.0349
+pivot_offset = Vector2(110, 36)
+mouse_filter = 2
+
+[node name="Putters" type="TextureRect" parent="HUD/Shop/VBox/Header/SignSpot/Tilt" unique_id=1983345012]
+offset_left = -30.0
+offset_top = -14.0
+offset_right = 250.0
+offset_bottom = 88.0
+texture = ExtResource("13_putters")
+expand_mode = 1
+mouse_filter = 2
+
+[node name="Sign" type="PanelContainer" parent="HUD/Shop/VBox/Header/SignSpot/Tilt" unique_id=1630492817]
+offset_left = 20.0
+offset_top = 4.0
+offset_right = 200.0
+offset_bottom = 68.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_sign")
+
+[node name="Text" type="Label" parent="HUD/Shop/VBox/Header/SignSpot/Tilt/Sign" unique_id=1194376520]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.957, 0.839, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("12_font")
+theme_override_font_sizes/font_size = 44
+text = "SHOP"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="HUD/Shop/VBox" unique_id=427960665]
+[node name="Intro" type="HBoxContainer" parent="HUD/Shop/VBox" unique_id=905516284]
 layout_mode = 2
-custom_minimum_size = Vector2(660, 0)
+theme_override_constants/separation = 16
+
+[node name="Subtitle" type="Label" parent="HUD/Shop/VBox/Intro" unique_id=427960665]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"PaperLabel"
-theme_override_font_sizes/font_size = 22
-text = "Your points are your score too, so whatever you buy comes off it."
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+text = "You're swinging next. Anything you buy comes off your score. Two things max."
 autowrap_mode = 3
 
-[node name="Points" type="Label" parent="HUD/Shop/VBox" unique_id=1156397852]
+[node name="Till" type="PanelContainer" parent="HUD/Shop/VBox/Intro" unique_id=1772210593]
 layout_mode = 2
-theme_type_variation = &"PaperTitle"
-theme_override_font_sizes/font_size = 30
-text = "0 points"
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_till")
+
+[node name="Row" type="HBoxContainer" parent="HUD/Shop/VBox/Intro/Till" unique_id=1554090732]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Coin" type="TextureRect" parent="HUD/Shop/VBox/Intro/Till/Row" unique_id=640299187]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("14_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Points" type="Label" parent="HUD/Shop/VBox/Intro/Till/Row" unique_id=1156397852]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.824, 0.102, 1)
+theme_override_constants/outline_size = 0
+theme_override_fonts/font = ExtResource("12_font")
+theme_override_font_sizes/font_size = 34
+text = "100 pts"
 horizontal_alignment = 1
 
 [node name="Items" type="VBoxContainer" parent="HUD/Shop/VBox" unique_id=1457887295]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Timer" type="Label" parent="HUD/Shop/VBox" unique_id=1520475292]
+[node name="Green" type="PanelContainer" parent="HUD/Shop/VBox" unique_id=1756201393]
 layout_mode = 2
-theme_type_variation = &"PaperLabel"
-theme_override_colors/font_color = Color(0.36, 0.32, 0.3, 1)
-horizontal_alignment = 1
+theme_override_styles/panel = SubResource("StyleBoxTexture_green")
 
-[node name="ReadyButton" type="Button" parent="HUD/Shop/VBox" unique_id=1754579510]
-custom_minimum_size = Vector2(0, 56)
+[node name="Footer" type="HBoxContainer" parent="HUD/Shop/VBox/Green" unique_id=1309957214]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.08, 0.16, 0.1, 1)
-theme_override_colors/font_hover_color = Color(0.08, 0.16, 0.1, 1)
-theme_override_colors/font_pressed_color = Color(0.08, 0.16, 0.1, 1)
-theme_override_colors/font_disabled_color = Color(0.85, 0.95, 0.87, 1)
+theme_override_constants/separation = 14
+
+[node name="Flag" type="TextureRect" parent="HUD/Shop/VBox/Green/Footer" unique_id=1102938475]
+custom_minimum_size = Vector2(32, 58)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("16_flag")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Timer" type="Label" parent="HUD/Shop/VBox/Green/Footer" unique_id=1520475292]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+theme_type_variation = &"PaperLabel"
+theme_override_colors/font_color = Color(1, 0.957, 0.839, 1)
+autowrap_mode = 3
+
+[node name="ReadyButton" type="Button" parent="HUD/Shop/VBox/Green/Footer" unique_id=1754579510]
+custom_minimum_size = Vector2(320, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_hover_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.957, 0.839, 1)
+theme_override_colors/font_disabled_color = Color(1, 0.957, 0.839, 0.85)
 theme_override_fonts/font = ExtResource("12_font")
 theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("StyleBoxFlat_ready")
@@ -611,4 +727,4 @@ text = "READY"
 [connection signal="hard_hit" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_hard_hit"]
 [connection signal="bounced" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_bounced"]
 [connection signal="wall_tricked" from="ViewportContainer/SubViewport/World/Ball" to="." method="_on_ball_wall_trick"]
-[connection signal="pressed" from="HUD/Shop/VBox/ReadyButton" to="." method="_on_ready_button_pressed"]
+[connection signal="pressed" from="HUD/Shop/VBox/Green/Footer/ReadyButton" to="." method="_on_ready_button_pressed"]

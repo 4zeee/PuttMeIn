@@ -1448,8 +1448,8 @@ size = Vector3(13.4, 3.35, 11.9)
 material = ExtResource("3_mlbni")
 
 [node name="TeePadTop" type="CSGBox3D" parent="Course" unique_id=1909144772]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 4.75)
-size = Vector3(12, 0.3, 10.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 4.35)
+size = Vector3(12, 0.3, 11.3)
 material = ExtResource("4_0kfw7")
 
 [node name="MouseholeFloor" type="CSGBox3D" parent="Course" unique_id=2019499058]

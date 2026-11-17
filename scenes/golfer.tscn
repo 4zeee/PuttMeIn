@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://bodtensad3rhs" path="res://scripts/golfer.gd" id="1_cxr87"]
 [ext_resource type="PackedScene" uid="uid://bpxsfcvlr6i8c" path="res://scenes/bean.tscn" id="2_bean1"]
 [ext_resource type="PackedScene" uid="uid://cqtol55xdvp7p" path="res://assets/minigolf-kit/club-red.glb" id="3_7kjpo"]
+[ext_resource type="PackedScene" uid="uid://dt3xb160b50rm" path="res://scenes/props/clubs/pool_cue.tscn" id="4_cue"]
+[ext_resource type="PackedScene" uid="uid://wd023x203jpp" path="res://scenes/props/clubs/baseball_bat.tscn" id="5_bat"]
+[ext_resource type="PackedScene" uid="uid://dvfv30i7o04pf" path="res://scenes/props/clubs/frying_pan.tscn" id="6_pan"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pumlc"]
 radius = 0.75
@@ -26,6 +29,15 @@ transform = Transform3D(1, 0, 0, 0, 0.43, -0.9, 0, 0.9, 0.43, 0, 1, 0)
 
 [node name="Club" parent="Pivot/Swing" unique_id=1480860342 instance=ExtResource("3_7kjpo")]
 transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, -0.65, 0)
+
+[node name="PoolCue" parent="Pivot/Swing" instance=ExtResource("4_cue")]
+visible = false
+
+[node name="BaseballBat" parent="Pivot/Swing" instance=ExtResource("5_bat")]
+visible = false
+
+[node name="FryingPan" parent="Pivot/Swing" instance=ExtResource("6_pan")]
+visible = false
 
 [node name="Grip" type="Node3D" parent="Pivot/Swing" unique_id=1022857153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)

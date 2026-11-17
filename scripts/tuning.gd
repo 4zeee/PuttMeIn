@@ -33,42 +33,34 @@ const PREVIEW_AFTER_WALL := 4.0   # metres of path shown past the first wall
 const CUE_PUTT_MULT := 0.8        # the cue is already flat so it keeps more
 
 # Ball abilities, bought in the shop. Each one works once a hole.
-const ABILITY_BOING := 0
-const ABILITY_GLUE := 1
-const ABILITY_TURBO := 2
+const ABILITY_GLUE := 0
+const ABILITY_TURBO := 1
 const ABILITIES := [
-	{"name": "Boing", "blurb": "fly back off the next wall", "price": 20},
-	{"name": "Glue", "blurb": "stick to the next wall (not by the cup)", "price": 20},
-	{"name": "Turbo lean", "blurb": "lean twice as hard for 2.5 s", "price": 20},
+	{"name": "Glue", "icon": "res://assets/ui/shop/glue.svg", "blurb": "Stick to the next wall you hit. Not near the cup.", "price": 20},
+	{"name": "Turbo lean", "icon": "res://assets/ui/shop/turbo_lean.svg", "blurb": "Lean twice as hard for 2.5 seconds.", "price": 20},
 ]
 const ABILITY_USES := 1
-const BOING_WALL_BOUNCE := 1.4    # instead of WALL_BOUNCE
 const GLUE_CUP_CLEAR := 3.0       # glue won't go on this close to the cup
 const TURBO_LEAN_MULT := 2.3      # ROLL_LEAN 0.7 -> 1.6
 const TURBO_TIME := 2.5
 
-# Cue abilities, the shooter's side of the shop. Right click picks one, the
-# swing uses it up. Each one works once a hole.
+# Cue abilities, the shooter's side of the shop. Each one is a thing you swing
+# instead of the club. Right click picks one, the swing uses it up. Each one
+# works once a hole.
 const CUE_LOCKDOWN := 0
-const CUE_MAGNET := 1
-const CUE_BIG := 2
-const CUE_FREE := 3
+const CUE_GROUNDED := 1
+const CUE_FREE := 2
 const CUE_ABILITIES := [
-	{"name": "Lockdown", "blurb": "the ball can't steer for the first 2 seconds", "price": 30},
-	{"name": "Magnet cup", "blurb": "the cup is wider and grabs faster balls", "price": 35},
-	{"name": "Big swing", "blurb": "this shot goes half as far again", "price": 25},
-	{"name": "Free shot", "blurb": "this shot doesn't count", "price": 30},
+	{"name": "Pool cue", "icon": "res://assets/ui/shop/pool_cue.svg", "blurb": "Hits dead straight. The ball can't steer.", "price": 30},
+	{"name": "Baseball bat", "icon": "res://assets/ui/shop/baseball_bat.svg", "blurb": "Knocks the bounce out. No jumping.", "price": 25},
+	{"name": "Frying pan", "icon": "res://assets/ui/shop/frying_pan.svg", "blurb": "A free shot. It doesn't count.", "price": 30},
 ]
-const LOCKDOWN_TIME := 2.0
-const MAGNET_RADIUS := 1.4
-const MAGNET_MAX_SPEED := 6.0
-const BIG_SWING_MULT := 1.5
 
 # Every ball can jump once a shot (on the ground or in the air). The shop
 # sells more.
 const JUMP_SPEED := 5.0          # about 1.3 m up, roughly a wall
 const JUMPS_BASE := 1
-const EXTRA_JUMP := {"name": "Extra jump", "blurb": "one more jump every shot", "price": 20}
+const EXTRA_JUMP := {"name": "Spare jump", "icon": "res://assets/ui/shop/spare_jump.svg", "blurb": "One more jump every shot.", "price": 20}
 const EXTRA_JUMPS_MAX := 1
 const BOING_SPEED := 14.0
 const ROLE_TIPS := false          # the how-to popups at the start of a round, off for the itch build
@@ -204,8 +196,7 @@ const DIGNITY_CRAWL := 8
 # Party rules.
 const STROKE_CAP := 8             # the round's over if it isn't in by then
 const POINTS_HOLE_IN_ONE := 80   # the sinker's best, less POINTS_PER_MISS for every shot before it went in
-const POINTS_PER_MISS := 10
-const POINTS_BALL_PER_SHOT := 5  # the ball scores for every shot it takes, so at most STROKE_CAP of them
+const POINTS_PER_MISS := 10     # and the ball gets each one of them
 const TURN_TIME := 20.0
 const ROUND_END_PAUSE := 4.0
 const REGROUP_DISTANCE := 25.0    # golfers further away than this get moved up

@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://wd023x203jpp"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
+albedo_color = Color(0.79, 0.54, 0.29, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tape"]
+albedo_color = Color(0.13, 0.13, 0.14, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_handle"]
+material = SubResource("StandardMaterial3D_wood")
+top_radius = 0.02
+bottom_radius = 0.026
+height = 0.45
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_barrel"]
+material = SubResource("StandardMaterial3D_wood")
+top_radius = 0.026
+bottom_radius = 0.055
+height = 0.55
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tape"]
+material = SubResource("StandardMaterial3D_tape")
+top_radius = 0.023
+bottom_radius = 0.023
+height = 0.2
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_knob"]
+material = SubResource("StandardMaterial3D_wood")
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.03
+radial_segments = 14
+rings = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_end"]
+material = SubResource("StandardMaterial3D_wood")
+radius = 0.055
+height = 0.06
+is_hemisphere = true
+radial_segments = 14
+rings = 4
+
+[node name="BaseballBat" type="Node3D"]
+
+[node name="Knob" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.267, 0)
+mesh = SubResource("CylinderMesh_knob")
+
+[node name="Tape" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.152, 0)
+mesh = SubResource("CylinderMesh_tape")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.032, 0)
+mesh = SubResource("CylinderMesh_handle")
+
+[node name="Barrel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.468, 0)
+mesh = SubResource("CylinderMesh_barrel")
+
+[node name="End" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, -0.743, 0)
+mesh = SubResource("SphereMesh_end")
