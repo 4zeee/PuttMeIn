@@ -14,9 +14,9 @@ signal pause_requested
 enum Phase { WAITING, AIM, CHARGE, DOWNSWING, IMPACT, FLIGHT, HOLED, ROUND_OVER, MATCH_OVER, SHOP }
 
 const HOLES := [
-	preload("res://scenes/holes/roof.tscn"),
 	preload("res://scenes/holes/backyard.tscn"),
 	preload("res://scenes/holes/garage.tscn"),
+	preload("res://scenes/holes/roof.tscn"),
 ]
 const GolferScene := preload("res://scenes/golfer.tscn")
 const PingScene := preload("res://scenes/ping_marker.tscn")
@@ -122,7 +122,6 @@ var avatars := {}              # peer -> Golfer
 var skips := 0
 var _ready_peers := {}
 var _ball_order := []
-var _extra_balls := {}           # round -> ball, for the rounds after everyone has been the ball
 var host_swings_first := false  # two on one screen: player 1 (left) swings the first hole
 var _turn_idx := 0
 var _charging := false
@@ -286,8 +285,8 @@ func _ready() -> void:
 		if host_swings_first:
 			_ball_order.erase(me)
 			_ball_order.append(me)
-		# at least one go on every hole; past one round each, the leader is the ball
-		rounds_total = maxi(_ball_order.size(), HOLES.size())
+		# every hole is played once with each player as the ball, back to back
+		rounds_total = HOLES.size() * _ball_order.size()
 	_match_ready.rpc_id(1)
 	if not plays_music:
 		music.stop()
@@ -418,20 +417,31 @@ func _host_tick(delta: float) -> void:
 		_snap.rpc(_snapshot())
 
 
-## Who's the ball in round i. Everyone has a go first; in any rounds after
-## that the leader is the ball, so whoever's behind gets the swings. Picked
-## once (when the shop opens), so spending in the shop can't change it.
+## Who's the ball in round i. Each hole is played once per player, back to
+## back, with everyone taking their turn as the ball in the same order.
 func _ball_for(i: int) -> int:
-	if i < _ball_order.size():
-		return _ball_order[i]
-	if _extra_balls.has(i):
-		return _extra_balls[i]
-	var best: int = _ball_order[i % _ball_order.size()]
-	for p in players:
-		if int(scores.get(p, 0)) > int(scores.get(best, 0)):
-			best = p
-	_extra_balls[i] = best
-	return best
+	return _ball_order[posmod(i, _ball_order.size())]
+
+
+## How many times each hole is played: once per player. rounds_total is
+## synced to everyone, so this works off it rather than the host's order.
+func _plays_per_hole() -> int:
+	return maxi(floori(float(rounds_total) / HOLES.size()), 1)
+
+
+## Which hole (0-based, from the first) round i is on.
+func _hole_of(i: int) -> int:
+	return floori(float(i) / _plays_per_hole())
+
+
+## "hole 1 of 3", and "again" on its second go.
+func _hole_text(i: int) -> String:
+	var plays := _plays_per_hole()
+	var text := "hole %d of %d" % [_hole_of(i) + 1, HOLES.size()]
+	var go := posmod(i, plays)
+	if go == 0:
+		return text
+	return text + (" again" if plays == 2 else ", go %d" % (go + 1))
 
 
 func _start_round(i: int) -> void:
@@ -448,7 +458,7 @@ func _start_round(i: int) -> void:
 		mod = _rng.randi_range(1, Tuning.MODIFIERS.size() - 1)
 	var gust_yaw := _rng.randf() * TAU
 	var gust := Vector3(sin(gust_yaw), 0, cos(gust_yaw)) * Tuning.GALE_ACCEL if mod == Tuning.MOD_GALE else Vector3.ZERO
-	_round_started.rpc(i, bp, order, rounds_total, hole_start + i, mod, gust)
+	_round_started.rpc(i, bp, order, rounds_total, hole_start + _hole_of(i), mod, gust)
 	ability_uses = {}
 	for a in inventory.get(bp, {}).get("abilities", []):
 		ability_uses[a] = Tuning.ABILITY_USES
@@ -2000,7 +2010,7 @@ func _update_hud(delta: float) -> void:
 	message.offset_top = shop.position.y - 64.0 if shopping else 250.0
 	message.offset_bottom = message.offset_top + 55.0
 	if shopping:
-		shop_timer.text = "next up: hole %d of %d" % [round_idx + 2, rounds_total]
+		shop_timer.text = "next up: " + _hole_text(round_idx + 1)
 	else:
 		_update_status()
 	_update_scores()
@@ -2044,7 +2054,7 @@ func _update_hud(delta: float) -> void:
 
 func _show_hole_card(i: int, total: int, mod: int, bp: int) -> void:
 	var card := hole_card.get_node("VBox")
-	card.get_node("Number").text = "hole %d of %d, par %d" % [i + 1, total, course.par]
+	card.get_node("Number").text = "%s, par %d" % [_hole_text(i), course.par]
 	card.get_node("Name").text = course.hole_name
 	var twist := course.blurb
 	if mod != Tuning.MOD_NONE:
@@ -2085,7 +2095,7 @@ func _update_status() -> void:
 	# in flight the shot's already been counted
 	var shot := strokes if phase in [Phase.FLIGHT, Phase.HOLED, Phase.ROUND_OVER, Phase.MATCH_OVER] else strokes + 1
 	shot = clampi(shot, 1, Tuning.STROKE_CAP)
-	hole_label.text = "hole %d of %d, shot %d" % [round_idx + 1, rounds_total, shot]
+	hole_label.text = "%s, shot %d" % [_hole_text(round_idx), shot]
 	var sink: int = Rules.hole_points(-1, ball_peer, true, shot, course.par).get(-1, 0)
 	# what the ball gets if this shot goes in
 	var ball_pts: int = Rules.hole_points(0, ball_peer, true, shot, course.par).get(ball_peer, 0)
