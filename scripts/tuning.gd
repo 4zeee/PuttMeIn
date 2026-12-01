@@ -36,8 +36,8 @@ const CUE_PUTT_MULT := 0.8        # the cue is already flat so it keeps more
 const ABILITY_GLUE := 0
 const ABILITY_TURBO := 1
 const ABILITIES := [
-	{"name": "Glue", "icon": "res://assets/ui/shop/glue.svg", "blurb": "Stick to the next wall you hit. Not near the cup.", "price": 20},
-	{"name": "Turbo lean", "icon": "res://assets/ui/shop/turbo_lean.svg", "blurb": "Lean twice as hard for 2.5 seconds.", "price": 20},
+	{"name": "Glue", "icon": "res://assets/ui/shop/glue.svg", "blurb": "Stick to the next wall you hit. Not near the cup.", "price": 15},
+	{"name": "Turbo lean", "icon": "res://assets/ui/shop/turbo_lean.svg", "blurb": "Lean twice as hard for 2.5 seconds.", "price": 10},
 ]
 const ABILITY_USES := 1
 const GLUE_CUP_CLEAR := 3.0       # glue won't go on this close to the cup
@@ -51,7 +51,7 @@ const CUE_LOCKDOWN := 0
 const CUE_GROUNDED := 1
 const CUE_FREE := 2
 const CUE_ABILITIES := [
-	{"name": "Pool cue", "icon": "res://assets/ui/shop/pool_cue.svg", "blurb": "Hits dead straight. The ball can't steer.", "price": 30},
+	{"name": "Pool cue", "icon": "res://assets/ui/shop/pool_cue.svg", "blurb": "Hits dead straight. The ball can't steer.", "price": 25},
 	{"name": "Baseball bat", "icon": "res://assets/ui/shop/baseball_bat.svg", "blurb": "Knocks the bounce out. No jumping.", "price": 25},
 	{"name": "Frying pan", "icon": "res://assets/ui/shop/frying_pan.svg", "blurb": "A free shot. It doesn't count.", "price": 30},
 ]
@@ -65,7 +65,6 @@ const EXTRA_JUMPS_MAX := 1
 const BOING_SPEED := 14.0
 const ROLE_TIPS := false          # the how-to popups at the start of a round, off for the itch build
 const SHOP_OPEN := true
-const SHOP_ALLOWANCE := 20        # everyone gets this much to spend each time the shop opens
 const START_POINTS := 100         # the demo: everyone starts with something to spend
 const SHOP_FIRST := true          # the demo: the shop opens before hole 1 as well
 const SHOP_BUYS := 2              # most things one player can buy per visit
@@ -195,8 +194,12 @@ const DIGNITY_CRAWL := 8
 
 # Party rules.
 const STROKE_CAP := 8             # the round's over if it isn't in by then
-const POINTS_HOLE_IN_ONE := 80   # the sinker's best, less POINTS_PER_MISS for every shot before it went in
-const POINTS_PER_MISS := 10     # and the ball gets each one of them
+# Scoring goes off the hole's par.
+const POINTS_PAR := 80            # the sinker's points for getting it in on par...
+const POINTS_UNDER_PAR := 20      # ...plus this for every shot under par...
+const POINTS_OVER_PAR := 15       # ...less this for every shot over. The ball gets it, in or not.
+const POINTS_SINK_MIN := 30       # sinking it is always worth at least this
+const POINTS_BALL_IN := 20        # the ball's bonus for going in, so it wants in, just late
 const TURN_TIME := 20.0
 const ROUND_END_PAUSE := 4.0
 const REGROUP_DISTANCE := 25.0    # golfers further away than this get moved up

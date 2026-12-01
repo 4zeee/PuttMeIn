@@ -120,17 +120,21 @@ static func golfer_order(peer_ids: Array, ball_peer: int, round_idx: int) -> Arr
 	return ids.slice(shift) + ids.slice(0, shift)
 
 
-## The sinker scores more the fewer shots it took, and every point it loses
-## goes to the ball. If it never goes in, nobody scores, so the ball wants to
-## go in in the end, just as late as it can.
-static func hole_points(sinker: int, ball_peer: int, holed: bool, strokes: int) -> Dictionary:
+## Goes off the hole's par. The sinker gets POINTS_PAR for par, more under it
+## and less over it, never below POINTS_SINK_MIN. The ball gets POINTS_OVER_PAR
+## for every shot over par whether it goes in or not (if it never does, that's
+## every shot up to the cap), and POINTS_BALL_IN on top if it goes in. Sinking
+## it is always worth more to the striker than the bonus is to the ball, so
+## nobody gains by missing on purpose.
+static func hole_points(sinker: int, ball_peer: int, holed: bool, strokes: int, par: int) -> Dictionary:
 	var pts := {}
-	if not holed:
-		return pts
+	strokes = maxi(strokes, 1)
+	var over := maxi(strokes - par, 0)
 	if ball_peer != 0:
-		pts[ball_peer] = (maxi(strokes, 1) - 1) * Tuning.POINTS_PER_MISS
-	if sinker != 0:
-		pts[sinker] = maxi(Tuning.POINTS_HOLE_IN_ONE - (maxi(strokes, 1) - 1) * Tuning.POINTS_PER_MISS, 0)
+		pts[ball_peer] = over * Tuning.POINTS_OVER_PAR + (Tuning.POINTS_BALL_IN if holed else 0)
+	if holed and sinker != 0:
+		pts[sinker] = Tuning.POINTS_PAR + maxi(par - strokes, 0) * Tuning.POINTS_UNDER_PAR
+		pts[sinker] = maxi(pts[sinker] - over * Tuning.POINTS_OVER_PAR, Tuning.POINTS_SINK_MIN)
 	return pts
 
 

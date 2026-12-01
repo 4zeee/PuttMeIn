@@ -339,7 +339,7 @@ func _host_tick(delta: float) -> void:
 			if all_ready or _t > READY_TIMEOUT:
 				if Tuning.SHOP_OPEN and Tuning.SHOP_FIRST and players.size() >= 2:
 					round_idx = -1     # so the shop is "before round 0"
-					_start_shop(false)
+					_start_shop()
 				else:
 					_start_round(0)
 		Phase.AIM, Phase.CHARGE:
@@ -775,7 +775,7 @@ func _end_round(holed: bool) -> void:
 	if _spare_used and inventory.has(ball_peer):
 		inventory[ball_peer]["jumps"] = maxi(int(inventory[ball_peer]["jumps"]) - 1, 0)
 	_spare_used = false
-	var pts := Rules.hole_points(_shot_by, ball_peer, holed, strokes)
+	var pts := Rules.hole_points(_shot_by, ball_peer, holed, strokes, course.par)
 	if holed:
 		_stat(_shot_by, "sunk")
 	elif players.has(ball_peer):
@@ -904,15 +904,12 @@ func _ball_move(dir: Vector3, crawling: bool) -> void:
 		_steer_t = _t
 
 
-## allowance is false for the shop before hole 1: you only have your starting points.
-func _start_shop(allowance := true) -> void:
+func _start_shop() -> void:
 	phase = Phase.SHOP
 	_phase_t = _t
 	turn_left = 0.0
 	_shop_ready = {}
 	for p in players:
-		if allowance:
-			scores[p] += Tuning.SHOP_ALLOWANCE
 		inventory[p]["bought"] = 0
 	_economy.rpc(scores, inventory, ability_uses, cue_uses)
 	_shop_opened.rpc(_ball_for(round_idx + 1), round_idx, rounds_total)
@@ -2047,7 +2044,7 @@ func _update_hud(delta: float) -> void:
 
 func _show_hole_card(i: int, total: int, mod: int, bp: int) -> void:
 	var card := hole_card.get_node("VBox")
-	card.get_node("Number").text = "hole %d of %d" % [i + 1, total]
+	card.get_node("Number").text = "hole %d of %d, par %d" % [i + 1, total, course.par]
 	card.get_node("Name").text = course.hole_name
 	var twist := course.blurb
 	if mod != Tuning.MOD_NONE:
@@ -2069,9 +2066,9 @@ func _show_hole_card(i: int, total: int, mod: int, bp: int) -> void:
 	var goal: Label = card.get_node("Goal")
 	goal.visible = i == 0
 	if mine:
-		goal.text = "Every shot they miss moves %d of their points to you, but only if you go in by shot %d." % [Tuning.POINTS_PER_MISS, Tuning.STROKE_CAP]
+		goal.text = "Every shot over par %d gets you %d, in or not, and %d more if you go in by shot %d." % [course.par, Tuning.POINTS_OVER_PAR, Tuning.POINTS_BALL_IN, Tuning.STROKE_CAP]
 	else:
-		goal.text = "Get it in quick. You can't see the flag, so watch for the ball's ping (it might be lying)."
+		goal.text = "Par's %d. Get it in quick. You can't see the flag, so watch for the ball's ping (it might be lying)." % course.par
 	_stake_sink = -1
 	_stake_ball = -1
 	banner_text = "HOLE %d: %s\n%s\n%s" % [i + 1, course.hole_name.to_upper(), twist, "YOU are the ball!" if mine else "%s is the ball!" % _name(bp)]
@@ -2089,9 +2086,9 @@ func _update_status() -> void:
 	var shot := strokes if phase in [Phase.FLIGHT, Phase.HOLED, Phase.ROUND_OVER, Phase.MATCH_OVER] else strokes + 1
 	shot = clampi(shot, 1, Tuning.STROKE_CAP)
 	hole_label.text = "hole %d of %d, shot %d" % [round_idx + 1, rounds_total, shot]
-	var sink: int = Rules.hole_points(-1, ball_peer, true, shot).get(-1, 0)
-	# what the ball has banked: every shot before this one missed
-	var ball_pts: int = Rules.hole_points(0, ball_peer, true, shot).get(ball_peer, 0)
+	var sink: int = Rules.hole_points(-1, ball_peer, true, shot, course.par).get(-1, 0)
+	# what the ball gets if this shot goes in
+	var ball_pts: int = Rules.hole_points(0, ball_peer, true, shot, course.par).get(ball_peer, 0)
 	# each side only sees what they're playing for
 	sink_label.visible = me != ball_peer
 	ball_points_label.visible = me == ball_peer
