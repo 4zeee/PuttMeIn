@@ -73,6 +73,11 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "Resume"
 
+[node name="FreeCam" type="CheckButton" parent="PausePanel/VBox"]
+layout_mode = 2
+tooltip_text = "Off: while you're the ball and flying, the camera stays behind the shot. On: the mouse or right stick turns it."
+text = "Ball can look around mid-shot"
+
 [node name="QuitButton" type="Button" parent="PausePanel/VBox" unique_id=1588620144]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -80,3 +85,4 @@ text = "Back to the menu"
 
 [connection signal="pressed" from="PausePanel/VBox/ResumeButton" to="." method="_on_resume_pressed"]
 [connection signal="pressed" from="PausePanel/VBox/QuitButton" to="." method="close"]
+[connection signal="toggled" from="PausePanel/VBox/FreeCam" to="." method="_on_free_cam_toggled"]

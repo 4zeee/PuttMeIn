@@ -129,6 +129,14 @@ const HITSTOP_CANNON := 0.04
 const PUNCH_BASE := 0.4           # metres the camera jolts back
 const PUNCH_POWER := 0.6
 const SHAKE_POWER := 0.12
+
+# Going in. Confetti, the flag jumps, the points fly to the corner, and only
+# then does the round card come up.
+const SINK_BEAT := 1.4            # seconds before the round card
+const SINK_HOLD := 0.08           # the camera holds still this long as it drops...
+const SINK_HOLD_ACE := 0.15       # ...or this long for a hole in one
+const POINTS_FLY_TIME := 0.85     # cup to corner
+const BALL_GLANCE := 1.3          # the ball looks at the hitter this long as a turn starts
 const FOV_KICK_BASE := 4.0        # degrees
 const FOV_KICK_POWER := 10.0
 const FOV_SPEED := 8.0            # wider at speed, from FOV_SPEED_FROM m/s...
@@ -165,6 +173,7 @@ const PING_FAR := 160.0           # ...and pitched all the way up
 
 # Flight and landing.
 const AIR_STAMINA := 2.4          # seconds of steering per shot
+const AIR_STEER_MIN_SPEED := 3.0  # air steering can always get a slow ball up to this
 const ROLL_LEAN := 0.7            # leaning turns a roll this much (per second), the whole way
 const ROLL_LEAN_MIN_SPEED := 3.0  # ...and turns it like it's still going this fast near the end
 const LEAN_TILT_DEG := 20.0        # how far the ball tips over while it leans

@@ -11,6 +11,7 @@ var volume := {"Master": 1.0, "Music": 0.6, "SFX": 1.0}
 var sensitivity := 1.0
 var fullscreen := false
 var show_tips := true
+var free_ball_cam := false   # off: the ball's camera sits behind the shot while it flies
 var tips_seen := {}     # role -> true, only for this session
 
 
@@ -41,6 +42,7 @@ func load_settings() -> void:
 	sensitivity = float(cfg.get_value("settings", "sensitivity", sensitivity))
 	fullscreen = bool(cfg.get_value("settings", "fullscreen", fullscreen))
 	show_tips = bool(cfg.get_value("settings", "show_tips", show_tips))
+	free_ball_cam = bool(cfg.get_value("settings", "free_ball_cam", free_ball_cam))
 
 
 func save_settings() -> void:
@@ -53,4 +55,5 @@ func save_settings() -> void:
 	cfg.set_value("settings", "sensitivity", sensitivity)
 	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.set_value("settings", "show_tips", show_tips)
+	cfg.set_value("settings", "free_ball_cam", free_ball_cam)
 	cfg.save(PATH)

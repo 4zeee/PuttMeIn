@@ -41,7 +41,7 @@ const READY_TIMEOUT := 8.0
 const HOLE_CARD_TIME := 2.8
 const GREY := Color(0.54, 0.58, 0.65)
 const DANGER := Color(1.0, 0.31, 0.31)
-const MATCH_OVER_PAUSE := 10.0
+const MATCH_OVER_PAUSE := 15.0
 
 const HINTS := {
 	"keyboard": {
@@ -212,6 +212,12 @@ var _cam_base := Vector3.ZERO  # where the camera is before the knocks
 var _my_swings := 0
 var _speed_lines: SpeedLines
 var _has_time := false
+var _scores_hold_until := -1.0 # the corner scores wait for the points flying at them
+var _overlay_token := 0        # so a late round card can't pop up over the next hole
+var _cup_cam_until := -1.0     # the camera looks down on the cup after a sink
+var _glance_until := -1.0      # the ball looks round at whoever's about to hit it
+var round_pts := {}            # player -> points from each round, for the scorecard
+var _scorecard: Scorecard
 
 @onready var world: Node3D = $ViewportContainer/SubViewport/World
 @onready var camera: Camera3D = $ViewportContainer/SubViewport/Camera3D
@@ -266,6 +272,14 @@ func _ready() -> void:
 		scores[p] = Tuning.START_POINTS
 		inventory[p] = {"sticks": [Tuning.STICK_WOOD], "abilities": [], "cues": [], "jumps": 0}
 		stats[p] = {}
+		# every hole is played once per player, so that many rounds
+		var row: Array[int] = []
+		row.resize(HOLES.size() * players.size())
+		row.fill(-1)
+		round_pts[p] = row
+	_scorecard = Scorecard.new()
+	_scorecard.z_index = 5
+	$HUD.add_child(_scorecard)
 	_load_hole(hole_start)
 	_spawn_golfers()
 	camera.global_position = course.tee + Vector3(0, 6, 12)
@@ -329,6 +343,8 @@ func _sender() -> int:
 func _host_tick(delta: float) -> void:
 	ball.zone = course.zone_at(ball.global_position)
 	ball.face_yaw = aim_yaw
+	if _t < _glance_until and avatars.has(striker):
+		ball.face_yaw = Hole.yaw_towards(ball.global_position, avatars[striker].global_position)
 	match phase:
 		Phase.WAITING:
 			var all_ready := true
@@ -336,7 +352,8 @@ func _host_tick(delta: float) -> void:
 				if not _ready_peers.has(p):
 					all_ready = false
 			if all_ready or _t > READY_TIMEOUT:
-				if Tuning.SHOP_OPEN and Tuning.SHOP_FIRST and players.size() >= 2:
+				# no point opening the shop if nobody has anything to spend yet
+				if Tuning.SHOP_OPEN and Tuning.SHOP_FIRST and players.size() >= 2 and _anyone_has_points():
 					round_idx = -1     # so the shop is "before round 0"
 					_start_shop()
 				else:
@@ -417,6 +434,13 @@ func _host_tick(delta: float) -> void:
 		_snap.rpc(_snapshot())
 
 
+func _anyone_has_points() -> bool:
+	for p in players:
+		if int(scores.get(p, 0)) > 0:
+			return true
+	return false
+
+
 ## Who's the ball in round i. Each hole is played once per player, back to
 ## back, with everyone taking their turn as the ball in the same order.
 func _ball_for(i: int) -> int:
@@ -492,6 +516,8 @@ func _start_turn() -> void:
 		return
 	striker = golfers[_turn_idx % golfers.size()]
 	phase = Phase.AIM
+	# the ball has a look at who's about to hit it, then turns back to face the shot
+	_glance_until = _t + Tuning.BALL_GLANCE
 	turn_left = Tuning.TURN_TIME
 	_charging = false
 	power = 0.0
@@ -786,7 +812,12 @@ func _end_round(holed: bool) -> void:
 		inventory[ball_peer]["jumps"] = maxi(int(inventory[ball_peer]["jumps"]) - 1, 0)
 	_spare_used = false
 	var pts := Rules.hole_points(_shot_by, ball_peer, holed, strokes, course.par)
+	for p in round_pts:
+		var row: Array = round_pts[p]
+		if round_idx >= 0 and round_idx < row.size():
+			row[round_idx] = int(pts.get(p, 0))
 	if holed:
+		_sink_beat.rpc(_shot_by, ball_peer, pts, strokes <= 1)
 		_stat(_shot_by, "sunk")
 	elif players.has(ball_peer):
 		_stat(ball_peer, "denied")
@@ -803,11 +834,12 @@ func _end_round(holed: bool) -> void:
 		text = "Nobody sank %s.\n%s (the ball) +%d" % [_name(ball_peer), _name(ball_peer), pts[ball_peer]]
 	else:
 		text = "Nobody sank %s. No points." % _name(ball_peer)
-	_round_over.rpc(round_idx, text, scores)
+	_round_over.rpc(round_idx, text, scores, holed, round_pts)
 	if holed:
 		_celebrate.rpc(_shot_by)
 	phase = Phase.ROUND_OVER
-	_phase_t = _t
+	# the card waits for the ball to drop and the points to land
+	_phase_t = _t + (Tuning.SINK_BEAT if holed else 0.0)
 
 
 func _end_match() -> void:
@@ -816,7 +848,7 @@ func _end_match() -> void:
 	var lines := PackedStringArray()
 	for a: Array in Rules.awards(stats):
 		lines.append("%s:  %s  (%s)" % [a[0], _name(a[1]), a[2]])
-	_match_over.rpc(scores, "\n".join(lines))
+	_match_over.rpc(scores, lines)
 
 
 func _crawl(dir: Vector3, delta: float) -> void:
@@ -1155,6 +1187,9 @@ func _turn_started(who: int, ball_pos: Vector3, yaw: float, regroups: Dictionary
 	# the ball's had a go once a shot's been played this hole
 	if me == ball_peer and strokes > 0:
 		_role_shots["ball"] = int(_role_shots.get("ball", 0)) + 1
+	# each shot starts looking down the aim, not wherever the ball last looked
+	if me == ball_peer and not Settings.free_ball_cam:
+		_cam_yaw = yaw
 	_meter_stage = 0
 	_local_power = 0.0
 	_local_loft = 0.0 if course.putting else _max_loft()
@@ -1220,37 +1255,167 @@ func _shoved(attacker: int, victim: int, push: Vector3, new_aim: float, stagger:
 
 
 @rpc("authority", "call_local", "reliable")
-func _round_over(i: int, text: String, new_scores: Dictionary) -> void:
+func _round_over(i: int, text: String, new_scores: Dictionary, holed: bool, new_round_pts: Dictionary) -> void:
 	phase = Phase.ROUND_OVER
 	scores = new_scores
-	overlay_text.text = "ROUND %d OVER\n\n%s\n\n%s" % [i + 1, text, _score_lines()]
-	overlay.visible = true
+	round_pts = new_round_pts
+	overlay_text.text = "%s: %s\n\n%s\n\n%s" % [_hole_text(i).to_upper(), course.hole_name.to_upper(), text, _score_lines()]
+	_overlay_token += 1
+	if not holed:
+		overlay.visible = true
+		return
+	# let the ball drop and the points land first
+	var token := _overlay_token
+	await get_tree().create_timer(Tuning.SINK_BEAT).timeout
+	if token == _overlay_token and phase == Phase.ROUND_OVER:
+		overlay.visible = true
+
+
+## The ball's in. Confetti out of the cup, the flag jumps, and everyone's
+## points fly from the cup to their name in the corner. A hole in one gets
+## a lot more of everything.
+@rpc("authority", "call_local", "reliable")
+func _sink_beat(sinker: int, ball_p: int, pts: Dictionary, ace: bool) -> void:
+	_hitstop_until = maxf(_hitstop_until, _t + (Tuning.SINK_HOLD_ACE if ace else Tuning.SINK_HOLD))
+	_punch = 0.25 if ace else 0.12
+	var c: Color = COLORS[int(players.get(sinker, {}).get("color", 0)) % COLORS.size()]
+	_confetti(course.cup, c, ace)
+	_flag_hop(ace)
+	if ace:
+		_say("HOLE IN ONE!")
+	_scores_hold_until = _t + Tuning.POINTS_FLY_TIME + 0.15
+	_cup_cam_until = _t + Tuning.SINK_BEAT + 1.0
+	# the corner will be sorted by the new totals by the time they land
+	var ids := _card_order()
+	var k := 0
+	for p in [sinker, ball_p]:
+		if int(pts.get(p, 0)) > 0:
+			_fly_points(p, int(pts[p]), k * 0.18, ids.find(p))
+			k += 1
+
+
+func _confetti(at: Vector3, sinker_color: Color, ace: bool) -> void:
+	var bits := CPUParticles3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.14, 0.09)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	quad.material = mat
+	bits.mesh = quad
+	bits.amount = 120 if ace else 40
+	bits.one_shot = true
+	bits.explosiveness = 0.92
+	bits.lifetime = 2.4
+	bits.direction = Vector3.UP
+	bits.spread = 35.0
+	bits.initial_velocity_min = 6.0 if ace else 4.5
+	bits.initial_velocity_max = 10.0 if ace else 7.5
+	bits.gravity = Vector3(0, -6.0, 0)
+	bits.damping_min = 1.5
+	bits.damping_max = 3.0
+	bits.angle_min = -180.0
+	bits.angle_max = 180.0
+	bits.angular_velocity_min = -400.0
+	bits.angular_velocity_max = 400.0
+	var ramp := Gradient.new()
+	ramp.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	ramp.offsets = PackedFloat32Array([0.0, 0.25, 0.5, 0.75])
+	ramp.colors = PackedColorArray([Color("#FF3FA4"), Color("#FFD60A"), Color("#3FA9F5"), sinker_color])
+	bits.color_initial_ramp = ramp
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.8, 1.0])
+	fade.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+	bits.color_ramp = fade
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	world.add_child(bits)
+	bits.global_position = at + Vector3.UP * 0.1
+	bits.emitting = true
+	bits.finished.connect(bits.queue_free)
+
+
+## The flag jumps out of the cup a bit and lands with a squash.
+func _flag_hop(ace: bool) -> void:
+	var flag := course.get_node_or_null("Flag") as Node3D
+	if flag == null:
+		return
+	var y := flag.position.y
+	var up := 0.6 if ace else 0.4
+	var t := create_tween()
+	t.tween_property(flag, "position:y", y + up, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(flag, "position:y", y, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(flag, "scale", Vector3(1.12, 0.85, 1.12), 0.06)
+	t.tween_property(flag, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## A "+N" from the cup to that player's line in the corner.
+func _fly_points(p: int, amount: int, delay: float, row: int) -> void:
+	var c: Color = COLORS[int(players.get(p, {}).get("color", 0)) % COLORS.size()]
+	var tag := Label.new()
+	tag.text = "+%d" % amount
+	tag.theme_type_variation = &"DisplayLabel"
+	tag.add_theme_font_size_override("font_size", 40)
+	tag.add_theme_color_override("font_color", c.lightened(0.25))
+	tag.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.06))
+	tag.add_theme_constant_override("outline_size", 10)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.modulate.a = 0.0
+	$HUD.add_child(tag)
+	var start := _screen_point(course.cup + Vector3.UP * 1.2) - tag.get_minimum_size() * 0.5
+	tag.position = start
+	var end := _scorecard.total_spot(row) - tag.get_minimum_size() * 0.3
+	var t := create_tween()
+	t.tween_interval(delay)
+	t.tween_property(tag, "modulate:a", 1.0, 0.08)
+	t.parallel().tween_property(tag, "position:y", start.y - 50.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(tag, "position", end, Tuning.POINTS_FLY_TIME - 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(tag, "scale", Vector2.ONE * 0.6, Tuning.POINTS_FLY_TIME - 0.25)
+	t.tween_callback(_scorecard.pop_total.bind(row))
+	t.tween_property(tag, "modulate:a", 0.0, 0.1)
+	t.tween_callback(tag.queue_free)
+
+
+## Where a point in the world shows up on this player's screen.
+func _screen_point(at: Vector3) -> Vector2:
+	var container: Control = $ViewportContainer
+	var vp: SubViewport = $ViewportContainer/SubViewport
+	var k := container.size / Vector2(vp.size)
+	return container.global_position + camera.unproject_position(at) * k
 
 
 @rpc("authority", "call_local", "reliable")
 func _celebrate(peer: int) -> void:
 	if avatars.has(peer):
-		avatars[peer].react("Cheer", 3.0)
+		avatars[peer].react("cheer", 3.0)
 
 
 @rpc("authority", "call_local", "reliable")
-func _match_over(final_scores: Dictionary, _blame: String) -> void:
+func _match_over(final_scores: Dictionary, _awards: PackedStringArray) -> void:
 	phase = Phase.MATCH_OVER
 	scores = final_scores
-	var best := -1
-	var winners := []
-	for p in scores:
-		if scores[p] > best:
-			best = scores[p]
-			winners = [p]
-		elif scores[p] == best:
-			winners.append(p)
+	_overlay_token += 1
+	overlay.visible = false
+	var ids := scores.keys()
+	ids.sort_custom(func(a, b): return scores[a] > scores[b] or (scores[a] == scores[b] and a < b))
+	var winners := ids.filter(func(p): return scores[p] == scores[ids[0]])
 	var names := PackedStringArray()
 	for p in winners:
 		names.append(_name(p))
-	overlay_text.text = "MATCH OVER\n\n%s WIN%s\n\n%s\n\nBack to the menu in a few seconds..." % [
-		" & ".join(names), "" if winners.size() > 1 else "S", _score_lines()]
-	overlay.visible = true
+	var rows := []
+	for k in ids.size():
+		var p: int = ids[k]
+		var info: Dictionary = players.get(p, {})
+		rows.append({"name": _name(p), "score": int(scores[p]),
+			"color": COLORS[int(info.get("color", k)) % COLORS.size()],
+			"character": int(info.get("character", 0)), "hat": int(info.get("hat", 0))})
+	var screen := MatchOver.new()
+	screen.name = "MatchOver"
+	$HUD.add_child(screen)
+	screen.show_result("%s WIN%s" % [" & ".join(names), "" if winners.size() > 1 else "S"], rows)
+	if not ids.is_empty() and avatars.has(ids[0]):
+		avatars[ids[0]].react("cheer", MATCH_OVER_PAUSE)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1474,8 +1639,11 @@ func _local_tick(delta: float) -> void:
 
 
 func _tick_as_ball(move: Vector2, look: Vector2) -> void:
-	_cam_yaw -= look.x * 0.004
-	_cam_pitch = clampf(_cam_pitch - look.y * 0.003, -1.3, 0.3)
+	# looking round is for picking a ping spot. In the air the camera stays
+	# behind the shot unless free look is on in the pause menu.
+	if Settings.free_ball_cam or phase != Phase.FLIGHT or ball.at_rest:
+		_cam_yaw -= look.x * 0.004
+		_cam_pitch = clampf(_cam_pitch - look.y * 0.003, -1.3, 0.3)
 	if not local_input:
 		return
 	if Tuning.BALL_POSES and Input.is_action_just_pressed(controls + "prev"):
@@ -1602,7 +1770,8 @@ func _input(event: InputEvent) -> void:
 		return
 	# a browser can refuse to lock the mouse, so there it works loose too
 	if event is InputEventMouseMotion and (OS.has_feature("web") or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
-		_mouse_delta += event.relative
+		# real pixels, so the feel doesn't change with the window size
+		_mouse_delta += event.screen_relative
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1757,17 +1926,33 @@ func _update_camera(delta: float) -> void:
 	var look: Vector3
 	var pivot := bp + Vector3.UP * 1.5     # what the camera mustn't lose sight of
 	var k := 1.0 - exp(-6.0 * delta)
+	# closer in as a slow ball gets near the cup, so the last roll reads
+	var near := _cup_closeness(bp)
 	if phase in [Phase.ROUND_OVER, Phase.MATCH_OVER, Phase.HOLED]:
 		target = bp + Vector3(5, 4, 5)
 		look = bp
+		if _t < _cup_cam_until:
+			# up and over the cup from wherever the camera already was, so
+			# the drop and the confetti are in the middle of the screen
+			var from := camera.global_position - course.cup
+			from.y = 0.0
+			from = from.normalized() if from.length() > 0.5 else Vector3.BACK
+			target = course.cup + from * 4.0 + Vector3.UP * 7.0
+			look = course.cup + Vector3.UP * 0.8
 	elif me == ball_peer:
 		if phase == Phase.FLIGHT and not ball.at_rest:
 			var v := ball.snapshot_velocity() if not is_host else ball.linear_velocity
 			var flat := Vector3(v.x, 0, v.z)
 			if flat.length() > 1.0:
 				_chase_dir = flat.normalized()
-			var orbit := _chase_dir.rotated(Vector3.UP, _cam_yaw - aim_yaw)
-			target = bp - orbit * 7.0 + Vector3.UP * 3.0
+			var back := lerpf(7.0, 4.5, near)
+			if Settings.free_ball_cam:
+				var orbit := _chase_dir.rotated(Vector3.UP, _cam_yaw - aim_yaw)
+				target = bp - orbit * back + Vector3.UP * 3.0
+			else:
+				# fixed behind the shot, the way it was hit, so W is always
+				# "on down the hole" however the ball bounces
+				target = bp - fwd * back + Vector3.UP * lerpf(3.4, 2.6, near)
 			look = bp
 		else:
 			# high up behind the ball so it can see the flag over things. Tilting
@@ -1791,8 +1976,8 @@ func _update_camera(delta: float) -> void:
 		var flat := Vector3(v.x, 0, v.z)
 		if flat.length() > 1.0:
 			_chase_dir = flat.normalized()
-		target = bp - _chase_dir * 10.0 + Vector3.UP * 4.5
-		look = bp
+		target = bp - _chase_dir * lerpf(10.0, 5.5, near) + Vector3.UP * lerpf(4.5, 3.0, near)
+		look = bp.lerp(course.cup, near * 0.35)
 		k = 1.0 - exp(-5.0 * delta)
 	elif avatars.has(me):
 		var ap: Vector3 = avatars[me].global_position + Vector3.UP * 3.0
@@ -1814,6 +1999,16 @@ func _update_camera(delta: float) -> void:
 		if d.length() > 0.05:
 			camera.look_at(look, Vector3.UP if absf(d.normalized().y) < 0.99 else Vector3.FORWARD)
 	_camera_knocks(delta)
+
+## 0 normally, up to 1 as a slowing ball rolls up to the cup.
+func _cup_closeness(bp: Vector3) -> float:
+	if phase != Phase.FLIGHT or ball.at_rest or course == null:
+		return 0.0
+	var v := ball.linear_velocity if is_host else ball.snapshot_velocity()
+	var d := Vector2(bp.x - course.cup.x, bp.z - course.cup.z).length()
+	var slow := 1.0 - clampf((v.length() - 6.0) / 6.0, 0.0, 1.0)
+	return clampf(1.0 - (d - 1.5) / 5.0, 0.0, 1.0) * slow
+
 
 ## The jolt of a hit and the rush of speed, laid on top of wherever the
 ## camera wants to be. Every screen has its own camera, so split screen is fine.
@@ -2003,9 +2198,14 @@ func _update_hud(delta: float) -> void:
 		if _tip_timer <= 0.0:
 			tip.visible = false
 	var shopping := phase == Phase.SHOP
-	status.visible = not shopping and phase != Phase.WAITING and not hole_card.visible
+	var ended := phase == Phase.MATCH_OVER
+	status.visible = not shopping and not ended and phase != Phase.WAITING and not hole_card.visible
 	timer_label.visible = status.visible
-	score_rows.visible = not shopping and not hole_card.visible and not overlay.visible
+	score_rows.visible = false
+	_scorecard.visible = not shopping and phase != Phase.WAITING
+	# the turn clock sits under the scorecard
+	timer_label.offset_top = _scorecard.position.y + _scorecard.size.y + 2.0
+	timer_label.offset_bottom = timer_label.offset_top + 54.0
 	# shouts sit above the shop card, not under its top edge
 	message.offset_top = shop.position.y - 64.0 if shopping else 250.0
 	message.offset_bottom = message.offset_top + 55.0
@@ -2016,7 +2216,7 @@ func _update_hud(delta: float) -> void:
 	_update_scores()
 
 	crosshair.visible = me == ball_peer and phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]
-	$HUD/Info.visible = not shopping
+	$HUD/Info.visible = not shopping and not ended
 	var swinging := phase in [Phase.AIM, Phase.CHARGE, Phase.DOWNSWING, Phase.IMPACT]
 	line1.text = ""
 	bar1.visible = false
@@ -2149,7 +2349,39 @@ func _pulse(label: Label, color: Color, change: String) -> void:
 	f.tween_callback(tag.queue_free)
 
 
+## Everyone in the order they joined, so scorecard rows don't swap about.
+func _card_order() -> Array:
+	var ids := scores.keys()
+	ids.sort()
+	return ids
+
+
+func _update_scorecard() -> void:
+	var ids := _card_order()
+	var best := -1
+	for p in ids:
+		best = maxi(best, int(scores[p]))
+	var leaders := ids.filter(func(p): return int(scores[p]) == best)
+	var rows := []
+	for k in ids.size():
+		var p: int = ids[k]
+		rows.append({"name": "you" if p == me else _name(p),
+			"color": COLORS[int(players.get(p, {}).get("color", k)) % COLORS.size()],
+			"rounds": round_pts.get(p, []), "total": int(scores[p]), "leader": leaders.size() == 1 and leaders[0] == p})
+	# a column per round: hole 1 first go, hole 1 second go, and so on
+	var plays := maxi(players.size(), 1)
+	var labels := PackedStringArray()
+	for r in HOLES.size() * plays:
+		labels.append("%d-%d" % [r / plays + 1, r % plays + 1])
+	var now := -1 if phase in [Phase.MATCH_OVER, Phase.SHOP] else round_idx
+	_scorecard.show_rows(rows, labels, now)
+	_scorecard.position = Vector2(($HUD.size.x - _scorecard.size.x) * 0.5, 8.0)
+
+
 func _update_scores() -> void:
+	if _t < _scores_hold_until:
+		return
+	_update_scorecard()
 	var ids := scores.keys()
 	ids.sort_custom(func(a, b): return scores[a] > scores[b] or (scores[a] == scores[b] and a < b))
 	while score_rows.get_child_count() < ids.size():

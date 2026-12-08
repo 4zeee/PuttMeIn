@@ -17,6 +17,7 @@ var _ball_slot := -1
 
 @onready var screens: GridContainer = $Screens
 @onready var pause_panel: Control = $PausePanel
+@onready var free_cam_box: CheckButton = $PausePanel/VBox/FreeCam
 
 
 func start(count: int) -> void:
@@ -174,7 +175,13 @@ func _on_pause_requested() -> void:
 		if s["match"] != null:
 			s["match"].local_input = false
 	pause_panel.visible = true
+	free_cam_box.set_pressed_no_signal(Settings.free_ball_cam)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _on_free_cam_toggled(on: bool) -> void:
+	Settings.free_ball_cam = on
+	Settings.save_settings()
 
 
 func _on_resume_pressed() -> void:

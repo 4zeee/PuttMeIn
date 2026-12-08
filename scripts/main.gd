@@ -248,7 +248,7 @@ func _end_match() -> void:
 ## The title screen: the logo, menu and how-to card on the green, with a
 ## golfer lining up on a very nervous ball off to one side.
 func _show_title(on: bool) -> void:
-	for n in [logo, $TitleRoot/Stage, $Footer]:
+	for n in [logo, $TitleRoot/Stage]:
 		n.visible = on
 	for c in stage_view.get_children():
 		c.queue_free()

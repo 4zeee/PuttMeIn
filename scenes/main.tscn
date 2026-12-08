@@ -133,22 +133,6 @@ offset_bottom = 30.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ball")
 
-[node name="Footer" type="Label" parent="."]
-modulate = Color(1, 1, 1, 0.7)
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = -48.0
-offset_right = 400.0
-offset_bottom = -18.0
-grow_vertical = 0
-theme = ExtResource("4_hud")
-theme_override_colors/font_color = Color(0.79, 0.83, 0.88, 1)
-theme_override_font_sizes/font_size = 22
-text = "class prototype"
-
 [node name="Menu" type="VBoxContainer" parent="TitleRoot" unique_id=2114520428]
 layout_mode = 0
 offset_left = 440.0

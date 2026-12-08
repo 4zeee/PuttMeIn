@@ -25,6 +25,7 @@ var grabbing: bool = false
 var grab_kind: String = ""
 var grab_word: String = ""
 var air_stamina: float = Tuning.AIR_STAMINA
+var _air_cap := 0.0                 # how fast it was rolling when it left the ground
 var face_yaw: float = 0.0
 var squash: float = 0.0
 var damp_scale := 1.0               # the ICE modifier
@@ -182,7 +183,18 @@ func steer(dir: Vector3, delta: float) -> void:
 		return
 	air_stamina = maxf(0.0, air_stamina - delta)
 	var p: Dictionary = Tuning.POSES[pose]
-	apply_central_force(dir.limit_length(1.0) * float(p["steer"]) * mass)
+	var push := dir.limit_length(1.0) * float(p["steer"])
+	# steering in the air turns and slows the ball, but can't speed it up past
+	# what it had leaving the ground. Holding W through a jump used to add
+	# about 10 m/s.
+	var flat := Vector3(linear_velocity.x, 0.0, linear_velocity.z)
+	var cap := maxf(_air_cap, Tuning.AIR_STEER_MIN_SPEED)
+	if flat.length() > 0.01:
+		var ahead := flat.normalized()
+		var forward := push.dot(ahead)
+		if forward > 0.0:
+			push -= ahead * forward * clampf((flat.length() - cap * 0.8) / (cap * 0.2), 0.0, 1.0)
+	apply_central_force(push * mass)
 
 
 ## Grab the first grab point in reach. Once per shot, and only in the air
@@ -380,6 +392,7 @@ func _physics_process(delta: float) -> void:
 	var grounded := get_contact_count() > 0
 	var p: Dictionary = Tuning.POSES[pose]
 	if grounded:
+		_air_cap = Vector2(linear_velocity.x, linear_velocity.z).length()
 		var d: float = float(Tuning.ZONE_DAMP.get(zone, 2.0)) * float(p["roll_mult"]) * damp_scale
 		linear_damp = d
 		angular_damp = d
